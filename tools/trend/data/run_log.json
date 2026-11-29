@@ -1,15 +1,5 @@
 [
  {
-  "at": "2026-10-06T01:33:48+00:00",
-  "kind": "collect",
-  "ok": 37,
-  "fail": 1,
-  "new": 113,
-  "kept": 35,
-  "hits": 10,
-  "translated": 58
- },
- {
   "at": "2026-10-06T01:49:47+00:00",
   "kind": "kpi",
   "points": 360
@@ -558,5 +548,15 @@
   "kept": 36,
   "hits": 7,
   "translated": 35
+ },
+ {
+  "at": "2026-11-29T01:43:12+00:00",
+  "kind": "collect",
+  "ok": 36,
+  "fail": 2,
+  "new": 39,
+  "kept": 12,
+  "hits": 5,
+  "translated": 16
  }
 ]

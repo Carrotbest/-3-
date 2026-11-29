@@ -1,23 +1,23 @@
 {
-"generated_at": "2026-11-28T03:00:41+00:00",
+"generated_at": "2026-11-29T01:44:11+00:00",
 "window_days": 120,
 "total": 1500,
 "translated": 1500,
-"filtered_out": 7262,
+"filtered_out": 7271,
 "intake": {
 "source_total": 24,
 "days": {
 "7": {
 "sources": 19,
-"scanned": 606,
-"kept": 206,
-"material": 162
+"scanned": 610,
+"kept": 208,
+"material": 164
 },
 "30": {
 "sources": 22,
-"scanned": 2587,
-"kept": 935,
-"material": 687
+"scanned": 2501,
+"kept": 909,
+"material": 667
 }
 }
 },
@@ -25,15 +25,15 @@
 "categories": [
 {
 "key": "MATERIAL",
-"n": 449
+"n": 450
 },
 {
 "key": "RETAIL",
-"n": 412
+"n": 410
 },
 {
 "key": "FABRIC",
-"n": 257
+"n": 260
 },
 {
 "key": "ETC",
@@ -41,53 +41,53 @@
 },
 {
 "key": "CHEMICAL",
-"n": 120
+"n": 119
 },
 {
 "key": "YARN",
-"n": 81
+"n": 80
 }
 ],
 "sources": [
 {
 "key": "한국섬유신문",
-"n": 471
+"n": 469
 },
 {
 "key": "Fibre2Fashion",
-"n": 206
+"n": 208
+},
+{
+"key": "Textile Focus",
+"n": 114
 },
 {
 "key": "국제섬유신문",
 "n": 113
 },
 {
-"key": "Textile Focus",
-"n": 112
-},
-{
 "key": "Ecotextile News",
-"n": 109
-},
-{
-"key": "Innovation in Textiles",
-"n": 91
+"n": 106
 },
 {
 "key": "Textile Today",
-"n": 90
+"n": 93
+},
+{
+"key": "Innovation in Textiles",
+"n": 89
 },
 {
 "key": "Knitting Industry",
-"n": 55
+"n": 52
 },
 {
 "key": "주제검색 · 국내소재",
-"n": 49
+"n": 51
 },
 {
 "key": "주제검색 · 신소재",
-"n": 43
+"n": 44
 },
 {
 "key": "Apparel Resources",
@@ -137,30 +137,30 @@
 },
 {
 "key": "리사이클",
-"n": 70
+"n": 69
 },
 {
 "key": "데님",
-"n": 52
+"n": 53
 },
 {
 "key": "제직",
-"n": 41
+"n": 42
 },
 {
 "key": "바이오소재",
-"n": 37
+"n": 38
 },
 {
 "key": "보온",
 "n": 32
 },
 {
-"key": "부직포",
-"n": 28
+"key": "베트남",
+"n": 29
 },
 {
-"key": "베트남",
+"key": "부직포",
 "n": 28
 },
 {
@@ -173,11 +173,11 @@
 },
 {
 "key": "울",
-"n": 21
+"n": 22
 },
 {
 "key": "스판덱스",
-"n": 20
+"n": 19
 },
 {
 "key": "효성",
@@ -204,8 +204,8 @@
 "n": 12
 },
 {
-"key": "추적성",
-"n": 12
+"key": "경편",
+"n": 11
 },
 {
 "key": "캐시미어",
@@ -216,8 +216,8 @@
 "n": 11
 },
 {
-"key": "경편",
-"n": 10
+"key": "추적성",
+"n": 11
 },
 {
 "key": "리오셀",
@@ -248,10 +248,6 @@
 "n": 8
 },
 {
-"key": "DWR",
-"n": 6
-},
-{
 "key": "횡편",
 "n": 6
 },
@@ -264,12 +260,16 @@
 "n": 6
 },
 {
-"key": "BCI코튼",
+"key": "DWR",
 "n": 5
 },
 {
 "key": "모달",
 "n": 5
+},
+{
+"key": "BCI코튼",
+"n": 4
 },
 {
 "key": "난연",
@@ -322,18 +322,6 @@
 ]
 },
 "daily": [
-{
-"date": "2026-10-30",
-"total": 27,
-"by": {
-"RETAIL": 5,
-"MATERIAL": 12,
-"CHEMICAL": 3,
-"ETC": 3,
-"FABRIC": 3,
-"YARN": 1
-}
-},
 {
 "date": "2026-10-31",
 "total": 3,
@@ -513,11 +501,11 @@
 },
 {
 "date": "2026-11-16",
-"total": 48,
+"total": 49,
 "by": {
 "RETAIL": 18,
 "MATERIAL": 13,
-"FABRIC": 9,
+"FABRIC": 10,
 "CHEMICAL": 3,
 "ETC": 3,
 "YARN": 2
@@ -625,11 +613,11 @@
 },
 {
 "date": "2026-11-26",
-"total": 28,
+"total": 30,
 "by": {
 "YARN": 1,
 "ETC": 4,
-"MATERIAL": 7,
+"MATERIAL": 9,
 "RETAIL": 5,
 "CHEMICAL": 4,
 "FABRIC": 7
@@ -649,6 +637,15 @@
 },
 {
 "date": "2026-11-28",
+"total": 7,
+"by": {
+"FABRIC": 5,
+"ETC": 1,
+"MATERIAL": 1
+}
+},
+{
+"date": "2026-11-29",
 "total": 0,
 "by": {}
 }
@@ -657,30 +654,51 @@
 {
 "tag": "전시회",
 "label_en": "performance days",
-"recent": 69,
-"prior": 28,
-"delta": 41,
+"recent": 71,
+"prior": 26,
+"delta": 45,
 "weeks": [
 0,
 0,
 0,
 0,
 0,
-11,
+9,
 11,
 6,
 26,
 15,
-17,
-11
+18,
+12
+]
+},
+{
+"tag": "제직",
+"label_en": "woven fabric",
+"recent": 32,
+"prior": 10,
+"delta": 22,
+"weeks": [
+0,
+0,
+0,
+0,
+0,
+4,
+2,
+4,
+9,
+7,
+8,
+8
 ]
 },
 {
 "tag": "방글라데시",
 "label_en": "bangladesh",
-"recent": 56,
-"prior": 32,
-"delta": 24,
+"recent": 53,
+"prior": 35,
+"delta": 18,
 "weeks": [
 0,
 0,
@@ -694,27 +712,6 @@
 13,
 19,
 10
-]
-},
-{
-"tag": "제직",
-"label_en": "woven fabric",
-"recent": 31,
-"prior": 10,
-"delta": 21,
-"weeks": [
-0,
-0,
-0,
-0,
-0,
-4,
-2,
-4,
-9,
-7,
-8,
-7
 ]
 },
 {
@@ -741,9 +738,9 @@
 {
 "tag": "탄소",
 "label_en": "carbon footprint",
-"recent": 19,
-"prior": 4,
-"delta": 15,
+"recent": 18,
+"prior": 5,
+"delta": 13,
 "weeks": [
 0,
 0,
@@ -783,9 +780,9 @@
 {
 "tag": "데님",
 "label_en": "denim",
-"recent": 30,
+"recent": 31,
 "prior": 22,
-"delta": 8,
+"delta": 9,
 "weeks": [
 0,
 0,
@@ -798,7 +795,7 @@
 7,
 5,
 10,
-8
+9
 ]
 },
 {
@@ -825,9 +822,9 @@
 {
 "tag": "바이오소재",
 "label_en": "bio-based",
-"recent": 13,
+"recent": 14,
 "prior": 24,
-"delta": -11,
+"delta": -10,
 "weeks": [
 0,
 0,
@@ -840,7 +837,7 @@
 6,
 2,
 1,
-4
+5
 ]
 },
 {
@@ -868,8 +865,8 @@
 "tag": "베트남",
 "label_en": "vietnam",
 "recent": 11,
-"prior": 17,
-"delta": -6,
+"prior": 18,
+"delta": -7,
 "weeks": [
 0,
 0,
@@ -882,7 +879,7 @@
 3,
 2,
 3,
-2
+3
 ]
 },
 {
@@ -933,6 +930,12 @@
 "first": "2026-11-07"
 },
 {
+"tag": "에어젯",
+"label_en": "air jet",
+"n": 1,
+"first": "2026-11-28"
+},
+{
 "tag": "OEKO-TEX",
 "label_en": "oeko-tex",
 "n": 1,
@@ -976,6 +979,166 @@
 }
 ],
 "articles": [
+{
+"id": "e34dd1ef24ad32f0",
+"d": "2026-11-28",
+"t": "SM소싱, 산학협력 강화 위해 warp 편직기 AUST에 기증",
+"o": "SM Sourcing to donate warp knitting machine to AUST to strengthen industry-academia collaboration",
+"u": "https://textiletoday.com.bd/sm-sourcing-to-donate-warp-knitting-machine-to-aust-to-strengthen-industry-academia-collaboration",
+"s": "SM Sourcing has committed to donating a warp knitting machine to Ahsanullah University of Science and Technology (AUST) to strengthen students' practical learning opportunities and bridge the gap betw...",
+"c": "FABRIC",
+"x": "SM Sourcing has committed to donating a warp knitting machine to Ahsanullah University of Science and Technology (AUST) to strengthen students' practical learning opportunities and bridge the gap between academic education and industrial requirements. Figure 1: SM Sourcing has committed to donating a warp knitting machine to AUST to strengthen students' practical learning opportunities. The commitment came during an industry-academia meeting facilitated by the Ahsanullah University of Science and Technology Textile Alumni Association (AUSTTAA) on November 26, 2026, at the university campus in Dhaka. Mirza Shams Mahmud, Managing Director of SM Sourcing, met with the university leadership to explore opportunities for strengthening technical education, applied research and innovation in Bangladesh's textile and apparel sector. The meeting was attended by Prof. Dr. Md. Ashraful Hoque, Vice-Chancellor of AUST; Prof. Dr. Sharmin Reza Chowdhury, Pro-Vice-Chancellor (In-Charge) and Treasurer; Mohammad Faizur Rahman, Associate Professor and Head of the Department of Textile Engineering; and faculty members of the department. GS Badruddin Ahmed, Vice President, and Mosannef Hossain Bhuiya, First Joint Secretary, represented AUSTTAA. The discussion focused on three major areas of collaboration: Industry-aligned education: Strengthening Outcome-Based Education (OBE) through curriculum development and practical skill enhancement to prepare graduates for evolving industry demands. Applied research and innovation: Exploring the establishment of a Living Lab to facilitate collaborative research, industrial problem-solving and new product development. Technical infrastructure development: Enhancing laboratory capabilities through the proposed donation of a warp knitting machine, enablin",
+"i": "/storage/uploads/2026/11/smsourcingtodonat_179585616097.jpg",
+"g": [
+"경편"
+],
+"m": "Textile Today",
+"r": "해외",
+"v": 8,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Today"
+]
+},
+{
+"id": "b72045f543d2b8aa",
+"d": "2026-11-28",
+"t": "2035년까지의 직물 연화제 시장: 농축 및 Bio-Based 형식으로 성장 촉진 - 뉴스 및 통계",
+"o": "Fabric Softening Agents Market To 2035: Concentrated and Bio-Based Formats Drive Growth - News and Statistics",
+"u": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOd2JzMnlNUmd6b2hZZW1wVmpYcFNjR1NxVFp2SEVfVExTbWk2R1k1bVJaVnhlMU5aQzJ5QXE1NjZSM1VwU1RjN0JvbnVJaEVIa09XUFJwZmdIYUNTX1NEODVfUXlWZWVKOGNoUlNtcTU5QXN4azFRRGh5Q3FzelNqODd4Xzk1Slp6Yko2Rlk0ZmdFNWZyQkFDSVhKSlNGdjRBRzZja0J3VWJXbGZ5Tm9zQ2Q1aFliQ01MNkU2WDdWR1dZQnhmdlZ2Yml3SUZydw?oc=5",
+"s": "Fabric Softening Agents Market To 2035: Concentrated and Bio-Based Formats Drive Growth - News and Statistics IndexBox",
+"c": "FABRIC",
+"x": "Fabric Softening Agents Market To 2035: Concentrated and Bio-Based Formats Drive Growth - News and Statistics IndexBox",
+"i": "",
+"g": [
+"바이오소재"
+],
+"m": "주제검색 · 신소재",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"주제검색 · 신소재"
+]
+},
+{
+"id": "b672390d0a5bd03a",
+"d": "2026-11-28",
+"t": "CTMTC, Vietnam에서 200,000-스핀들 링 방적 프로젝트를 위해 Changzhou Qunda Textile과 계약 체결",
+"o": "CTMTC Signs Agreement with Changzhou Qunda Textile for a 200,000-Spindle Ring Spinning Project in Vietnam",
+"u": "https://textilefocus.com/ctmtc-signs-agreement-with-changzhou-qunda-textile-for-a-200000-spindle-ring-spinning-project-in-vietnam/",
+"s": "On November 22, during ITMA ASIA + CITME 2026 in Shanghai, CTMTC signed a cooperation agreement with Changzhou Qunda Textile for a 200,000-spindle ring spinning project in Vietnam. Founded in 2004, Changzhou Qunda Textile is a leading global supplier of OE rotor-spun yarns, ring-spun yarns, yarns fo",
+"c": "FABRIC",
+"x": "On November 22, during ITMA ASIA + CITME 2026 in Shanghai, CTMTC signed a cooperation agreement with Changzhou Qunda Textile for a 200,000-spindle ring spinning project in Vietnam. Founded in 2004, Changzhou Qunda Textile is a leading global supplier of OE rotor-spun yarns, ring-spun yarns, yarns for knitted denim and a wide range of blended yarns. Having already commissioned its first-phase spinning project in Vietnam, Qunda is investing in an additional 200,000 spindles to strengthen its presence in the Vietnamese market and expand its high-end production capacity. The project brings together CTMTC’s international project experience and JINGWEI’s equipment and technical expertise to support this next stage of development. JINGWEI contributes its capabilities in spinning equipment and process technology. CTMTC connects these capabilities with the customer’s requirements through equipment integration, international business coordination and project support. Together, the teams will coordinate equipment selection, production processes and technical services to support an integrated spinning operation. The post CTMTC Signs Agreement with Changzhou Qunda Textile for a 200,000-Spindle Ring Spinning Project in Vietnam appeared first on Textile Focus .",
+"i": "https://textilefocus.com/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-28-at-9.51.34-AM.jpeg",
+"g": [
+"데님",
+"베트남",
+"전시회"
+],
+"m": "Textile Focus",
+"r": "해외",
+"v": 11,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Focus"
+]
+},
+{
+"id": "573a63b63725fbb0",
+"d": "2026-11-28",
+"t": "인도 ITME 2026에서 레이피어 및 에어 제트 섬유 숙달을 선보이는 아이템",
+"o": "Itema to showcase rapier and air jet textile mastery at India ITME 2026",
+"u": "https://textiletoday.com.bd/itema-to-showcase-rapier-and-air-jet-textile-mastery-at-india-itme-2026",
+"s": "Three weaving configurations for apparel, suiting, and sarees bring application-specific solutions to the Indian textile industry. Itema announced its participation in India ITME 2026, taking place De...",
+"c": "FABRIC",
+"x": "Three weaving configurations for apparel, suiting, and sarees bring application-specific solutions to the Indian textile industry. Itema announced its participation in India ITME 2026, taking place December 4–9 at the India Exposition Mart Ltd (IEML) in Greater Noida. In Hall 15 – Stand G9, the company will showcase three weaving machines: an A9500EVO air-jet weaving machine and two R9500EVO weaving rapier machines, configured for apparel, suiting, and saree production. The exhibition lineup brings together two complementary weft insertion technologies to address different textile requirements. From stretch apparel fabrics to polyester/viscose suiting and sarees incorporating decorative wefts, the demonstrations will highlight how Itema combines textile versatility with dedicated solutions for weft insertion, selvedge formation, and fabric design. A9500EVO for stretch apparel fabrics The A9500EVO, in a nominal weaving width of 210 cm, will produce an apparel fabric with a 100% cotton warp and a polyester core-spun Lycra weft. The machine will demonstrate Itema air-jet technology excellent performances in a stretch apparel application, combining maximum speed with superior fabric quality. A key feature of the exhibited configuration is iRTC, Itema’s patented software for real-time control of the weft insertion cycle. By automatically adjusting the activation of the relay nozzle valves according to the position of the weft tip, iRTC helps reduce air consumption and simplifies machine settings. R9500EVO for suiting fabrics An R9500EVO rapier weaving machine, in a nominal weaving width of 220 cm, will weave a polyester/viscose suiting fabric. The configuration features the Itema free flight FPA EVO Weft Transfer, the Itema AIR-T Pneumatic Tuckers, and a Stäubli name Jacquar",
+"i": "/storage/uploads/2026/11/itematoshowcasera_17958562573837.jpg",
+"g": [
+"에어젯",
+"제직"
+],
+"m": "Textile Today",
+"r": "해외",
+"v": 8,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Today"
+]
+},
+{
+"id": "3a24cda3d0fa7467",
+"d": "2026-11-28",
+"t": "영향을 미치도록 설계됨: 인도 ITME 2026에서 Marzoli 로빙 기술의 또 다른 발전",
+"o": "Designed to Impact: Another step forward in Marzoli roving technology at India ITME 2026",
+"u": "https://textilefocus.com/designed-to-impact-another-step-forward-in-marzoli-roving-technology-at-india-itme-2026/",
+"s": "From the advanced FT6D PRO roving frame to integrated automation, digital solutions and circular technologies, Marzoli presents innovations designed to enhance textile manufacturing. • Marzoli at India ITME 2026: December 4–9 | Hall 12 – Booth B23• Marzoli Roving Technology: Another step forward wit",
+"c": "ETC",
+"x": "From the advanced FT6D PRO roving frame to integrated automation, digital solutions and circular technologies, Marzoli presents innovations designed to enhance textile manufacturing. • Marzoli at India ITME 2026: December 4–9 | Hall 12 – Booth B23 • Marzoli Roving Technology: Another step forward with the FT6D PRO roving frame on display and MARTE bobbin transport system with Opener • Beyond spinning: digital solutions, customized nonwoven technologies and Refiber technology for circular textile processes Marzoli, a global benchmark in spinning technology and part of the Camozzi Group, will participate in India ITME 2026, taking place from December 4 to 9 at the India Expo Centre & Mart, India. Visitors will find Marzoli in Hall 12 – Booth B23 , where the company will present its latest technological developments under the claim “Designed to Impact.” The main highlight will be the FT6D PRO roving frame, on display at the Marzoli booth, offering visitors the opportunity to discover the latest evolution of the company’s established roving technology. Designed to combine high-quality roving production with greater operational efficiency, the machine features the company’s proprietary Marzoli Control Platform, integrated with a new CODESYS-based 13-inch Panel PC. This Control Platform enables faster processing, intuitive operation and simplified machine management, AI – next generation approach, helping spinning mills to improve production performance while optimizing operating costs. The FT6D PRO also features the IBC-O, the integrated bobbin cleaner and exchanger equipped with the Opener, which allows fibres recovered from residual roving to be easily reintroduced into the production process. Alongside the roving frame, Marzoli will showcase MARTE – Marzoli Transport Evol",
+"i": "https://textilefocus.com/wp-content/uploads/2026/11/Screenshot-2026-11-28-101528.jpg",
+"g": [],
+"m": "Textile Focus",
+"r": "해외",
+"v": 11,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Focus"
+]
+},
+{
+"id": "3164e5a660b85126",
+"d": "2026-11-28",
+"t": "스위스의 혁신이 인도의 섬유 산업의 야망을 충족시킵니다.",
+"o": "Swiss innovation meets India’s textile industry ambitions",
+"u": "https://textiletoday.com.bd/swiss-textile machinery-at-India-ITME-2026",
+"s": "Swiss textile machinery companies will present technologies for mill modernisation, resource efficiency and product quality at India ITME 2026, scheduled for 4-9 December in Greater Noida, Uttar Prade...",
+"c": "FABRIC",
+"x": "Swiss textile machinery companies will present technologies for mill modernisation, resource efficiency and product quality at India ITME 2026, scheduled for 4-9 December in Greater Noida, Uttar Pradesh. Their participation reflects India’s importance as a market for machinery, components and services, as manufacturers invest to serve domestic demand and expand exports. Despite a challenging international business environment, India continues to offer growth opportunities across the textile value chain. Manufacturers are upgrading existing mills while exploring investment in technical textiles and man-made fibres. These priorities create demand for equipment and expertise that can improve production performance and support a broader product range. For Swiss suppliers, the opportunity extends beyond machinery sales. Their technologies and services address practical manufacturing needs, including consistent quality, reliable operation and lower resource consumption. For Indian producers, these capabilities can support investment decisions as they assess how to modernise production and strengthen their competitiveness. Swiss textile machinery manufacturers have built their reputation on precision engineering, reliability and innovation. At India ITME 2026, participating companies will present solutions across several stages of textile production, giving visitors an opportunity to discuss both individual process improvements and wider mill requirements. Swiss member company exhibitors at India ITME 2026 Company Hall Booth Benninger 3 D1 Drop Chemicals 14 J4 Heberlein Technology 10 D21 Itema 15 G9 Jakob Müller 14 B22 Karl Mayer 15 G19 Luwa 11 B11 Rieter 10 C15 Rotorcraft 10 E16 Santex Rimar 7 N1 Saurer 10 C16 Stäubli 14 B2 Swinsol 12 E44 Uster Technologies 11 C18 Werner Math",
+"i": "/storage/uploads/2026/11/swisstextile_machin_17958495249577.jpg",
+"g": [],
+"m": "Textile Today",
+"r": "해외",
+"v": 8,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Today"
+]
+},
+{
+"id": "023b59160e319b47",
+"d": "2026-11-28",
+"t": "호주 양모 시장은 통화 약세로 상승세를 이어가며 랠리를 이어가고 있습니다.",
+"o": "Australian wool market extends rally as weaker currency aids gains",
+"u": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxOejRsdjk0aTAydHVZbWVQN2NGTHAwV2c3LU40eU5leVlDUmc5bDktUUVVdjAycHRRcFFfcnZBdmdST2ZSbkxucG9CeFg2Qjc2U1NQaG1zb3pPZzFIblE1NlY0UXB1Q29ZMTRYTkdkQ3U0THd0RGZRNDZpYlo2QjYtZXgxMUlmWTVlZjZoRWtZS0NjQzhHbFgyNFVhRnZtdnI4WFRBNGlmdEJjbnl0MDJ4TWFKZ2dmaVBJcHJFVG92THVmTk9tZk5BaDItS0oxdm9vSS1yMWhBczZlOEZydzBV?oc=5",
+"s": "Australian wool market extends rally as weaker currency aids gains Fibre2Fashion",
+"c": "MATERIAL",
+"x": "Australian wool market extends rally as weaker currency aids gains Fibre2Fashion",
+"i": "",
+"g": [
+"울"
+],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
+]
+},
 {
 "id": "ff06229c58fc79b3",
 "d": "2026-11-27",
@@ -2064,6 +2227,27 @@
 ]
 },
 {
+"id": "7f474d30ccbbb007",
+"d": "2026-11-26",
+"t": "섬유개발연구원, '용융·적하 방지 기술' 국방 혁신제품 지정",
+"o": "섬유개발연구원, '용융·적하 방지 기술' 국방 혁신제품 지정",
+"u": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFA2ODROM29zcEpMNWtRcV85WkN6YVVGUHJXRi1laEZ5ME1MZnl4WFl6NUJUdVpTWEF4TUFtNUNPeUUzNDNtU0xCVDBSX05wZktyeXVsRXhLMzkzNVJhaXpF?oc=5",
+"s": "섬유개발연구원, '용융·적하 방지 기술' 국방 혁신제품 지정 뉴스1",
+"c": "MATERIAL",
+"x": "섬유개발연구원, '용융·적하 방지 기술' 국방 혁신제품 지정 뉴스1",
+"i": "",
+"g": [],
+"m": "주제검색 · 국내소재",
+"r": "국내",
+"v": 10,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"주제검색 · 국내소재"
+]
+},
+{
 "id": "78d72b5fff3da123",
 "d": "2026-11-26",
 "t": "Brazzoli, 인도를 전략적 성장 시장으로 부상하면서 글로벌 염색 기술 포트폴리오 강화",
@@ -2125,11 +2309,12 @@
 "m": "Textile World",
 "r": "해외",
 "v": 14,
-"h": 1,
+"h": 2,
 "w": "material",
 "e": [],
 "ms": [
-"Textile World"
+"Textile World",
+"Textile Focus"
 ]
 },
 {
@@ -2287,6 +2472,27 @@
 "e": [],
 "ms": [
 "Textile Today"
+]
+},
+{
+"id": "329b49d2edb1b2fa",
+"d": "2026-11-26",
+"t": "한국섬유개발연구원, 차세대 전투복 개발 성과 국방 분야 혁신제품 지정",
+"o": "한국섬유개발연구원, 차세대 전투복 개발 성과 국방 분야 혁신제품 지정",
+"u": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1DLWRBU1FBSWoyRzltTXZvemQxM0VtWkNmcF9KZ2szVDJGUW94MzNIQklOVTZHeVN4aG50WFBTWlJHS3VtMElJZUIwbF8tNmxoRUxvYzJSWnV1cEtxT2VGVHpnbUVzamM2Rmc?oc=5",
+"s": "한국섬유개발연구원, 차세대 전투복 개발 성과 국방 분야 혁신제품 지정 경북도민일보",
+"c": "MATERIAL",
+"x": "한국섬유개발연구원, 차세대 전투복 개발 성과 국방 분야 혁신제품 지정 경북도민일보",
+"i": "",
+"g": [],
+"m": "주제검색 · 국내소재",
+"r": "국내",
+"v": 10,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"주제검색 · 국내소재"
 ]
 },
 {
@@ -3416,11 +3622,12 @@
 "m": "Textile World",
 "r": "해외",
 "v": 8,
-"h": 1,
+"h": 2,
 "w": "material",
 "e": [],
 "ms": [
-"Textile World"
+"Textile World",
+"Textile Focus"
 ]
 },
 {
@@ -3893,11 +4100,12 @@
 "m": "Textile World",
 "r": "해외",
 "v": 18,
-"h": 1,
+"h": 2,
 "w": "material",
 "e": [],
 "ms": [
-"Textile World"
+"Textile World",
+"Textile Focus"
 ]
 },
 {
@@ -9477,6 +9685,29 @@
 "e": [],
 "ms": [
 "한국섬유신문"
+]
+},
+{
+"id": "bd749a07e5e8d355",
+"d": "2026-11-16",
+"t": "중국의 섬유 기계 혁명: ITMA ASIA + CITME 2026의 스마트 제조 변화 내부",
+"o": "China’s Textile Machinery Revolution: Inside the Smart Manufacturing Shift at ITMA ASIA + CITME 2026",
+"u": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQa3Z4bXVaTVRoX3ZlcUhvby05R19pUzRhb3B4ZThJV1RCLUVPTVNpQU42M19OaERHamx6bEc5QzBVckVicHFwRy1RYzJrVnpROFR5SnBxRXhFS2FWNEVPOU12c2hjRXNjUkF5OWRfZjNlX0wtZDZxUUtWTzI1ekJTWXgyUWlFbC1XQnFXLU56eVRhS3JySGFGeHFWc1RSWHVOYml2dGdYY0hfV3hNTmd3MTJJdGRHYmUwM2JxZ203UGloV0d3SGtIcE91YkhXaUdjTDVaZG5hQW1TeFctWTBGSUtYc2FyLVdMY0NrbUJTOE5XT0lPWjE0?oc=5",
+"s": "China’s Textile Machinery Revolution: Inside the Smart Manufacturing Shift at ITMA ASIA + CITME 2026 Fibre2Fashion",
+"c": "FABRIC",
+"x": "China’s Textile Machinery Revolution: Inside the Smart Manufacturing Shift at ITMA ASIA + CITME 2026 Fibre2Fashion",
+"i": "",
+"g": [
+"전시회"
+],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
 ]
 },
 {
@@ -20392,11 +20623,12 @@
 "m": "주제검색 · 신소재",
 "r": "해외",
 "v": 7,
-"h": 1,
+"h": 2,
 "w": "material",
 "e": [],
 "ms": [
-"주제검색 · 신소재"
+"주제검색 · 신소재",
+"Fibre2Fashion"
 ]
 },
 {
@@ -21030,6 +21262,27 @@
 "e": [],
 "ms": [
 "국제섬유신문"
+]
+},
+{
+"id": "a6bed8255f5bfe39",
+"d": "2026-10-29",
+"t": "| 텍스타일 PLI 4라운드 11월 1일 오픈. 회전율 막대가 ₹100 Cr로 감소",
+"o": "| Textile PLI round 4 opens Nov 1; turnover bar cut to ₹100 Cr",
+"u": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOZTlaM0JDSjZVWThwSWdHckdRUGFHa3ZwS2xINkxOU2hzQmxTVFhTbVFyUkZiajRET0xzUmJEVFluenluUlVGWVR6Q0pDaHNtRGExSEhfbEFiSXpLOWxnSW5yU1c0eWZhX1pBa2ZlMW9ONnNNb1NJZkNKYUQxU0xyQWVMbXltUlJaaVd4dDRNTjYyT3NFTU45MnhIM2daTUNiMjRVU0owTWlXSVJXTU9XNjRwMW96VjU5bWk2V2hfanc1cWh2RXNvNlRZQU9QNXdCVFNoVllHVllYejg?oc=5",
+"s": "| Textile PLI round 4 opens Nov 1; turnover bar cut to ₹100 Cr Fibre2Fashion",
+"c": "MATERIAL",
+"x": "| Textile PLI round 4 opens Nov 1; turnover bar cut to ₹100 Cr Fibre2Fashion",
+"i": "",
+"g": [],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
 ]
 },
 {
@@ -27252,6 +27505,29 @@
 "e": [],
 "ms": [
 "한국섬유신문"
+]
+},
+{
+"id": "f9bf78cd3ad22dd6",
+"d": "2026-10-21",
+"t": "| 유기농 면의 82.5% 기후 이득이 티셔츠의 경우 26.9%로 떨어지는 이유",
+"o": "| Why organic cotton's 82.5% climate gain falls to 26.9% in t-shirts",
+"u": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxNQ2FQY2thal9PaUIzbDJQTTdFLTFOYXNTWFI1OVdIeDliZGpremptdFU4Q2NVd1VqMTNPZFg3SmhhUzdtbWlFYzB2b3FVNnh1ZDJZbHNPUWpiWnIySXVISnVlMDR0WF9lVDlPSmx2QUhlTGNxTDZvTHo4ay1zbkdRTG9kamZIdkZUdW1hdXRnNGhmUjZORE96Z2M4dEFlX2FaVGZHMmh0dlZyVUF1WEVoRnMtRnBGTHJXTXZxanF2dWx1UzBzTDRPWXhmajJtZHBTSTYtLXBRekV1eTVUNnRrbjJheDdZNThiWTdHcg?oc=5",
+"s": "| Why organic cotton's 82.5% climate gain falls to 26.9% in t-shirts Fibre2Fashion",
+"c": "MATERIAL",
+"x": "| Why organic cotton's 82.5% climate gain falls to 26.9% in t-shirts Fibre2Fashion",
+"i": "",
+"g": [
+"오가닉코튼"
+],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
 ]
 },
 {
@@ -33761,270 +34037,6 @@
 "e": [],
 "ms": [
 "한국섬유신문"
-]
-},
-{
-"id": "fa9151444e1a3f20",
-"d": "2026-10-13",
-"t": "Wulcea, 겨울용 그래핀 가열 재킷 출시",
-"o": "Wulcea introduces graphene-heated jackets for winter wear",
-"u": "https://innovationintextiles.com/wulcea-introduces-graphene-heated-jackets-for-winter-wear/",
-"s": "Flexible graphene heating elements are at the centre of a new range of electrically heated jackets being introduced by New York-based apparel brand Wulcea, aimed at reducing the need for bulky winter clothing. The company’s proprietary GrapheneNano technology offers an alternative to conventional he",
-"c": "ETC",
-"x": "Flexible graphene heating elements are at the centre of a new range of electrically heated jackets being introduced by New York-based apparel brand Wulcea, aimed at reducing the need for bulky winter clothing. The company’s proprietary GrapheneNano technology offers an alternative to conventional heated garments, which typically use embedded electrical wires to generate warmth. These can restrict flexibility, create uneven heating and complicate garment care. Wulcea’s new range instead incorporates flexible graphene-based heating elements designed to distribute warmth across targeted areas of the body without compromising freedom of movement. The technology uses far-infrared heating, with three adjustable temperature settings allowing wearers to control the level of warmth according to conditions and activity. The jackets can begin generating heat within three seconds and provide up to ten hours of continuous heating on the lowest setting, using an 18,400mAh rechargeable battery pack. The heating system operates at 12V and incorporates intelligent thermal control, automatically interrupting heating if internal temperatures exceed 55°C. The new collection includes hardshell jackets for outdoor work and winter sports, softshell garments for everyday use and heated vests that can be worn beneath other outerwear. The men’s hardshell jacket incorporates six heating zones positioned around the neck, upper back, lower waist and front pockets. A women’s ski jacket also features six zones, with heating extended to the upper arms as well as the neck, back and pockets. Wulcea says the flexibility and durability of its graphene heating elements are intended to improve comfort and extend product life, although the company has not disclosed comparative performance data against conven",
-"i": "https://innovationintextiles.com/wp-content/uploads/2026/10/Wulcea.jpg",
-"g": [],
-"m": "Innovation in Textiles",
-"r": "해외",
-"v": 12,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Innovation in Textiles"
-]
-},
-{
-"id": "f50204932d018566",
-"d": "2026-10-13",
-"t": "인도는 수출과 일자리를 늘리기 위해 FTA와 섬유를 활용해야 합니다: Goyal",
-"o": "India must leverage FTAs, textiles to boost exports & jobs: Goyal",
-"u": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxPWWpqVlFaT2VJVHZ4LWVEZ3ozQ1NieGl2Q0tSOUFzLXp3NkhGWFhQdWNoQ01sNTltc1BuQzE0SWZYdGs1eFpIUkZNT0hYOEplU3NOcUNXZWtRZGxmOUtTZ2xFRm56ZGJIcmJoM1FOcDdIanBGREdFd2VUbE55RVhQUWUwWF95VHJ3RUg0RnZHLU5NZm1aYWRGVXNETFhtSHl4dmdkMVpCOFFHRUp5cGlYNVBERGxHNmJxTVk4TThlU21JNFhQMHlqUEpld2V3eVZUOE5jZDIzdzYzdlgzdjc0MENndw?oc=5",
-"s": "India must leverage FTAs, textiles to boost exports & jobs: Goyal Fibre2Fashion",
-"c": "MATERIAL",
-"x": "India must leverage FTAs, textiles to boost exports & jobs: Goyal Fibre2Fashion",
-"i": "",
-"g": [],
-"m": "Fibre2Fashion",
-"r": "해외",
-"v": 7,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Fibre2Fashion"
-]
-},
-{
-"id": "f15c44049e90ece9",
-"d": "2026-10-13",
-"t": "재활용 면화의 상업적 규모 확보",
-"o": "Unlocking commercial scale for recycled cotton",
-"u": "https://knittingindustry.com/unlocking-commercial-scale-for-recycled-cotton/",
-"s": "Fashion for Good has launched the Cotton Reloop Matrix Project, a cross-industry initiative designed to accelerate the commercial adoption of recycled cotton by benchmarking yarn quality, recycled content and price against the requirements of fashion brands. The project brings together Fashion for G",
-"c": "MATERIAL",
-"x": "Fashion for Good has launched the Cotton Reloop Matrix Project, a cross-industry initiative designed to accelerate the commercial adoption of recycled cotton by benchmarking yarn quality, recycled content and price against the requirements of fashion brands. The project brings together Fashion for Good partners Arvind, Bestseller, C&A, Interloop, Reformation and Shahi, alongside textile testing specialist Uster. It aims to establish a shared, evidence-based understanding of where mechanically recycled cotton can be used commercially and how higher recycled content can be achieved without compromising product performance. Cotton accounts for approximately 19% of global fibre production but incorporating significant quantities of mechanically recycled cotton into new yarns remains challenging. During mechanical recycling, textile waste is shredded and reopened into fibres, shortening and weakening them. According to Fashion for Good, only 45–50% of the original material survives as usable fibre. The resulting shorter fibres limit the proportion of recycled cotton that can be incorporated into new yarns, with many commercial applications currently restricted to around 10% recycled content. Increasing this proportion can affect yarn strength, fabric durability and handle. Although recycling capacity is available, brands and manufacturers frequently work with fragmented testing data and differing quality specifications. Recycled cotton blends are also commonly assessed against standards developed for 100% virgin cotton, creating additional barriers to adoption. “Recycled cotton has been talked about as a scale-ready solution for years, but the industry has been working from fragmented data and siloed testing,” said Katrin Ley, Managing Director at Fashion for Good. “By plott",
-"i": "https://knittingindustry.com/wp-content/uploads/2026/10/Fashion4Good-1024x681.png",
-"g": [
-"리사이클"
-],
-"m": "Knitting Industry",
-"r": "해외",
-"v": 16,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Knitting Industry"
-]
-},
-{
-"id": "f0ae58892367b3dc",
-"d": "2026-10-13",
-"t": "Better Cotton Initiative는 재생 시스템을 채택합니다.",
-"o": "Better Cotton Initiative adopts regenerative system",
-"u": "https://www.ecotextile.com/2026101366360/news/environment/better-cotton-adopts-regenerative-standard-system/",
-"s": "The cotton programme claims stronger farm requirements, data tools and traceability will support regenerative practices among partners’ supply chains GENEVA […] The post Better Cotton Initiative adopts regenerative system appeared first on Ecotextile News .",
-"c": "MATERIAL",
-"x": "The cotton programme claims stronger farm requirements, data tools and traceability will support regenerative practices among partners’ supply chains GENEVA […] The post Better Cotton Initiative adopts regenerative system appeared first on Ecotextile News .",
-"i": "https://www.ecotextile.com/wp-content/uploads/2026/10/bci.png",
-"g": [
-"BCI코튼",
-"추적성"
-],
-"m": "Ecotextile News",
-"r": "해외",
-"v": 9,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Ecotextile News"
-]
-},
-{
-"id": "ee3986927164ddc3",
-"d": "2026-10-13",
-"t": "포빠페드레띠, 피닌파리나와 완성한 하이체어 '스타일'",
-"o": "포빠페드레띠, 피닌파리나와 완성한 하이체어 '스타일'",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149292",
-"s": "이탈리아 유아가구 브랜드 포빠페드레띠(Foppapedretti)가 디자인 하우스 피닌파리나(Pininfarina)와 협업한 하이체어 '스타일(Stile)'을 국내에 처음 출시했다.스타일은 이탈리아어로 '스타일'을 뜻하는 제품명으로, 포빠페드레띠의 가구 제작 기술과 피닌파리나의 디자인을 결합한 제품이다. 유아용 의자의 기능을 유지하면서 실내 인테리어와 조화를 이루는 가구 형태로 설계했다.디자인은 페라리 등 글로벌 브랜드와 협업해 온 이탈리아 디자인 하우스 피닌파리나가 맡았다. 간결한 실루엣과 유연한 곡선, 원목 고유의 질감을 조합해",
-"c": "RETAIL",
-"x": "이탈리아 유아가구 브랜드 포빠페드레띠(Foppapedretti)가 디자인 하우스 피닌파리나(Pininfarina)와 협업한 하이체어 '스타일(Stile)'을 국내에 처음 출시했다.스타일은 이탈리아어로 '스타일'을 뜻하는 제품명으로, 포빠페드레띠의 가구 제작 기술과 피닌파리나의 디자인을 결합한 제품이다. 유아용 의자의 기능을 유지하면서 실내 인테리어와 조화를 이루는 가구 형태로 설계했다.디자인은 페라리 등 글로벌 브랜드와 협업해 온 이탈리아 디자인 하우스 피닌파리나가 맡았다. 간결한 실루엣과 유연한 곡선, 원목 고유의 질감을 조합해",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149292_131833_4840_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 7,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "edf1d6923d8f6f5d",
-"d": "2026-10-13",
-"t": "투르키예의 8월 산업생산은 연간 1.9% 감소했다.",
-"o": "Turkiye's industrial production falls 1.9% annually in August",
-"u": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxPUFVsUzFaNzIzY0xLTFpNczhTa2R2MTNtWnhfNFJQeURXeGt0Wk1jVFpBTEVwUXI1Q244Q2lTNlRvRkJ5X202VU5MamxZTTRjZDdOTjRVT0QtM1NqWTVrZkQ4dFRSakRoSWp6N0pzVXJQRElabXR5bHBpRmFmOFZhelEtU05wWGg5cFdWbUw0d3dxSGN4bWY5X1REXzh1cVNzV2dBa19xWjNGMzV4WlkwcVBQVDRGaUpsUmpBUGFyalVQRE1OUUotLS1pRXROMy1adld4UHpoWUo2a2N0ZDNaeGFKQXRxVzA?oc=5",
-"s": "Turkiye's industrial production falls 1.9% annually in August Fibre2Fashion",
-"c": "MATERIAL",
-"x": "Turkiye's industrial production falls 1.9% annually in August Fibre2Fashion",
-"i": "",
-"g": [],
-"m": "Fibre2Fashion",
-"r": "해외",
-"v": 7,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Fibre2Fashion"
-]
-},
-{
-"id": "e894757bd7699111",
-"d": "2026-10-13",
-"t": "혁신포럼에 Coolmax CloakFX 선정",
-"o": "Coolmax CloakFX selected for Innovation Forum",
-"u": "https://knittingindustry.com/coolmax-cloakfx-selected-for-innovation-forum/",
-"s": "The Lycra Company is highlighting its latest Coolmax CloakFX fibre technology at this week’s Performance Days in Munich (13-14 October), following its selection for the event’s Innovation Forum. The technology is one of just 16 innovations chosen for the curated showcase of new materials, technologi",
-"c": "FABRIC",
-"x": "The Lycra Company is highlighting its latest Coolmax CloakFX fibre technology at this week’s Performance Days in Munich (13-14 October), following its selection for the event’s Innovation Forum. The technology is one of just 16 innovations chosen for the curated showcase of new materials, technologies and developments. Coolmax CloakFX uses optical masking technology to diffuse light at fibre level, reducing the visibility of sweat marks while providing moisture-wicking and cooling performance. The fibre now contains 100% recycled polyester and is Global Recycled Standard (GRS) certified. “Visible sweat on apparel is a leading pain point for consumers across demographics, often forcing them to compromise between performance, comfort, and appearance,” said Tara Maurer-Mackay, Product Category Director, Branded Specialty Products, The Lycra Company. “Consumers want one fabric that does it all, and Coolmax CloakFX fibre is designed to help garments look drier while helping keep the wearer cool and dry.” The company is also presenting fabrics and garments incorporating renewable Lycra fibre, which contains 70% plant-based content and is designed to reduce the carbon footprint of apparel while maintaining the performance characteristics of conventional elastane. Among the featured developments is Set the Pace, a collaboration with Italian textile manufacturer Brugnoli and cycling apparel specialist PISSEI. The project combines Brugnoli’s patented Br4 technology and bio-based polyamide with renewable Lycra fibre to produce a technical stretch fabric containing up to 89% bio-based materials. PISSEI has used the fabric to develop a high-performance cycling kit. Another collaboration, From Waste to Motion, brings together The Lycra Company, Südwolle Group and UTO to demonstrate t",
-"i": "https://knittingindustry.com/wp-content/uploads/2026/10/Cloak.jpg",
-"g": [
-"스판덱스",
-"전시회"
-],
-"m": "Knitting Industry",
-"r": "해외",
-"v": 12,
-"h": 2,
-"w": "material",
-"e": [],
-"ms": [
-"Knitting Industry",
-"주제검색 · 신소재"
-]
-},
-{
-"id": "e86f6d55433d4ffd",
-"d": "2026-10-13",
-"t": "테이프 피치가 없어 수리 가능한 지퍼가 더 가벼움",
-"o": "No Tape pitches lighter repairable zippers",
-"u": "https://www.ecotextile.com/2026101366411/news/materials-production-news/no-tape-pitches-lighter-repairable-zippers/",
-"s": "The tapeless fastening system claims weight savings and individual-tooth repairs, although fabric compatibility and premium pricing remain constraints MUNICH — […] The post No Tape pitches lighter repairable zippers appeared first on Ecotextile News .",
-"c": "FABRIC",
-"x": "The tapeless fastening system claims weight savings and individual-tooth repairs, although fabric compatibility and premium pricing remain constraints MUNICH — […] The post No Tape pitches lighter repairable zippers appeared first on Ecotextile News .",
-"i": "https://www.ecotextile.com/wp-content/uploads/2026/10/notape.png",
-"g": [],
-"m": "Ecotextile News",
-"r": "해외",
-"v": 8,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Ecotextile News"
-]
-},
-{
-"id": "d87f386f32fedb17",
-"d": "2026-10-13",
-"t": "스토케, 뉴욕 현대미술관과 협업한 '트립트랩 MoMA 에디션' 출시",
-"o": "스토케, 뉴욕 현대미술관과 협업한 '트립트랩 MoMA 에디션' 출시",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149300",
-"s": "프리미엄 유아용품 브랜드 스토케(Stokke)가 뉴욕 현대미술관(The Museum of Modern Art, MoMA)과 협업한 한정판 '트립트랩 MoMA 에디션(Tripp Trapp MoMA Edition)'을 국내 출시했다.이번 협업은 50년 넘게 이어온 트립트랩의 디자인 철학에 MoMA의 현대적인 색채 감각을 결합한 프로젝트다. 기존 제품의 구조와 기능성을 유지하면서 컬러와 디테일에 변화를 줘 새로운 디자인을 구현했다.트립트랩은 1972년 노르웨이 디자이너 피터 옵스빅(Peter Opsvik)이 설계한 유아용 의자다. 아이의",
-"c": "RETAIL",
-"x": "프리미엄 유아용품 브랜드 스토케(Stokke)가 뉴욕 현대미술관(The Museum of Modern Art, MoMA)과 협업한 한정판 '트립트랩 MoMA 에디션(Tripp Trapp MoMA Edition)'을 국내 출시했다.이번 협업은 50년 넘게 이어온 트립트랩의 디자인 철학에 MoMA의 현대적인 색채 감각을 결합한 프로젝트다. 기존 제품의 구조와 기능성을 유지하면서 컬러와 디테일에 변화를 줘 새로운 디자인을 구현했다.트립트랩은 1972년 노르웨이 디자이너 피터 옵스빅(Peter Opsvik)이 설계한 유아용 의자다. 아이의",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149300_131852_05_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 7,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "d7fd7ce6031b162c",
-"d": "2026-10-13",
-"t": "폴리에스터 생산자들은 Yarnproof 검증을 위해 단결합니다",
-"o": "Polyester producers unite behind Yarnproof verification",
-"u": "https://www.ecotextile.com/2026101366252/news/shows-events/polyester-producers-unite-behind-traceability-verification/",
-"s": "Eleven polyester yarn manufacturers unite behind a regional initiative using embedded tracers to strengthen supply chain transparency and origin verification […] The post Polyester producers unite behind Yarnproof verification appeared first on Ecotextile News .",
-"c": "YARN",
-"x": "Eleven polyester yarn manufacturers unite behind a regional initiative using embedded tracers to strengthen supply chain transparency and origin verification […] The post Polyester producers unite behind Yarnproof verification appeared first on Ecotextile News .",
-"i": "https://www.ecotextile.com/wp-content/uploads/2026/10/Yarn.jpg",
-"g": [],
-"m": "Ecotextile News",
-"r": "해외",
-"v": 11,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Ecotextile News"
-]
-},
-{
-"id": "d39d3ba8e99ceb75",
-"d": "2026-10-13",
-"t": "Cedro Têxtil의 원 인, 쓰리 아웃",
-"o": "One in, three out at Cedro Têxtil",
-"u": "https://innovationintextiles.com/one-in-three-out-at-cedro-textil/",
-"s": "Brazilian fabric manufacturer Cedro Têxtil has been able to decommission three older stenters following the installation of a new Brückner finishing line, while also reducing natural gas consumption by more than 20%. The investment forms part of an ongoing modernisation programme at the vertically i",
-"c": "CHEMICAL",
-"x": "Brazilian fabric manufacturer Cedro Têxtil has been able to decommission three older stenters following the installation of a new Brückner finishing line, while also reducing natural gas consumption by more than 20%. The investment forms part of an ongoing modernisation programme at the vertically integrated company, which produces more than 60 million linear metres of fabric annually and is one of South America’s largest suppliers of workwear textiles. The new Brückner line, commissioned just over a year ago, has enabled Cedro to substantially increase production speeds while improving energy efficiency and reducing maintenance requirements. It has also delivered improvements in the finishing of super-stretch fabrics, where uniform temperature distribution and precise process control are essential to achieving consistent dimensional stability. The resulting productivity gains have enabled Cedro to consolidate production previously handled by three older stenters onto the new line, reducing the number of machines required and associated operating costs. The investment followed several years of evaluating machinery suppliers from Europe and Asia, including visits to manufacturing facilities and reference customers worldwide. The Brückner stenter SFP-4 at Cedro Têxtil © Brueckner Cedro assessed the competing technologies on productivity, maintenance requirements, energy consumption, spare parts availability and the provision of technical support in Brazil. The company ultimately selected Brückner on the basis of its combination of production performance, energy efficiency and local service capabilities. Founded in 1872, Cedro is one of Brazil’s oldest industrial companies and employs more than 2,600 people. It generates annual revenues of approximately BRL 1.2 billion, wi",
-"i": "https://innovationintextiles.com/wp-content/uploads/2026/10/Bruck1.jpg",
-"g": [],
-"m": "Innovation in Textiles",
-"r": "해외",
-"v": 15,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Innovation in Textiles"
-]
-},
-{
-"id": "d018ce78d757101f",
-"d": "2026-10-13",
-"t": "Unifi, 방수 원사 기술 도입",
-"o": "Unifi introduces water-resistant yarn technology",
-"u": "https://knittingindustry.com/unifi-introduces-water-resistant-yarn-technology/",
-"s": "US yarn manufacturer Unifi is launching two new yarn technologies at Performance Days in Munich on 13-14 October, including a water-resistant yarn designed to eliminate conventional topical durable water-repellent (DWR) treatments. Resist2O Pro incorporates water resistance directly into the yarn, m",
-"c": "FABRIC",
-"x": "US yarn manufacturer Unifi is launching two new yarn technologies at Performance Days in Munich on 13-14 October, including a water-resistant yarn designed to eliminate conventional topical durable water-repellent (DWR) treatments. Resist2O Pro incorporates water resistance directly into the yarn, minimising water absorption without topical treatments or fluorinated chemistry. Compatible with different fabric formation methods, the technology could simplify textile production by eliminating a separate finishing stage. Unifi says Resist2O Pro is fluorine-free and PFOA-free, with PFOA levels below five parts per billion (ppb). Potential applications include apparel, footwear, furnishings and industrial textiles. The company’s second innovation, Cofira, combines the aesthetics and handle of spun yarns with the performance characteristics of filament yarns. It can be tailored using synthetic, blended and functional fibres to deliver different fabric properties and effects. Suitable for apparel, furnishings, equipment and accessories, Cofira can also incorporate Unifi’s existing technologies, including AMT moisture management, ChillSense cooling and ReFlexx stretch and recovery. Cofira is available globally in virgin and Repreve recycled polyester versions, including material produced using Unifi’s Repreve Takeback textile-to-textile recycling technology. Recycled versions can be traced using the company’s FiberPrint technology and are available with GRS and SCS recycled-content certification. “These new products bring multifunctional capabilities that help reduce complexities associated with high-performance products,” said Unifi CEO Eddie Ingle. Both innovations will be showcased at Performance Days in Munich at booth J18, followed by the Functional Fabric Fair in Portland",
-"i": "https://knittingindustry.com/wp-content/uploads/2026/10/Uni.jpg",
-"g": [
-"DWR",
-"전시회"
-],
-"m": "Knitting Industry",
-"r": "해외",
-"v": 15,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Knitting Industry"
 ]
 }
 ]
