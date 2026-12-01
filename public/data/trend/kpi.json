@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-01T09:39:41+00:00",
+"generated_at": "2026-12-01T10:05:04+00:00",
 "cards": [
 {
 "metric": "buyer_revenue_anf",
@@ -3656,10 +3656,10 @@
 },
 {
 "period": "2026-11",
-"value": 1341.671
+"value": 1341.767
 }
 ],
-"value": 1341.671,
+"value": 1341.767,
 "period": "2026-11",
 "period_end": null,
 "prev": 0.3,
@@ -3729,14 +3729,14 @@
 },
 {
 "period": "2026-Q3",
-"value": 24611.077
+"value": 24665.201
 }
 ],
-"value": 24611.077,
+"value": 24665.201,
 "period": "2026-Q3",
 "period_end": null,
-"prev": 0.8,
-"yoy": 2.1,
+"prev": 1.1,
+"yoy": 2.3,
 "stale": false
 },
 {
