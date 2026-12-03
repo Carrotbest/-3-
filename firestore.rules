@@ -132,6 +132,12 @@ service cloud.firestore {
       allow create, update, delete: if isOwner();
     }
 
+    // GD MES 원단 정규화 자료. 승인 사용자는 읽고 소유자만 갱신한다.
+    match /gdFabricData/{docId} {
+      allow read: if isApproved();
+      allow write: if isOwner();
+    }
+
     // 바이어 시험 프로토콜은 바이어 기밀 문서다. 2026-10-21에 읽기만 승인 사용자로 열었다(R342).
     // 누가 보는지는 SETTING 권한 표의 BUYER PROTOCOLS 열이 정하고, 화면이 구독 자체를 막는다.
     // 규칙은 그 뒤를 받치는 마지막 방어선이라 쓰기는 소유자로 남긴다. 기준표 개정은 소유자만 한다.

@@ -46,3 +46,5 @@ RDDA_북마클릿.txt
 rdda-report-*.json
 ShinCapture_debug.log
 public/data/trend/home.json
+tools/gd-mes/.env.local
+tools/gd-mes/out/

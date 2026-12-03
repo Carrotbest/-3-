@@ -1,6 +1,6 @@
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react"
 import { FlPerfMark } from "@/components/fabric/PerfBadge"
-import { CalendarDays, Calculator, ClipboardList, DatabaseBackup, Eye, EyeOff, Download, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardPaste, Columns3, Copy, Eraser, ExternalLink, FilterX, Loader2, Mail, Maximize2, Paperclip, Plus, Redo2, RotateCcw, Rows3, Save, Scissors, Search, Trash2, TriangleAlert, Undo2, Unlink, Users, X } from "lucide-react"
+import { CalendarDays, Calculator, ClipboardList, Database, DatabaseBackup, Eye, EyeOff, Download, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardPaste, Columns3, Copy, Eraser, ExternalLink, FilterX, Loader2, Mail, Maximize2, Paperclip, Plus, Redo2, RotateCcw, Rows3, Save, Scissors, Search, Trash2, TriangleAlert, Undo2, Unlink, Users, X } from "lucide-react"
 import { Popover } from "radix-ui"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 
@@ -11,6 +11,7 @@ import { ShinyActionButton } from "@/components/ui/shiny-action-button"
 import { ColumnFilterMenu } from "@/components/data-table/ColumnFilterMenu"
 import { RequestPickerDialog } from "@/components/dd/RequestPickerDialog"
 import { OwnerCleanupDialog } from "@/components/dd/OwnerCleanupDialog"
+import { GdFillDialog } from "@/components/dd/GdFillDialog"
 import { CostSheetDialog } from "@/components/dd/CostSheetDialog"
 import { StyleHoverLayer, type StyleHoverLayerHandle } from "@/components/data-table/StyleHoverLayer"
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -32,6 +33,8 @@ import { ensureRequestLineIds, removeRequestLinks, requestCandidates, requestLin
 import { combineRangeTsv, formatStatNumber, MULTI_RANGE_COPY_BLOCKED, parseTsvGrid, tsvCell } from "@/data/range-tsv"
 import { dayToneText, holidayName } from "@/data/holidays"
 import { COST_STALE_DAYS } from "@/data/cost-sheets"
+import { buildGdFillPlan, type GdFillChange } from "@/data/gd-fabric"
+import type { AuditKind } from "@/data/audit"
 import { applyZajiHeader, applyZajiOption, fillZajiHeaderBlanks, parseZaji, zajiToRecord, type Zaji } from "@/data/zaji"
 import { MEMBERS, ownerDisplayName, ownerIncludes, ownerNames, type DevRecord, type DevTechnical, type RequestOption, type RequestStyle } from "@/data/schema"
 import { buildWeeklyReport, reportOwnerNames as reportOwnersOf, weeklyReportText, type ReportDetailLevel } from "@/data/weekly-report"
@@ -2779,7 +2782,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
    * 변경 전 전체 레코드를 담아 두고 일괄 저장한다. 되돌리기는 이 스냅샷 한 단계만 지원한다.
    * 저장 직전에 편집 전 순서를 sortOrder 로 고정해, 엑셀처럼 행이 제자리에 머물게 한다.
    */
-  const commitRecords = async (build: (records: DevRecord[]) => DevRecord[], freezeOrder = true) => {
+  const commitRecords = async (build: (records: DevRecord[]) => DevRecord[], freezeOrder = true, kind: AuditKind = "paste") => {
     const before = useAppStore.getState().records
     const edited = build(before)
     if (edited === before) return
@@ -2788,7 +2791,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       const order = rank.get(recordIdentity(record))
       return order === undefined || record.sortOrder === order ? record : { ...record, sortOrder: order }
     }) : edited
-    const applied = await writeDevelopmentRecords(next)
+    const applied = await writeDevelopmentRecords(next, true, kind)
     if (applied) pushUndoEntry(before, applied)
   }
 
@@ -3635,6 +3638,13 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     }
   }
   const [ownerCleanupOpen, setOwnerCleanupOpen] = useState(false)
+  const [gdFillOpen, setGdFillOpen] = useState(false)
+  const loadGdFillPlan = useCallback(() => buildGdFillPlan(
+    records,
+    GROUP_COLUMNS,
+    recordIdentity,
+    (record, column) => isLockedCell(record, column, isAdmin),
+  ), [isAdmin, records])
   /**
    * 묶음 담당 행의 담당만 한 사람으로 바꾼다(R432). 담당 외의 칸은 건드리지 않는다.
    *
@@ -3661,6 +3671,41 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     notify(skipped
       ? `담당 ${changed}행을 바꿨습니다. ${skipped}행은 그 사이 담당이 바뀌어 건너뛰었습니다.`
       : `담당 ${changed}행을 한 사람으로 바꿨습니다.`)
+  }
+  const applyGdFill = async (picks: readonly GdFillChange[]) => {
+    if (!picks.length) return
+    const byRow = new Map<string, GdFillChange[]>()
+    for (const pick of picks) {
+      const rowPicks = byRow.get(pick.rowId) ?? []
+      rowPicks.push(pick)
+      byRow.set(pick.rowId, rowPicks)
+    }
+    const columnById = new Map(GROUP_COLUMNS.map((column) => [column.id, column]))
+    let changed = 0
+    let skipped = 0
+    let rejected = 0
+    await commitRecords((rows) => {
+      let anyChanged = false
+      const next = rows.map((row) => {
+        const rowPicks = byRow.get(recordIdentity(row))
+        if (!rowPicks) return row
+        let edited = row
+        for (const pick of rowPicks) {
+          const column = columnById.get(pick.columnId)
+          if (!column) { rejected += 1; continue }
+          const current = column.value(edited, null)
+          if (!Object.is(current, pick.before)) { skipped += 1; continue }
+          const updated = updateRecordCell(edited, column, String(pick.value))
+          if (updated === edited) { rejected += 1; continue }
+          edited = updated
+          changed += 1
+          anyChanged = true
+        }
+        return edited
+      })
+      return anyChanged ? next : rows
+    }, false, "fill")
+    notify(`GD 데이터로 ${changed.toLocaleString("ko-KR")}칸을 채웠습니다. 건너뛴 칸 ${skipped.toLocaleString("ko-KR")}개 · 거부된 칸 ${rejected.toLocaleString("ko-KR")}개`)
   }
   const importRequest = (style: RequestStyle, selectedOptions: RequestOption[]) => {
     const { next, changed } = ensureRequestLineIds(requests)
@@ -4014,6 +4059,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
           title={targetColumnsShown ? "공정 목표일 열 네 개를 접습니다" : "공정 목표일 열 네 개를 펼쳐 입력합니다"}
           onClick={toggleTargetColumns}><CalendarDays className="size-4" />목표일 {targetColumnsShown ? "접기" : "펼치기"}</Button>
         {isAdmin ? <Button type="button" size="sm" variant="outline" title="담당이 두 사람으로 적힌 행을 접수자 기준으로 한 사람씩 정리합니다" onClick={() => setOwnerCleanupOpen(true)}><Users className="size-4" />담당 묶음 정리</Button> : null}
+        {isAdmin ? <Button type="button" size="sm" variant="outline" title="Arrange#로 GD Hanger Tag와 대조해 DD의 빈칸만 채웁니다" onClick={() => setGdFillOpen(true)}><Database className="size-4" />GD 데이터 채우기</Button> : null}
         <Button type="button" size="sm" variant="outline" onClick={() => { setFdsYdsNotice(null); setFdsYdsOpen(true) }}><Mail className="size-4" />FDS/YDS 요청</Button>
         <Button type="button" size="sm" variant="outline" disabled={exporting} title="화면에 보이는 순서 그대로 DD 엑셀 양식으로 내보냅니다" onClick={() => void exportExcel()}>{exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}엑셀 내보내기</Button>
         {canBackup ? <Button type="button" size="sm" variant="outline" disabled={backupExporting} title="DD 전체와 창고 상태·이력, 샘플대장을 필드 그대로 엑셀로 내려받습니다" onClick={() => void exportBackup()}>{backupExporting ? <Loader2 className="size-4 animate-spin" /> : <DatabaseBackup className="size-4" />}엑셀 백업</Button> : null}
@@ -4510,6 +4556,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
 
     <RequestPickerDialog open={requestPickerOpen} onOpenChange={setRequestPickerOpen} requests={requests} records={records} styleNo={sharedDraft?.styleNo ?? ""} initialReqId={requestPickerInitialReqId} onConfirm={importRequest} />
     <OwnerCleanupDialog open={ownerCleanupOpen} onOpenChange={setOwnerCleanupOpen} records={records} onApply={applyOwnerCleanup} />
+    <GdFillDialog open={gdFillOpen} onOpenChange={setGdFillOpen} loadPlan={loadGdFillPlan} onApply={applyGdFill} />
     <CostSheetDialog open={costRows.length > 0} onOpenChange={(open) => { if (!open) setCostRows([]) }} rows={costRows} canEdit={editEnabled} onSaved={(rowKey, ref) => void applyCostRef(rowKey, ref)} storageNoFor={(target) => { const item = ledgerByRecord.get(recordIdentity(target)); return item?.storageNo ? storageNoLabel(item) : "" }} />
 
     {/* 전체 항목 수정(64열) — 담당 칸의 확대 아이콘으로 진입. 데이터 입력 화면. */}
