@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises"
 import path from "node:path"
 import process from "node:process"
 import { createInterface } from "node:readline/promises"
+import { Writable } from "node:stream"
 import { fileURLToPath } from "node:url"
 
 const TOOL_DIR = path.dirname(fileURLToPath(import.meta.url))
@@ -160,38 +161,29 @@ async function promptLine(message) {
   }
 }
 
+/**
+ * 비밀번호를 받는다. 화면에 글자가 찍히지 않는다.
+ *
+ * **raw 모드를 쓰지 말 것.** 앱 안에 붙은 터미널에서는 `setRawMode(true)` 를 걸면
+ * 키 입력이 프로세스까지 오지 않아 커서만 깜빡이고 아무것도 안 들어간다(2026-12-04 실측).
+ * 같은 탭에서 readline 질문(이메일)은 멀쩡히 들어오므로 readline 을 쓴다.
+ *
+ * **메아리는 `_writeToOutput` 을 가로채서 막지 말 것.** 실측에서 그 경로를 안 타고
+ * 비밀번호가 그대로 화면에 찍혔다. readline 에 아무 데도 쓰지 않는 출력을 쥐여 줘서
+ * 물리적으로 못 찍게 한다. 안내 문구만 우리가 직접 stdout 에 쓴다.
+ * 글자가 안 보여도 입력은 들어가고 백스페이스도 먹는다.
+ */
 async function promptPassword() {
-  if (!process.stdin.isTTY || !process.stdout.isTTY || !process.stdin.setRawMode) {
-    throw new Error("비밀번호 입력에는 대화형 터미널이 필요합니다.")
+  const sink = new Writable({ write(chunk, encoding, done) { done() } })
+  const readline = createInterface({ input: process.stdin, output: sink, terminal: true })
+  try {
+    process.stdout.write("비밀번호(화면에 안 보입니다): ")
+    const value = await readline.question("")
+    return value.trim()
+  } finally {
+    readline.close()
+    process.stdout.write("\n")
   }
-  process.stdout.write("비밀번호: ")
-  process.stdin.setEncoding("utf8")
-  process.stdin.setRawMode(true)
-  process.stdin.resume()
-
-  return new Promise((resolve, reject) => {
-    let password = ""
-    const finish = (error) => {
-      process.stdin.removeListener("data", onData)
-      process.stdin.setRawMode(false)
-      process.stdin.pause()
-      process.stdout.write("\n")
-      if (error) reject(error)
-      else resolve(password)
-    }
-    const onData = (chunk) => {
-      for (const character of chunk) {
-        if (character === "\r" || character === "\n") return finish()
-        if (character === "\u0003") return finish(new Error("업로드를 취소했습니다."))
-        if (character === "\u0008" || character === "\u007f") {
-          password = password.slice(0, -1)
-        } else if (character >= " ") {
-          password += character
-        }
-      }
-    }
-    process.stdin.on("data", onData)
-  })
 }
 
 async function uploadDocuments(documents) {
