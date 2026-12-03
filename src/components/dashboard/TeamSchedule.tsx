@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { dayToneText, holidayName } from "@/data/holidays"
-import { TEAM_EVENT_META as CATEGORY_META, TEAM_EVENT_TYPES, isTeamEventType, type TeamEventType } from "@/data/calendar-events"
+import { TEAM_EVENT_META as CATEGORY_META, TEAM_EVENT_TYPES, isTeamEventType, ownersText, type TeamEventType } from "@/data/calendar-events"
 import type { CalendarEvent } from "@/data/sample"
 import { MEMBERS } from "@/data/schema"
 import { addTeamEvent, deleteTeamEvent, useAppStore } from "@/store/useAppStore"
@@ -240,7 +240,7 @@ export function TeamSchedule() {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-[10px] font-semibold tabular-nums text-[var(--muted-foreground)]">{dottedDate(item.date)}{isRangeEvent(item) ? `~${dottedDate(eventEndDate(item))}` : ""}</span>
                       <Badge variant="outline" className={CATEGORY_META[item.type].chip}>{CATEGORY_META[item.type].label}</Badge>
-                      {item.owner ? <span className="text-[11px] font-medium text-[var(--muted-foreground)]">{item.owner}</span> : null}
+                      {item.owner ? <span className="text-[11px] font-medium text-[var(--muted-foreground)]">{ownersText(item.owner)}</span> : null}
                     </div>
                     <p className="mt-1 truncate text-xs font-semibold text-[var(--foreground)]">{item.title}</p>
                     {item.time || item.place ? <p className="mt-1 truncate text-[11px] text-[var(--muted-foreground)]">{[item.time, item.place].filter(Boolean).join(" · ")}</p> : null}

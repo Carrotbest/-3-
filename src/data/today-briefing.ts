@@ -5,8 +5,10 @@ const HIDDEN_KEY = "home-today-briefing-hidden-v1"
 const TYPE_ORDER: Record<TeamEventType, number> = {
   meeting: 0,
   external: 1,
-  trip: 2,
-  leave: 3,
+  fixed: 2,
+  trip: 3,
+  leave: 4,
+  todo: 5,
 }
 
 export interface BriefingItem {
@@ -39,8 +41,10 @@ export function todayBriefing(events: readonly CalendarEvent[], todayKey: string
   return expandRepeats(base, todayKey, tomorrowKey)
     .filter((event) => {
       const coversToday = event.date <= todayKey && eventEndDate(event) >= todayKey
-      if (event.type === "meeting" || event.type === "external") return coversToday
-      return coversToday || event.date === tomorrowKey
+      // 하루 전 미리 알림은 출장·휴가뿐이다(짐을 싸야 한다). 나머지 유형은 오늘 걸치는 것만
+      // 올린다. 유형을 더할 때마다 여기 조건이 뒤집히지 않도록 미리 알림 쪽을 적는다(R461).
+      if (event.type === "trip" || event.type === "leave") return coversToday || event.date === tomorrowKey
+      return coversToday
     })
     .map((event) => ({
       event,

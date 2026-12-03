@@ -1365,7 +1365,7 @@ function InlineDateEditor({ initialValue, onCommit, onCancel }: { initialValue: 
       if (next instanceof Node && editorRef.current?.contains(next)) return
       onCommit(event.currentTarget.value)
     }} className="h-8 min-w-0 flex-1 rounded-none border-0 bg-transparent px-1.5 text-xs text-[var(--foreground)] outline-none" onKeyDown={editorKeyHandler(onCommit, onCancel)} />
-    <DatePickerPopover value={raw} onChange={chooseDate} iconOnly triggerClassName="h-8 w-8 shrink-0 justify-center border-l border-[var(--border)] hover:bg-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]" />
+    <DatePickerPopover value={raw} onChange={chooseDate} onCancel={() => onCommit(raw)} iconOnly triggerClassName="h-8 w-8 shrink-0 justify-center border-l border-[var(--border)] hover:bg-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]" />
     {blocked
       ? <span className="absolute left-1 top-[calc(100%+2px)] z-[65] max-w-[280px] rounded border border-[var(--border)] bg-[var(--card)] px-1.5 py-0.5 text-[10px] leading-tight text-[var(--destructive)] shadow-sm">{DATE_TYPING_HINT}</span>
       : <DateValuePreview raw={raw} className="absolute left-1 top-[calc(100%+2px)] z-[65] whitespace-nowrap rounded border border-[var(--border)] bg-[var(--card)] px-1.5 py-0.5 shadow-sm" />}
@@ -1853,7 +1853,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       season: union(DD_SEASON_OPTIONS, sortKo(distinct((record) => record.season))),
       category: union(DD_CATEGORY_OPTIONS, distinct((record) => record.category)),
       co: union(DD_COMPANY_OPTIONS, distinct((record) => record.tech?.development?.co || record.devType)),
-      // Dyeing Side 는 CSD, PSD, DD, SOAP, YD, PFD 여섯이 전부다(2026-10-01 박향근 확정, R281).
+      // Dyeing Side 는 CSD, PSD, DD, SOAP, YD, PFD, PRINT 일곱이 전부다(2026-12-03 박향근 추가, R460).
       // 데이터 값을 합치지 않는다. 합치면 폐기한 SD 와 기타가 목록에 되살아나 다시 선택된다.
       // 행이 이미 가진 값은 에디터가 목록 앞에 끼워 보여 주므로 화면에서 사라지지 않는다.
       dyeing: DD_DYEING_OPTIONS,
@@ -2496,6 +2496,10 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   const setCellAnchor = (row: string, col: string) => {
     // Ctrl+mousedown 직후 이어지는 셀 click은 선택을 새로 잡지 않는다(추가 영역을 지키기 위해).
     if (additiveClickRef.current) return
+    // 다른 셀을 고르면 열려 있던 편집기를 닫는다(R460). 보통은 편집기 input 의 blur 가
+    // 먼저 확정한 다음 닫아 준다. 날짜 셀에서 달력 팝오버를 연 채 다른 셀을 누르면 blur 가
+    // 안 나서 편집기가 남는데, 그 자리를 여기서 막는다.
+    if (editCell && (editCell.row !== row || editCell.col !== col)) cancelCellEdit()
     setRange({ anchor: { row, col }, focus: { row, col } })
   }
   /** Ctrl+클릭: 지금 영역을 추가 영역으로 넘기고 새 영역을 시작한다. */
@@ -3459,7 +3463,14 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       void commitCell(record, column, today)
       return
     }
-    if (event.key === "Escape") { setCopyMark(null); setRange(null); setMenu(null); setFocusedRowId(null); return }
+    if (event.key === "Escape") {
+      // 편집기가 열려 있으면 그것부터 닫고 선택 범위는 지킨다. 엑셀과 같다.
+      // 편집기 안에 포커스가 있으면 이 줄까지 오지 않는다. `onKey` 앞가리개가 막는다.
+      // 날짜 셀에서 달력을 열면 포커스가 트리거 `<button>` 으로 가서 그 가리개에 안 걸린다.
+      if (editCell) { setCopyMark(null); cancelCellEdit(); return }
+      setCopyMark(null); setRange(null); setMenu(null); setFocusedRowId(null)
+      return
+    }
     if (event.key === "Delete" || event.key === "Backspace") { if (rect) { event.preventDefault(); void clearRange() }; return }
     if (mod && event.code === "Space") { if (range) { event.preventDefault(); selectWholeColumn(range.focus.col, event.shiftKey) }; return }
     if (event.shiftKey && event.code === "Space") { if (range) { event.preventDefault(); selectWholeRow(range.focus.row) }; return }

@@ -30,6 +30,8 @@ const EVENT_EMOJI: Record<TeamEventType, string> = {
   external: "🤝",
   trip: "✈️",
   leave: "🌴",
+  todo: "⭐",
+  fixed: "📌",
 }
 
 let shownThisLoad = false

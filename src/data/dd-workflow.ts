@@ -53,7 +53,7 @@ export function matchCompany(raw: string): string | null {
   if (!text) return ""
   return COMPANY_BY_KEY.get(companyKey(text)) ?? null
 }
-export const DD_DYEING_OPTIONS = ["CSD", "PSD", "DD", "SOAP", "YD", "PFD"] as const
+export const DD_DYEING_OPTIONS = ["CSD", "PSD", "DD", "SOAP", "YD", "PFD", "PRINT"] as const
 const dyeingKey = (value: string): string => value.trim().toLocaleUpperCase("en-US").replace(/[\s\-_]+/g, "")
 const DYEING_BY_KEY = new Map<string, (typeof DD_DYEING_OPTIONS)[number]>(DD_DYEING_OPTIONS.map((name) => [dyeingKey(name), name]))
 // 2026-10-01 확정(R281)에서 SD 는 CSD 로 들어간다. 작지 파서도 같은 약속이다.

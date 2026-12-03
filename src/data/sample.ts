@@ -361,7 +361,8 @@ export function sampleStudy(): StudyRecord[] {
   return rows
 }
 
-export type EventType = "meeting" | "external" | "leave" | "trip"
+/** 달력 일정 유형. `calendar-events.ts` 의 `TEAM_EVENT_TYPES` 와 같은 값을 유지한다(R461). */
+export type EventType = "meeting" | "external" | "leave" | "trip" | "todo" | "fixed"
 
 export interface CalendarEvent {
   id?: string

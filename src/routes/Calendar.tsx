@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type KeyboardEvent, type MouseEvent } from "react"
 import { useSearchParams } from "react-router-dom"
-import { CalendarDays, ChevronLeft, ChevronRight, Plus, Repeat, Trash2, X } from "lucide-react"
+import { CalendarDays, ChevronLeft, ChevronRight, Plus, Repeat, Star, Trash2, X } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { REPEAT_LABELS, TEAM_EVENT_META, TEAM_EVENT_TYPES, expandRepeats, isTeamEventType, type RepeatRule, type TeamEventType } from "@/data/calendar-events"
+import { ALL_TEAM_OWNER, REPEAT_LABELS, TEAM_EVENT_META, TEAM_EVENT_STAR, TEAM_EVENT_TYPES, expandRepeats, formatOwners, isTeamEventType, ownerMatches, ownersText, parseOwners, type RepeatRule, type TeamEventType } from "@/data/calendar-events"
 import { assignLanes } from "@/data/calendar-lanes"
 import { fmtDateFull } from "@/data/format"
 import { dayToneText, holidayName } from "@/data/holidays"
@@ -56,6 +56,9 @@ const isAfternoonLeave = (event: { title: string; time?: string }): boolean =>
   event.title.includes("오후") || (event.time ? event.time >= "12:00" : false)
 
 const pad = (value: number) => String(value).padStart(2, "0")
+/** 시간 선택 격자. 00:00 부터 30분 간격 48칸, 24시간 표기다(R461). */
+const TIME_SLOTS = Array.from({ length: 48 }, (_, index) => `${pad(Math.floor(index / 2))}:${index % 2 === 0 ? "00" : "30"}`)
+const NO_TIME = "__no_time__"
 const dateKey = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 const addDays = (date: Date, days: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
 const startOfWeek = (date: Date) => addDays(date, -date.getDay())
@@ -108,6 +111,45 @@ function periodText(mode: "month" | "week", cursor: Date): string {
   const first = startOfWeek(cursor)
   const last = addDays(first, 6)
   return `${first.getFullYear()}.${pad(first.getMonth() + 1)}.${pad(first.getDate())}–${last.getFullYear()}.${pad(last.getMonth() + 1)}.${pad(last.getDate())}`
+}
+
+/**
+ * 30분 단위 시간 선택(R461, 2026-12-03 박향근 요구). 드롭다운으로 고르고 휠로 한 칸씩 넘긴다.
+ * 24시간 표기이고 오전·오후를 쓰지 않는다.
+ *
+ * **휠은 직접 단 리스너로 받는다.** React 의 `onWheel` 은 passive 로 붙어서
+ * `preventDefault` 가 안 먹고, 막지 않으면 값이 바뀌면서 폼까지 같이 스크롤된다.
+ */
+function TimeSelect({ id, value, onChange }: { id: string; value: string; onChange: (next: string) => void }) {
+  // 저장된 값이 30분 격자에 없을 수 있다(옛 일정의 `14:20`). 그 값을 목록에 끼워 보여 준다.
+  const slots = value && !TIME_SLOTS.includes(value) ? [...TIME_SLOTS, value].sort() : TIME_SLOTS
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const stepRef = useRef<(delta: number) => void>(() => {})
+  stepRef.current = (delta) => {
+    const index = slots.indexOf(value)
+    if (index < 0) { onChange(delta > 0 ? slots[0] : slots[slots.length - 1]); return }
+    const next = index + delta
+    if (next < 0 || next >= slots.length) return
+    onChange(slots[next])
+  }
+  useEffect(() => {
+    const node = wrapRef.current
+    if (!node) return
+    const onWheel = (wheel: WheelEvent) => { wheel.preventDefault(); stepRef.current(wheel.deltaY > 0 ? 1 : -1) }
+    node.addEventListener("wheel", onWheel, { passive: false })
+    return () => node.removeEventListener("wheel", onWheel)
+  }, [])
+  return (
+    <div ref={wrapRef}>
+      <Select value={value || NO_TIME} onValueChange={(next) => onChange(next === NO_TIME ? "" : next)}>
+        <SelectTrigger id={id}><SelectValue /></SelectTrigger>
+        <SelectContent className="max-h-72">
+          <SelectItem value={NO_TIME}>미지정</SelectItem>
+          {slots.map((slot) => <SelectItem key={slot} value={slot}>{slot}</SelectItem>)}
+        </SelectContent>
+      </Select>
+    </div>
+  )
 }
 
 const formStateFor = (start: string, end: string): EventFormState => ({
@@ -196,10 +238,12 @@ export function Calendar() {
     return expandRepeats(base, rangeFrom, rangeTo)
       .sort((left, right) => left.date.localeCompare(right.date) || (left.time ?? "").localeCompare(right.time ?? ""))
   }, [events, rangeFrom, rangeTo])
-  const filteredEvents = owner === ALL ? combined : combined.filter((event) => event.owner === owner)
+  const filteredEvents = owner === ALL ? combined : combined.filter((event) => ownerMatches(event.owner, owner))
   const meetingsByDate = useMemo(() => {
     const grouped = new Map<string, CombinedEvent[]>()
-    filteredEvents.filter((event) => event.type === "meeting" || event.type === "external").forEach((event) => {
+    // 연속 바로 그리는 출장·휴가를 뺀 나머지가 날짜 칸 카드다. 유형을 더하면 여기도 같이 늘려야
+    // 한다. 바에도 카드에도 안 들어간 유형은 달력 어디에도 안 그려진다(R461).
+    filteredEvents.filter((event) => event.type !== "trip" && event.type !== "leave").forEach((event) => {
       eventDateKeys(event).forEach((key) => grouped.set(key, [...(grouped.get(key) ?? []), event]))
     })
     return grouped
@@ -213,7 +257,7 @@ export function Calendar() {
   const summary = TEAM_EVENT_TYPES.reduce<Record<TeamEventType, number>>((counts, type) => {
     counts[type] = visibleEvents.filter((event) => event.type === type).length
     return counts
-  }, { meeting: 0, external: 0, trip: 0, leave: 0 })
+  }, { meeting: 0, external: 0, trip: 0, leave: 0, todo: 0, fixed: 0 })
 
   useEffect(() => {
     if (!focusAfterRender.current) return
@@ -425,7 +469,7 @@ export function Calendar() {
                             onDragStart={(dragEvent) => startEventDrag(item, dragEvent)}
                             className={`group pointer-events-auto relative flex h-5 min-w-0 items-center px-2 text-[10px] font-semibold text-white shadow-sm diary-trip-draw motion-reduce:animate-none ${item.id ? "cursor-pointer" : ""} ${half ? "rounded-full" : `${bar.isStart ? "rounded-l-full" : "rounded-l-none"} ${bar.isEnd ? "rounded-r-full" : "rounded-r-none"}`}`}
                           >
-                            {bar.isStart ? <span className="flex min-w-0 items-center gap-1 pr-5">{isNewEvent(item) ? <NewMark className="bg-white/30 text-white" /> : null}<span className="truncate">{pendingDeleteId === item.id ? "삭제?" : `${item.title}${item.owner ? ` · ${item.owner}` : ""}`}</span></span> : null}
+                            {bar.isStart ? <span className="flex min-w-0 items-center gap-1 pr-5">{isNewEvent(item) ? <NewMark className="bg-white/30 text-white" /> : null}<span className="truncate">{pendingDeleteId === item.id ? "삭제?" : `${item.title}${item.owner ? ` · ${ownersText(item.owner)}` : ""}`}</span></span> : null}
                             {item.id ? <button type="button" onClick={(event) => requestDelete(item, event)} aria-label={pendingDeleteId === item.id ? `${item.title} 삭제 확인` : `${item.title} 삭제`} className={`absolute right-1 inline-flex size-4 items-center justify-center rounded-full bg-black/25 text-white transition-opacity motion-reduce:transition-none ${pendingDeleteId === item.id ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus:opacity-100"}`}><X aria-hidden="true" className="size-3" /></button> : null}
                           </div>
                         )
@@ -484,11 +528,11 @@ export function Calendar() {
                                   onKeyDown={(event) => { if (item.id && (event.key === "Enter" || event.key === " ")) openEditDialog(item) }}
                                   draggable={Boolean(item.id) && !item.origin}
                                   onDragStart={(dragEvent) => startEventDrag(item, dragEvent)}
-                                  style={{ borderLeftColor: item.type === "external" ? "var(--chart-1)" : "var(--chart-2)" }}
-                                  className={`group relative min-w-0 rounded-[calc(var(--radius)-2px)] border border-l-[3px] bg-[var(--card)] px-2 py-1.5 shadow-sm ${item.id ? `cursor-pointer ${hoverLift}` : ""} ${item.type === "external" ? "border-dashed border-[var(--chart-1)]" : "border-solid border-[var(--chart-2)]"}`}
+                                  style={{ borderColor: TEAM_EVENT_META[item.type].color, borderLeftColor: TEAM_EVENT_META[item.type].color }}
+                                  className={`group relative min-w-0 rounded-[calc(var(--radius)-2px)] border border-l-[3px] bg-[var(--card)] px-2 py-1.5 shadow-sm ${item.id ? `cursor-pointer ${hoverLift}` : ""} ${item.type === "external" ? "border-dashed" : "border-solid"}`}
                                 >
-                                  <div className="truncate pr-5 text-xs font-semibold text-[var(--foreground)]">{isNewEvent(item) ? <NewMark className="mr-1 bg-[color-mix(in_srgb,var(--primary)_16%,transparent)] align-[-2px] text-[var(--primary)]" /> : null}{item.time ? <span className="mr-1 tabular-nums text-[var(--muted-foreground)]">{item.time}</span> : null}{pendingDeleteId === item.id ? "삭제?" : item.title}{item.repeat ? <Repeat aria-label="반복 일정" className="ml-1 inline size-3 align-[-1px] text-[var(--muted-foreground)]" /> : null}</div>
-                                  <div className="mt-0.5 truncate text-[10px] text-[var(--muted-foreground)]">{[item.place, item.owner ? `담당 ${item.owner}` : ""].filter(Boolean).join(" · ") || TEAM_EVENT_META[item.type].label}</div>
+                                  <div className="truncate pr-5 text-xs font-semibold text-[var(--foreground)]">{TEAM_EVENT_STAR[item.type] ? <Star aria-label={`${TEAM_EVENT_STAR[item.type]!.label} 중요 표시`} className={`mr-1 inline size-3 align-[-1px] fill-current ${TEAM_EVENT_STAR[item.type]!.className}`} /> : null}{isNewEvent(item) ? <NewMark className="mr-1 bg-[color-mix(in_srgb,var(--primary)_16%,transparent)] align-[-2px] text-[var(--primary)]" /> : null}{item.time ? <span className="mr-1 tabular-nums text-[var(--muted-foreground)]">{item.time}</span> : null}{pendingDeleteId === item.id ? "삭제?" : item.title}{item.repeat ? <Repeat aria-label="반복 일정" className="ml-1 inline size-3 align-[-1px] text-[var(--muted-foreground)]" /> : null}</div>
+                                  <div className="mt-0.5 truncate text-[10px] text-[var(--muted-foreground)]">{[item.place, item.owner ? `담당 ${ownersText(item.owner)}` : ""].filter(Boolean).join(" · ") || TEAM_EVENT_META[item.type].label}</div>
                                   {item.id ? <button type="button" onMouseDown={(event) => event.stopPropagation()} onClick={(event) => requestDelete(item, event)} aria-label={pendingDeleteId === item.id ? `${item.title} 삭제 확인` : `${item.title} 삭제`} className={`absolute right-1 top-1 inline-flex size-5 items-center justify-center rounded-full bg-[var(--muted)] text-[var(--muted-foreground)] transition-opacity hover:text-[var(--destructive)] motion-reduce:transition-none ${pendingDeleteId === item.id ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus:opacity-100"}`}><X aria-hidden="true" className="size-3" /></button> : null}
                                 </div>
                               ))}
@@ -522,8 +566,8 @@ export function Calendar() {
                     <li key={`${item.id ?? item.title}-${index}`} className="group relative border-b border-dashed border-[var(--border)] p-4 last:border-b-0">
                       <button type="button" disabled={!item.id} onClick={() => openEditDialog(item)} className={`w-full pr-8 text-left disabled:cursor-default ${item.id ? hoverLift : ""}`}>
                         <span className="block text-[10px] font-semibold tabular-nums text-[var(--muted-foreground)]">{dottedDate(item.date)}{end > item.date ? ` ~ ${dottedDate(end)}` : ""}</span>
-                        <span className="mt-2 flex flex-wrap items-center gap-2">{isNewEvent(item) ? <NewMark className="bg-[color-mix(in_srgb,var(--primary)_16%,transparent)] text-[var(--primary)]" /> : null}<Badge variant="outline" className={TEAM_EVENT_META[item.type].chip}>{TEAM_EVENT_META[item.type].label}</Badge><strong className="text-sm text-[var(--foreground)]">{pendingDeleteId === item.id ? "삭제?" : item.title}</strong></span>
-                        <span className="mt-2 block text-xs text-[var(--muted-foreground)]">{[item.time ?? "종일", item.endTime ? `~ ${item.endTime}` : "", item.place, item.owner ? `담당 ${item.owner}` : ""].filter(Boolean).join(" · ")}</span>
+                        <span className="mt-2 flex flex-wrap items-center gap-2">{isNewEvent(item) ? <NewMark className="bg-[color-mix(in_srgb,var(--primary)_16%,transparent)] text-[var(--primary)]" /> : null}{TEAM_EVENT_STAR[item.type] ? <Star aria-label={`${TEAM_EVENT_STAR[item.type]!.label} 중요 표시`} className={`size-4 fill-current ${TEAM_EVENT_STAR[item.type]!.className}`} /> : null}<Badge variant="outline" className={TEAM_EVENT_META[item.type].chip}>{TEAM_EVENT_META[item.type].label}</Badge><strong className="text-sm text-[var(--foreground)]">{pendingDeleteId === item.id ? "삭제?" : item.title}</strong></span>
+                        <span className="mt-2 block text-xs text-[var(--muted-foreground)]">{[item.time ?? "종일", item.endTime ? `~ ${item.endTime}` : "", item.place, item.owner ? `담당 ${ownersText(item.owner)}` : ""].filter(Boolean).join(" · ")}</span>
                         {item.note ? <span className="mt-1 block text-xs text-[var(--muted-foreground)]">{item.note}</span> : null}
                       </button>
                       {item.id ? <button type="button" onClick={(event) => requestDelete(item, event)} aria-label={pendingDeleteId === item.id ? `${item.title} 삭제 확인` : `${item.title} 삭제`} className={`absolute right-3 top-3 inline-flex size-7 items-center justify-center rounded-full border transition-colors motion-reduce:transition-none ${pendingDeleteId === item.id ? "border-[var(--destructive)] bg-[var(--destructive)] text-white" : "border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--destructive)]"}`}>{pendingDeleteId === item.id ? <span className="text-[10px] font-bold">확인</span> : <Trash2 aria-hidden="true" className="size-3.5" />}</button> : null}
@@ -558,12 +602,37 @@ export function Calendar() {
                 <div className="grid gap-2"><Label htmlFor="calendar-event-end-date">종료일</Label><Input id="calendar-event-end-date" type="date" required value={form.endDate} onChange={(event) => { setForm((current) => ({ ...current, endDate: event.target.value })); if (formError === "date") setFormError(null) }} className={formError === "date" ? "border-[var(--destructive)] ring-1 ring-[var(--destructive)]" : ""} aria-invalid={formError === "date"} />{formError === "date" ? <p className="text-xs text-[var(--destructive)]">종료일은 시작일보다 빠를 수 없습니다.</p> : null}</div>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="grid gap-2"><Label htmlFor="calendar-event-time">시작시간</Label><Input id="calendar-event-time" type="time" value={form.time} onChange={(event) => setForm((current) => ({ ...current, time: event.target.value }))} /></div>
-                <div className="grid gap-2"><Label htmlFor="calendar-event-end-time">종료시간</Label><Input id="calendar-event-end-time" type="time" value={form.endTime} onChange={(event) => setForm((current) => ({ ...current, endTime: event.target.value }))} /></div>
+                <div className="grid gap-2"><Label htmlFor="calendar-event-time">시작시간</Label><TimeSelect id="calendar-event-time" value={form.time} onChange={(next) => setForm((current) => ({ ...current, time: next }))} /></div>
+                <div className="grid gap-2"><Label htmlFor="calendar-event-end-time">종료시간</Label><TimeSelect id="calendar-event-end-time" value={form.endTime} onChange={(next) => setForm((current) => ({ ...current, endTime: next }))} /></div>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2"><Label htmlFor="calendar-event-place">장소</Label><Input id="calendar-event-place" value={form.place} onChange={(event) => setForm((current) => ({ ...current, place: event.target.value }))} /></div>
-                <div className="grid gap-2"><Label htmlFor="calendar-event-owner">담당</Label><Select value={form.owner || UNASSIGNED} onValueChange={(value) => setForm((current) => ({ ...current, owner: value === UNASSIGNED ? "" : value }))}><SelectTrigger id="calendar-event-owner"><SelectValue /></SelectTrigger><SelectContent><SelectItem value={UNASSIGNED}>미지정</SelectItem>{MEMBERS.map((member) => <SelectItem key={member.id} value={member.name}>{member.name}</SelectItem>)}</SelectContent></Select></div>
+                <div className="grid gap-2">
+                  <Label>담당</Label>
+                  {/* 여러 명을 고른다. `팀전원` 은 다른 이름과 같이 못 고른다(R461). */}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[var(--radius)] border border-[var(--input)] px-3 py-2">
+                    {[ALL_TEAM_OWNER, ...MEMBERS.map((member) => member.name)].map((name) => {
+                      const picked = parseOwners(form.owner).includes(name)
+                      return (
+                        <label key={name} className="flex cursor-pointer items-center gap-1.5 text-sm text-[var(--foreground)]">
+                          <input
+                            type="checkbox"
+                            checked={picked}
+                            onChange={() => setForm((current) => {
+                              const owners = parseOwners(current.owner)
+                              if (name === ALL_TEAM_OWNER) return { ...current, owner: picked ? "" : ALL_TEAM_OWNER }
+                              const kept = owners.filter((entry) => entry !== ALL_TEAM_OWNER && entry !== name)
+                              return { ...current, owner: formatOwners(picked ? kept : [...kept, name]) }
+                            })}
+                            className="size-4 accent-[var(--primary)]"
+                          />
+                          {name}
+                        </label>
+                      )
+                    })}
+                  </div>
+                  {form.owner ? null : <p className="text-xs text-[var(--muted-foreground)]">미지정</p>}
+                </div>
               </div>
               {form.type === "leave" ? (
                 <label htmlFor="calendar-event-half" className="flex w-fit cursor-pointer items-center gap-2 rounded-[var(--radius)] border border-[var(--border)] px-3 py-2 text-sm">
