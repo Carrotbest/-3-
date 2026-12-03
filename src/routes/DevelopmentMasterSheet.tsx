@@ -150,6 +150,18 @@ interface MasterGroup {
 
 const text = (value: CellValue): string => value === null || value === undefined || value === "" ? "" : String(value)
 const dateText = (value: CellValue): string => value ? fmtDateMd(String(value)) : ""
+
+/**
+ * 값이 비면 `-`로 보여 주는 열(2026-12-03 김지현 요구, R462). 지금은 축률 두 열뿐이다.
+ * **표시 전용이다. 이 문자열을 셀 값으로 저장하지 말 것.** 복사(`rawCellText`), 정렬,
+ * 열 필터, 엑셀 내보내기는 원래 `column.value`를 보므로 빈 값 그대로 남는다.
+ * 편집기 초기값도 `column.value`라서 빈 셀을 고치기 시작할 때 `-`가 미리 들어가지 않는다.
+ */
+const EMPTY_DASH_COLUMN_IDS = new Set(["shrinkageLength", "shrinkageWidth"])
+const cellDisplayText = (column: MasterColumn, value: CellValue): string => {
+  const shown = text(value)
+  return shown === "" && EMPTY_DASH_COLUMN_IDS.has(column.id) ? "-" : shown
+}
 /**
  * 받을 것도 채울 것도 없는 칸. 멈춘 행(HOLD·DROP·REJECT)과 공정 자체가 없는 국내 FDS·YDS 등에
  * 색을 주지 않는다. 같은 글자가 칸마다 다른 색이면 결함으로 보인다.
@@ -1532,7 +1544,7 @@ const GridCell = memo(function GridCell({ record, column, rowId, width, ledger, 
   }
   const content = column.id === "storageNo" && ledger?.storageNo
     ? <div className="relative min-w-0 pr-4"><span className="block truncate">{ledger.storageNo}</span><Link to={`/fabric/${encodeURIComponent(ledger.key)}`} title="원단 상세 보기" aria-label={`${ledger.storageNo} 원단 상세 보기`} onMouseDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()} className="pointer-events-none absolute right-0 top-1/2 z-10 -translate-y-1/2 rounded p-0.5 text-[var(--muted-foreground)] opacity-0 transition-opacity hover:bg-[var(--muted)] hover:text-[var(--foreground)] group-hover:pointer-events-auto group-hover:opacity-100"><ExternalLink className="size-3.5" /></Link></div>
-    : column.render ? column.render(record, ledger) : column.date ? dateText(column.value(record, ledger)) : text(column.value(record, ledger))
+    : column.render ? column.render(record, ledger) : column.date ? dateText(column.value(record, ledger)) : cellDisplayText(column, column.value(record, ledger))
   const displayedContent = costClickable ? <span title={record.tech?.costRef ? `원가계산서 열기 · v${record.tech.costRef.version}` : "원가계산서 열기"} className="cursor-pointer underline decoration-dashed underline-offset-2">{content}</span> : content
   const handleClick = (event: ReactMouseEvent<HTMLTableCellElement>) => {
     if (!event.shiftKey) onSelect()
@@ -2496,10 +2508,20 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   const setCellAnchor = (row: string, col: string) => {
     // Ctrl+mousedown 직후 이어지는 셀 click은 선택을 새로 잡지 않는다(추가 영역을 지키기 위해).
     if (additiveClickRef.current) return
-    // 다른 셀을 고르면 열려 있던 편집기를 닫는다(R460). 보통은 편집기 input 의 blur 가
-    // 먼저 확정한 다음 닫아 준다. 날짜 셀에서 달력 팝오버를 연 채 다른 셀을 누르면 blur 가
-    // 안 나서 편집기가 남는데, 그 자리를 여기서 막는다.
-    if (editCell && (editCell.row !== row || editCell.col !== col)) cancelCellEdit()
+    // 다른 칸을 고를 때 남아 있는 편집기를 닫는다(R460). 단 **입력칸이 포커스를 쥐고 있으면
+    // 손대지 않는다**(R462). 이 함수는 `onRowMouseDown` 에서 `mousedown` 에 불리는데
+    // 포커스 이동과 `blur` 는 그 뒤에 온다. 여기서 먼저 닫으면 편집기 input 이 DOM 에서
+    // 사라져 `blur` 가 아예 오지 않고, 타자로 친 값이 확정되지 않은 채 버려진다.
+    // R460 직후 "엔터를 쳐야만 입력이 들어간다"던 증상이 그것이었다. **되돌리지 말 것.**
+    // 포커스가 입력칸이 아닐 때만 닫는다. 날짜 칸에서 달력 아이콘을 누르면 포커스가
+    // 트리거 `<button>` 으로 가는데, 그때는 입력칸 `blur` 가 다시 오지 않아 편집기가 남는다.
+    if (editCell && (editCell.row !== row || editCell.col !== col)) {
+      const focused = document.activeElement
+      const editorFocused = focused instanceof HTMLElement
+        && Boolean(focused.closest("input, textarea, select"))
+        && Boolean(focused.closest("td[data-col-id]"))
+      if (!editorFocused) cancelCellEdit()
+    }
     setRange({ anchor: { row, col }, focus: { row, col } })
   }
   /** Ctrl+클릭: 지금 영역을 추가 영역으로 넘기고 새 영역을 시작한다. */
