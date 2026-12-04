@@ -25,7 +25,7 @@ import { useAuthStore } from "@/data/auth"
 import { FABRIC_STATUS_META, buildFabricLedger, storageNoLabel, type FabricLedgerItem } from "@/data/fabric-ledger"
 import { createBlankDevRecord, DD_CATEGORY_OPTIONS, DD_COMPANY_OPTIONS, DD_DYEING_OPTIONS, DD_PASS_FAIL_OPTIONS, DD_SEASON_OPTIONS, DD_STATUS_OPTIONS, ddCategoryTextClass, ddStatusStyle, ddWarnings, developmentNoOf, isCompletedFlNo, isGdRecord, isStoppedRecord, stoppedStatusLabel } from "@/data/dd-workflow"
 import { buildDdWorkbook, ddExportFileName, downloadBlob, type DdExportSheet } from "@/data/dd-export"
-import { countActualMoves, countLegacyFields, moveActualToFinish, stripLegacyFields } from "@/data/dd-legacy-cleanup"
+import { countLegacyFields, stripLegacyFields } from "@/data/dd-legacy-cleanup"
 import { countRddaActualFill, fillActualFromRdda, parseRddaWidthWeightCsv, type RddaWidthWeightMap } from "@/data/rdda-actual-fill"
 import { optionSequenceText, styleTimeline } from "@/data/derive"
 import { bodyLabel, buildFdsYdsWorkbook, collectFdsYdsRows, copyFdsYdsTable, FDS_YDS_COLUMNS, fdsYdsFileName } from "@/data/fds-yds-request"
@@ -3664,7 +3664,6 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   const [gdFillOpen, setGdFillOpen] = useState(false)
   const [rddaFillOpen, setRddaFillOpen] = useState(false)
   const legacyFieldCounts = useMemo(() => countLegacyFields(records), [records])
-  const actualMoveCounts = useMemo(() => countActualMoves(records), [records])
   // 일회성 도구라 고른 파일을 상태로 들고 있지 않는다. 상자를 닫으면 같이 버린다.
   const rddaFillRef = useRef<RddaWidthWeightMap | null>(null)
   const loadGdFillPlan = useCallback(() => buildGdFillPlan(
@@ -3728,22 +3727,18 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   }
 
   /**
-   * 폐기 필드 삭제와 실측→Finish 이관을 **한 번의 commitRecords 로 묶는다.**
-   * 따로 부르면 작업 이력이 두 걸음이 되어 되돌릴 때 하나만 되돌리는 실수가 난다.
-   * 두 함수 모두 바뀐 것이 없으면 받은 배열을 그대로 돌려주므로 합성해도 안전하다.
+   * 화면에서 뺀 폐기 열(Wash 폭·중량, 예전 Finish Brush·Chemical)의 저장값만 지운다.
+   *
+   * **실측→Finish 이관은 여기서 뺐다(2026-12-04). 다시 넣지 말 것.**
+   * 그 이관은 실측 칸에 남아 있던 GD Finish Condition 값을 옮기는 일회성 작업이었고
+   * 이미 끝났다. 지금 실측 폭·중량에 있는 값은 RDDA 원장에서 가져온 본사 실측값이라
+   * 되살리면 **방금 채운 값을 Finish 로 퍼가고 실측을 비운다.** 되돌리는 도구가 된다.
    */
   const applyLegacyFieldCleanup = async () => {
-    const live = useAppStore.getState().records
-    const counts = countLegacyFields(live)
-    const moves = countActualMoves(live)
-    await commitRecords((rows) => moveActualToFinish(stripLegacyFields(rows)), false, "clear")
+    const counts = countLegacyFields(useAppStore.getState().records)
+    await commitRecords((rows) => stripLegacyFields(rows), false, "clear")
     const cleared = counts.washWidth + counts.washWeight + counts.finishBrush + counts.finishChemical
-    const moved = moves.width + moves.weight
-    const parts = []
-    if (cleared) parts.push(`폐기 열 ${cleared.toLocaleString("ko-KR")}칸을 지웠습니다`)
-    if (moved) parts.push(`실측 ${moved.toLocaleString("ko-KR")}칸을 Finish로 옮겼습니다`)
-    if (moves.conflicts) parts.push(`Finish에 이미 값이 있는 ${moves.conflicts.toLocaleString("ko-KR")}칸은 그대로 뒀습니다`)
-    notify(parts.length ? `${parts.join(". ")}.` : "바꿀 것이 없었습니다.")
+    notify(cleared ? `폐기 열 ${cleared.toLocaleString("ko-KR")}칸을 지웠습니다.` : "지울 것이 없었습니다.")
   }
   const applyGdFill = async (picks: readonly GdFillChange[]) => {
     if (!picks.length) return
@@ -4133,7 +4128,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
           onClick={toggleTargetColumns}><CalendarDays className="size-4" />목표일 {targetColumnsShown ? "접기" : "펼치기"}</Button>
         {isAdmin ? <Button type="button" size="sm" variant="outline" title="담당이 두 사람으로 적힌 행을 접수자 기준으로 한 사람씩 정리합니다" onClick={() => setOwnerCleanupOpen(true)}><Users className="size-4" />담당 묶음 정리</Button> : null}
         {isAdmin ? <Button type="button" size="sm" variant="outline" title="Arrange#로 GD Hanger Tag와 대조해 DD의 빈칸만 채웁니다" onClick={() => setGdFillOpen(true)}><Database className="size-4" />GD 데이터 채우기</Button> : null}
-        {isAdmin && (legacyFieldCounts.rows > 0 || actualMoveCounts.rows > 0) ? <Button type="button" size="sm" variant="outline" title="폐기된 열의 저장값을 지우고, 실측 폭·중량에 남은 GD 값을 Finish로 옮깁니다" onClick={() => setLegacyFieldCleanupOpen(true)}><Eraser className="size-4" />DATA 열 정리</Button> : null}
+        {isAdmin && legacyFieldCounts.rows > 0 ? <Button type="button" size="sm" variant="outline" title="화면에서 뺀 폐기 열(Wash 폭·중량, 예전 Finish Brush·Chemical)의 저장값을 지웁니다" onClick={() => setLegacyFieldCleanupOpen(true)}><Eraser className="size-4" />DATA 열 정리</Button> : null}
         {isAdmin ? <Button type="button" size="sm" variant="outline" title="RDDA 원장에 등록된 폭·중량을 실측 칸의 빈 자리에 채웁니다" onClick={() => setRddaFillOpen(true)}><DatabaseBackup className="size-4" />RDDA 실측 채우기</Button> : null}
         <Button type="button" size="sm" variant="outline" onClick={() => { setFdsYdsNotice(null); setFdsYdsOpen(true) }}><Mail className="size-4" />FDS/YDS 요청</Button>
         <Button type="button" size="sm" variant="outline" disabled={exporting} title="화면에 보이는 순서 그대로 DD 엑셀 양식으로 내보냅니다" onClick={() => void exportExcel()}>{exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}엑셀 내보내기</Button>
@@ -4631,7 +4626,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
 
     <RequestPickerDialog open={requestPickerOpen} onOpenChange={setRequestPickerOpen} requests={requests} records={records} styleNo={sharedDraft?.styleNo ?? ""} initialReqId={requestPickerInitialReqId} onConfirm={importRequest} />
     <OwnerCleanupDialog open={ownerCleanupOpen} onOpenChange={setOwnerCleanupOpen} records={records} onApply={applyOwnerCleanup} />
-    <LegacyFieldCleanupDialog open={legacyFieldCleanupOpen} onOpenChange={setLegacyFieldCleanupOpen} counts={legacyFieldCounts} moves={actualMoveCounts} onApply={applyLegacyFieldCleanup} />
+    <LegacyFieldCleanupDialog open={legacyFieldCleanupOpen} onOpenChange={setLegacyFieldCleanupOpen} counts={legacyFieldCounts} onApply={applyLegacyFieldCleanup} />
     <RddaActualFillDialog open={rddaFillOpen} onOpenChange={setRddaFillOpen} onFile={loadRddaFillFile} onApply={applyRddaActualFill} />
     <GdFillDialog open={gdFillOpen} onOpenChange={setGdFillOpen} loadPlan={loadGdFillPlan} onApply={applyGdFill} />
     <CostSheetDialog open={costRows.length > 0} onOpenChange={(open) => { if (!open) setCostRows([]) }} rows={costRows} canEdit={editEnabled} onSaved={(rowKey, ref) => void applyCostRef(rowKey, ref)} storageNoFor={(target) => { const item = ledgerByRecord.get(recordIdentity(target)); return item?.storageNo ? storageNoLabel(item) : "" }} />

@@ -163,3 +163,31 @@ Condition 에서 온 것이다.** 그 값을 `tech.stageData.finish` 로 옮기�
 - Finish 에 값이 있는 칸은 `conflicts` 로 세고 양쪽 다 안 건드린다. 같은 행의 다른 칸은 정상 이관된다.
 - 빈 값(`null`)은 옮기지 않는다. `stageData` 가 없으면 새로 만든다.
 - 합성(`moveActualToFinish(stripLegacyFields(rows))`)이 둘 다 해내고 결과에 `wash`·`brush` 가 없다.
+
+---
+
+## 2026-12-04 추가: 실측→Finish 이관을 지웠다 (R471)
+
+**이관은 끝났다. 코드에서 뺐다. 되살리지 말 것.**
+
+박향근이 실행해서 실측 칸에 남아 있던 GD Finish Condition 값이 Finish 로 갔다. 그 뒤
+R470 이 RDDA 원장의 전폭·중량을 같은 실측 칸에 채웠다(134행 268칸). 그러자 **이 도구가
+다시 떴다.** 판정이 `실측에 값이 있고 Finish 가 비었으면 옮긴다` 라서, 방금 채운 RDDA
+값이 그대로 조건에 걸린다. 실데이터에서 16행이 걸려 있었고 나머지 118행은 Finish 에
+값이 있어 `conflicts` 236칸으로 빠져 있었다.
+
+눌렀으면 **본사 실측값을 Finish 로 퍼가고 실측을 비웠다.** 되돌리는 도구가 된 것이다.
+
+지운 것은 셋이다.
+
+| 파일 | 조치 |
+|---|---|
+| `src/data/dd-legacy-cleanup.ts` | `ActualMoveCounts`, `countActualMoves`, `moveActualToFinish`, `planMove` 삭제. 자리에 경고 주석 |
+| `src/routes/DevelopmentMasterSheet.tsx` | `actualMoveCounts` memo, 합성 호출, 버튼 조건의 `|| actualMoveCounts.rows > 0`, 버튼 title, 상자 `moves` prop |
+| `src/components/dd/LegacyFieldCleanupDialog.tsx` | `moves` prop 과 이관 표·안내 블록 |
+
+남은 것은 폐기 열 삭제 하나다. 2026-12-04 실데이터 기준 그쪽도 0칸이라 버튼이 아예
+안 뜬다. 둘 다 끝났다는 뜻이고 그게 정상이다.
+
+**실측 폭·중량은 이제 본사가 확인한 값이 들어가는 칸이다.** 그 칸에 값이 있다는 것만
+보고 옮기는 일괄 작업을 다시 만들지 말 것.

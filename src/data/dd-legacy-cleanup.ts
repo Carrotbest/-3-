@@ -57,68 +57,14 @@ export function stripLegacyFields(records: DevRecord[]): DevRecord[] {
   return changed ? next : records
 }
 
-export interface ActualMoveCounts {
-  width: number
-  weight: number
-  rows: number
-  conflicts: number
-}
-
 /**
- * 실측 폭/중량에 남아 있는 값은 원래 GD 의 Finish Condition 에서 온 것이다.
- * R468 이 실측 칸을 본사 실측 전용으로 바꿨으므로 그 값을 Finish 칸으로 옮긴다.
+ * **실측→Finish 이관(R469)은 2026-12-04 에 지웠다. 되살리지 말 것.**
  *
- * **Finish 쪽에 이미 값이 있으면 옮기지 않는다.** 두 값이 다를 수 있고
- * 덮으면 어느 쪽이 맞는지 알 길이 사라진다. 그런 행은 `conflicts` 로 세어
- * 사람이 보고 정하게 둔다(원데이터 불변).
+ * 실측 칸에 남아 있던 GD Finish Condition 값을 Finish 칸으로 옮기는 일회성 작업이었고
+ * 박향근이 실행해서 끝났다. 그 뒤 R470 이 RDDA 원장의 전폭·중량을 실측 칸에 채웠다.
+ * 지금 실측 폭·중량에 있는 값은 본사가 확인한 값이라 옮길 대상이 아니다.
  *
- * `actual.balance` 는 손대지 않는다. `commitRecords` 가 `recalculate = true` 로
- * 저장해서 `recalculateDevelopmentRecords` 가 빈 중량을 보고 null 로 다시 쓴다.
+ * 되살리면 판정(`실측에 값이 있고 Finish 가 비었으면 옮긴다`)이 그대로 걸려서
+ * 방금 채운 RDDA 값을 Finish 로 퍼가고 실측을 비운다. 되돌리는 도구가 된다.
+ * 2026-12-04 실데이터로 16행이 그 조건에 걸려 있었다.
  */
-const isEmptyValue = (value: unknown): boolean => value === null || value === undefined || value === ""
-
-function planMove(tech: Record<string, unknown> | undefined) {
-  const actual = tech?.actual as Record<string, unknown> | undefined
-  const finish = (tech?.stageData as Record<string, unknown> | undefined)?.finish as Record<string, unknown> | undefined
-  const result = { width: false, weight: false, conflicts: 0 }
-  for (const key of ["width", "weight"] as const) {
-    if (isEmptyValue(actual?.[key])) continue
-    if (isEmptyValue(finish?.[key])) result[key] = true
-    else result.conflicts += 1
-  }
-  return result
-}
-
-export function countActualMoves(records: DevRecord[]): ActualMoveCounts {
-  const counts: ActualMoveCounts = { width: 0, weight: 0, rows: 0, conflicts: 0 }
-  for (const record of records) {
-    const plan = planMove(record.tech as Record<string, unknown> | undefined)
-    if (plan.width) counts.width += 1
-    if (plan.weight) counts.weight += 1
-    counts.conflicts += plan.conflicts
-    if (plan.width || plan.weight) counts.rows += 1
-  }
-  return counts
-}
-
-export function moveActualToFinish(records: DevRecord[]): DevRecord[] {
-  let changed = false
-  const next = records.map((record) => {
-    const currentTech = record.tech as Record<string, unknown> | undefined
-    const plan = planMove(currentTech)
-    if (!plan.width && !plan.weight) return record
-
-    changed = true
-    const actual = { ...(currentTech!.actual as Record<string, unknown>) }
-    const stageData = { ...(currentTech!.stageData as Record<string, unknown> | undefined) }
-    const finish = { ...(stageData.finish as Record<string, unknown> | undefined) }
-    for (const key of ["width", "weight"] as const) {
-      if (!plan[key]) continue
-      finish[key] = actual[key]
-      delete actual[key]
-    }
-    stageData.finish = finish
-    return { ...record, tech: { ...currentTech, actual, stageData } as DevRecord["tech"] }
-  })
-  return changed ? next : records
-}
