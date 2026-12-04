@@ -48,3 +48,6 @@ ShinCapture_debug.log
 public/data/trend/home.json
 tools/gd-mes/.env.local
 tools/gd-mes/out/
+tools/rdda/.env.local
+tools/rdda/out/
+rdda-dataset-*.json
