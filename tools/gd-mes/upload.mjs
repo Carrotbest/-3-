@@ -24,8 +24,6 @@ const IDENTIFIER_FIELDS = [
   "labResult",
 ]
 const ACTUAL_FIELDS = new Set([
-  "width",
-  "weight",
   "shrinkageLength",
   "shrinkageWidth",
   "knitInch",
@@ -36,8 +34,17 @@ const ACTUAL_FIELDS = new Set([
   "loopB",
   "greigeWidth",
   "greigeWeight",
+  "dryWidth",
+  "dryWeight",
+  "dryShrinkageLength",
+  "dryShrinkageWidth",
   "tenterWidth",
   "tenterWeight",
+  "tenterTemp",
+  "tenterSpeed",
+  "tenterOverFeed",
+  "finishWidth",
+  "finishWeight",
 ])
 
 function parseArgs() {
@@ -66,6 +73,11 @@ function validateDocuments(documents) {
     if (documentId.includes("/")) errors.push("문서 ID에 '/'가 있습니다.")
     for (const field of IDENTIFIER_FIELDS) {
       if (typeof document[field] !== "string") errors.push(`식별 필드 형식 오류: ${field}`)
+    }
+    if (Object.prototype.hasOwnProperty.call(document, "gdRemark") && (
+      typeof document.gdRemark !== "string" || document.gdRemark.trim() === ""
+    )) {
+      errors.push("GD Remark 형식 오류")
     }
     if (documentId !== `${document.arrangeNo}__${document.parts}`) {
       errors.push("문서 ID와 arrangeNo/parts가 일치하지 않습니다.")

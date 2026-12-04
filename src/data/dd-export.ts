@@ -11,8 +11,8 @@ const GROUP_BANDS: { label: string; from: number; to: number; color: string }[] 
   { label: "개발 DETAIL (옵션별)", from: 16, to: 29, color: "FF2E5E8C" },
   { label: "공정 SCHEDULE", from: 30, to: 37, color: "FFC55A11" },
   { label: "결과 RESULT", from: 38, to: 41, color: "FF6A4E8C" },
-  { label: "DATA", from: 42, to: 60, color: "FF7F6000" },
-  { label: "REVIEW & HISTORY", from: 61, to: 63, color: "FF943634" },
+  { label: "DATA", from: 42, to: 66, color: "FF7F6000" },
+  { label: "REVIEW & HISTORY", from: 67, to: 69, color: "FF943634" },
 ]
 
 /** 두 줄로 묶이는 소분류 머리(엑셀 4행 라벨 + 5행 하위 라벨). */
@@ -22,12 +22,13 @@ const SUB_BANDS: { label: string; from: number; to: number }[] = [
   { label: "Knitting", from: 32, to: 33 },
   { label: "Dyeing", from: 34, to: 35 },
   { label: "Finishing", from: 36, to: 37 },
-  { label: "Actual", from: 42, to: 46 },
-  { label: "Knitting", from: 47, to: 52 },
-  { label: "Greige", from: 53, to: 54 },
-  { label: "Tenter", from: 55, to: 56 },
-  { label: "Wash", from: 57, to: 58 },
-  { label: "Finish", from: 59, to: 60 },
+  { label: "Actual", from: 42, to: 44 },
+  { label: "Knitting", from: 45, to: 50 },
+  { label: "Greige", from: 51, to: 52 },
+  { label: "Dry", from: 53, to: 56 },
+  { label: "Tenter", from: 57, to: 61 },
+  { label: "Finish", from: 62, to: 65 },
+  { label: "GD Remark", from: 66, to: 66 },
 ]
 
 type Cell = string | number | null
@@ -45,7 +46,7 @@ const num = (value: unknown): Cell => {
 /** 엑셀 머리글의 두 줄 표기. 원본 DD 가 셀 안에서 줄을 나눠 쓴다. */
 const br = (top: string, bottom: string): string => top + String.fromCharCode(13, 10) + bottom
 
-/** 엑셀 64열 정의. head 는 열 머리, sub 가 있으면 소분류 하위 라벨이다. */
+/** 엑셀 70열 정의. head 는 열 머리, sub 가 있으면 소분류 하위 라벨이다. */
 interface ExportColumn {
   head: string
   sub?: string
@@ -104,8 +105,6 @@ const COLUMNS: ExportColumn[] = [
   { head: "Actual", sub: "Width", width: 7.2, value: (r) => num(r.tech?.actual?.width) },
   { head: "Actual", sub: "Weight", width: 12.2, value: (r) => num(r.tech?.actual?.weight) },
   { head: "Actual", sub: "Balance%", width: 12.2, value: (r) => num(r.tech?.actual?.balance) },
-  { head: "Actual", sub: "축률(L)%", width: 8.7, value: (r) => num(r.tech?.actual?.shrinkageLength) },
-  { head: "Actual", sub: "축률(W)%", width: 12.2, value: (r) => num(r.tech?.actual?.shrinkageWidth) },
   { head: "Knitting", sub: "Inch", width: 7.2, value: (r) => str(r.tech?.knitSpec?.inch) },
   { head: "Knitting", sub: "Gauge", width: 12.2, value: (r) => str(r.tech?.knitSpec?.gauge) },
   { head: "Knitting", sub: "Needles", width: 12.2, value: (r) => str(r.tech?.knitSpec?.needles) },
@@ -114,12 +113,20 @@ const COLUMNS: ExportColumn[] = [
   { head: "Knitting", sub: "Loop(B)", width: 12.2, value: (r) => str(r.tech?.knitSpec?.loopB) },
   { head: "Greige", sub: "Width", width: 12.2, value: (r) => num(r.tech?.stageData?.greige?.width) },
   { head: "Greige", sub: "Weight", width: 12.2, value: (r) => num(r.tech?.stageData?.greige?.weight) },
+  { head: "Dry", sub: "Width", width: 12.2, value: (r) => num(r.tech?.stageData?.dry?.width) },
+  { head: "Dry", sub: "Weight", width: 12.2, value: (r) => num(r.tech?.stageData?.dry?.weight) },
+  { head: "Dry", sub: "축률(L)%", width: 12.2, value: (r) => num(r.tech?.stageData?.dry?.shrinkageLength) },
+  { head: "Dry", sub: "축률(W)%", width: 12.2, value: (r) => num(r.tech?.stageData?.dry?.shrinkageWidth) },
   { head: "Tenter", sub: "Width", width: 12.2, value: (r) => num(r.tech?.stageData?.tenter?.width) },
   { head: "Tenter", sub: "Weight", width: 12.2, value: (r) => num(r.tech?.stageData?.tenter?.weight) },
-  { head: "Wash", sub: "Width", width: 12.2, value: (r) => num(r.tech?.stageData?.wash?.width) },
-  { head: "Wash", sub: "Weight", width: 12.2, value: (r) => num(r.tech?.stageData?.wash?.weight) },
-  { head: "Finish", sub: "Brush", width: 12.2, value: (r) => str(r.tech?.finish?.brush) },
-  { head: "Finish", sub: "Chemical", width: 12.2, value: (r) => str(r.tech?.finish?.chemical) },
+  { head: "Tenter", sub: "Temp", width: 12.2, value: (r) => num(r.tech?.stageData?.tenter?.temp) },
+  { head: "Tenter", sub: "Speed", width: 12.2, value: (r) => num(r.tech?.stageData?.tenter?.speed) },
+  { head: "Tenter", sub: "Over Feed", width: 12.2, value: (r) => num(r.tech?.stageData?.tenter?.overFeed) },
+  { head: "Finish", sub: "Width", width: 12.2, value: (r) => num(r.tech?.stageData?.finish?.width) },
+  { head: "Finish", sub: "Weight", width: 12.2, value: (r) => num(r.tech?.stageData?.finish?.weight) },
+  { head: "Finish", sub: "축률(L)%", width: 12.2, value: (r) => num(r.tech?.actual?.shrinkageLength) },
+  { head: "Finish", sub: "축률(W)%", width: 12.2, value: (r) => num(r.tech?.actual?.shrinkageWidth) },
+  { head: "GD Remark", sub: "GD Remark", width: 32, value: (r) => str(r.gdRemark) },
 
   { head: "Pass/Fail", width: 8.2, value: (r) => str(r.tech?.passFail) },
   { head: "Fail 사유", width: 21.2, value: (r) => str(r.tech?.failReason) },
@@ -147,7 +154,7 @@ function safeSheetName(name: string, used: Set<string>): string {
 
 /**
  * DD 양식 통합문서를 만든다.
- * 화면에 접혀 있는 열도 포함해 항상 64열 전부를 쓴다. 행 순서는 넘겨받은 그대로다.
+ * 화면에 접혀 있는 열도 포함해 항상 70열 전부를 쓴다. 행 순서는 넘겨받은 그대로다.
  */
 export async function buildDdWorkbook(sheets: readonly DdExportSheet[]): Promise<Blob> {
   // exceljs 는 CJS 라 번들러와 Node 에서 default 위치가 달라진다. 둘 다 받아 준다.
@@ -186,7 +193,7 @@ export async function buildDdWorkbook(sheets: readonly DdExportSheet[]): Promise
       if (covered.has(index)) {
         const band = subStart.get(index)
         if (band) {
-          ws.mergeCells(4, band.from + 1, 4, band.to + 1)
+          if (band.from !== band.to) ws.mergeCells(4, band.from + 1, 4, band.to + 1)
           ws.getCell(4, band.from + 1).value = band.label
         }
         ws.getCell(5, index + 1).value = column.sub ?? ""

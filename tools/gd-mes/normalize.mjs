@@ -18,8 +18,6 @@ const IDENTIFIER_COLUMNS = {
 }
 
 const VALUE_COLUMNS = {
-  width: "Finish Condition/Width",
-  weight: "Finish Condition/g/㎡",
   shrinkageLength: "Finish Condition/S.L",
   shrinkageWidth: "Finish Condition/S.W",
   knitInch: "Knitting M/C/Width",
@@ -30,9 +28,19 @@ const VALUE_COLUMNS = {
   loopB: "Loop Length/B",
   greigeWidth: "Fabric/Width",
   greigeWeight: "Fabric/g/㎡",
+  dryWidth: "Dry Condition/Width",
+  dryWeight: "Dry Condition/g/㎡",
+  dryShrinkageLength: "Dry Condition/S.L",
+  dryShrinkageWidth: "Dry Condition/S.W",
   tenterWidth: "Tenter Condition/Width",
   tenterWeight: "Tenter Condition/g/㎡",
+  tenterTemp: "Tenter Condition/Temp",
+  tenterSpeed: "Tenter Condition/Speed",
+  tenterOverFeed: "Tenter Condition/Over Feed",
+  finishWidth: "Finish Condition/Width",
+  finishWeight: "Finish Condition/g/㎡",
 }
+const GD_REMARK_COLUMN = "Remark(Keeping)"
 
 function parseCsv(source) {
   const text = source.replace(/^\uFEFF/, "")
@@ -94,7 +102,7 @@ function combinedHeaders(groupRow, detailRow) {
 
 function requireColumns(headers, fileName) {
   const indexes = new Map(headers.map((header, index) => [header, index]))
-  const required = [...Object.values(IDENTIFIER_COLUMNS), ...Object.values(VALUE_COLUMNS)]
+  const required = [...Object.values(IDENTIFIER_COLUMNS), ...Object.values(VALUE_COLUMNS), GD_REMARK_COLUMN]
   const missing = required.filter((header) => !indexes.has(header))
   if (missing.length > 0) {
     throw new Error(`${fileName}: 필요한 CSV 머리글이 없습니다: ${missing.join(", ")}`)
@@ -104,6 +112,13 @@ function requireColumns(headers, fileName) {
 
 function cell(row, indexes, header) {
   return (row[indexes.get(header)] ?? "").trim()
+}
+
+function htmlTextCell(row, indexes, header) {
+  const value = row[indexes.get(header)] ?? ""
+  if (!value.trim()) return ""
+  const entities = { "&quot;": '"', "&amp;": "&", "&lt;": "<", "&gt;": ">", "&#39;": "'" }
+  return value.replace(/&quot;|&amp;|&lt;|&gt;|&#39;/g, (entity) => entities[entity])
 }
 
 function numericValue(raw) {
@@ -145,6 +160,8 @@ function normalizeRow(row, indexes) {
   if (Object.keys(actual).length === 0) return null
 
   document.actual = actual
+  const gdRemark = htmlTextCell(row, indexes, GD_REMARK_COLUMN)
+  if (gdRemark) document.gdRemark = gdRemark
   return document
 }
 
@@ -185,6 +202,13 @@ async function main() {
             previous.valueDates.set(field, document.inputDate)
           }
         }
+        if (document.gdRemark && (
+          previous.gdRemarkDate === undefined
+          || shouldReplace({ inputDate: previous.gdRemarkDate }, document)
+        )) {
+          previous.document.gdRemark = document.gdRemark
+          previous.gdRemarkDate = document.inputDate
+        }
         if (shouldReplace(previous.document, document)) {
           for (const field of Object.keys(IDENTIFIER_COLUMNS)) {
             previous.document[field] = document[field]
@@ -194,6 +218,7 @@ async function main() {
         documents.set(documentId, {
           document,
           valueDates: new Map(Object.keys(document.actual).map((field) => [field, document.inputDate])),
+          gdRemarkDate: document.gdRemark ? document.inputDate : undefined,
         })
       }
     }

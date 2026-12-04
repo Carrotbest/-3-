@@ -412,8 +412,6 @@ const GROUPS: MasterGroup[] = [
       { id: "actualWidth", label: "폭", width: 84, sub: "실측", align: "right", number: true, value: (row) => row.tech?.actual?.width },
       { id: "actualWeight", label: "중량", width: 84, sub: "실측", align: "right", number: true, value: (row) => row.tech?.actual?.weight },
       { id: "actualBalance", label: "Balance", width: 92, sub: "실측", align: "right", number: true, value: (row) => row.tech?.actual?.balance, render: (row) => { const balance = row.tech?.actual?.balance; return balance === null || balance === undefined ? "" : `${balance >= 0 ? "+" : ""}${balance.toFixed(1)}%` } },
-      { id: "shrinkageLength", label: "축률L%", width: 84, sub: "실측", align: "right", number: true, value: (row) => row.tech?.actual?.shrinkageLength },
-      { id: "shrinkageWidth", label: "축률W%", width: 84, sub: "실측", align: "right", number: true, value: (row) => row.tech?.actual?.shrinkageWidth },
       { id: "knitInch", label: "Inch", width: 84, sub: "편직 사양", value: (row) => row.tech?.knitSpec?.inch },
       { id: "knitGauge", label: "Gauge", width: 88, sub: "편직 사양", value: (row) => row.tech?.knitSpec?.gauge },
       { id: "knitNeedles", label: "Needles", width: 96, sub: "편직 사양", value: (row) => row.tech?.knitSpec?.needles },
@@ -422,12 +420,20 @@ const GROUPS: MasterGroup[] = [
       { id: "loopB", label: "Loop B", width: 78, sub: "편직 사양", value: (row) => row.tech?.knitSpec?.loopB },
       { id: "greigeWidth", label: "폭", width: 84, sub: "Greige", align: "right", number: true, value: (row) => row.tech?.stageData?.greige?.width },
       { id: "greigeWeight", label: "중량", width: 84, sub: "Greige", align: "right", number: true, value: (row) => row.tech?.stageData?.greige?.weight },
+      { id: "dryWidth", label: "폭", width: 84, sub: "Dry", align: "right", number: true, value: (row) => row.tech?.stageData?.dry?.width },
+      { id: "dryWeight", label: "중량", width: 84, sub: "Dry", align: "right", number: true, value: (row) => row.tech?.stageData?.dry?.weight },
+      { id: "dryShrinkageLength", label: "축률L%", width: 84, sub: "Dry", align: "right", number: true, value: (row) => row.tech?.stageData?.dry?.shrinkageLength },
+      { id: "dryShrinkageWidth", label: "축률W%", width: 84, sub: "Dry", align: "right", number: true, value: (row) => row.tech?.stageData?.dry?.shrinkageWidth },
       { id: "tenterWidth", label: "폭", width: 84, sub: "Tenter", align: "right", number: true, value: (row) => row.tech?.stageData?.tenter?.width },
       { id: "tenterWeight", label: "중량", width: 84, sub: "Tenter", align: "right", number: true, value: (row) => row.tech?.stageData?.tenter?.weight },
-      { id: "washWidth", label: "폭", width: 84, sub: "Wash", align: "right", number: true, value: (row) => row.tech?.stageData?.wash?.width },
-      { id: "washWeight", label: "중량", width: 84, sub: "Wash", align: "right", number: true, value: (row) => row.tech?.stageData?.wash?.weight },
-      { id: "finishBrush", label: "Brush", width: 100, sub: "Finish", value: (row) => row.tech?.finish?.brush },
-      { id: "finishChemical", label: "Chemical", width: 116, sub: "Finish", value: (row) => row.tech?.finish?.chemical },
+      { id: "tenterTemp", label: "Temp", width: 84, sub: "Tenter", align: "right", number: true, value: (row) => row.tech?.stageData?.tenter?.temp },
+      { id: "tenterSpeed", label: "Speed", width: 84, sub: "Tenter", align: "right", number: true, value: (row) => row.tech?.stageData?.tenter?.speed },
+      { id: "tenterOverFeed", label: "Over Feed", width: 92, sub: "Tenter", align: "right", number: true, value: (row) => row.tech?.stageData?.tenter?.overFeed },
+      { id: "finishWidth", label: "폭", width: 84, sub: "Finish", align: "right", number: true, value: (row) => row.tech?.stageData?.finish?.width },
+      { id: "finishWeight", label: "중량", width: 84, sub: "Finish", align: "right", number: true, value: (row) => row.tech?.stageData?.finish?.weight },
+      { id: "shrinkageLength", label: "축률L%", width: 84, sub: "Finish", align: "right", number: true, value: (row) => row.tech?.actual?.shrinkageLength },
+      { id: "shrinkageWidth", label: "축률W%", width: 84, sub: "Finish", align: "right", number: true, value: (row) => row.tech?.actual?.shrinkageWidth },
+      { id: "gdRemark", label: "GD Remark", width: 240, sub: "GD Remark", value: (row) => row.gdRemark },
     ],
   },
   {
@@ -504,7 +510,7 @@ const RESIZABLE_COLUMNS = [...PINNED_COLUMNS, ...GROUP_COLUMNS]
 const RESIZABLE_COLUMN_IDS = new Set(RESIZABLE_COLUMNS.map((column) => column.id))
 const LEFT_ALIGN_IDS = new Set([
   "styleNo", "project", "developmentNo", "arrangeNo", "yarnDetail", "construction", "color", "remark",
-  "failReason", "styleHistory",
+  "failReason", "styleHistory", "gdRemark",
   "origBrand", "origContents", "origConstruction", "origWeight", "origYarn", "origComments",
 ])
 
@@ -923,8 +929,11 @@ const TECH_PATHS: Record<string, string[]> = {
   yarnTarget: ["targetDates", "yarn"], knittingTarget: ["targetDates", "knitting"], dyeingTarget: ["targetDates", "dyeing"], finishingTarget: ["targetDates", "finishing"],
   fds: ["sampleDates", "fds"], yds: ["sampleDates", "yds"], optionProgress: ["optionProgress"], review: ["review"], actualWidth: ["actual", "width"], actualWeight: ["actual", "weight"], actualBalance: ["actual", "balance"], shrinkageLength: ["actual", "shrinkageLength"], shrinkageWidth: ["actual", "shrinkageWidth"],
   knitInch: ["knitSpec", "inch"], knitGauge: ["knitSpec", "gauge"], knitNeedles: ["knitSpec", "needles"], loopF: ["knitSpec", "loopF"], loopT: ["knitSpec", "loopT"], loopB: ["knitSpec", "loopB"],
-  greigeWidth: ["stageData", "greige", "width"], greigeWeight: ["stageData", "greige", "weight"], tenterWidth: ["stageData", "tenter", "width"], tenterWeight: ["stageData", "tenter", "weight"], washWidth: ["stageData", "wash", "width"], washWeight: ["stageData", "wash", "weight"],
-  finishBrush: ["finish", "brush"], finishChemical: ["finish", "chemical"], passFail: ["passFail"], failReason: ["failReason"], styleHistory: ["styleHistory"],
+  greigeWidth: ["stageData", "greige", "width"], greigeWeight: ["stageData", "greige", "weight"],
+  dryWidth: ["stageData", "dry", "width"], dryWeight: ["stageData", "dry", "weight"], dryShrinkageLength: ["stageData", "dry", "shrinkageLength"], dryShrinkageWidth: ["stageData", "dry", "shrinkageWidth"],
+  tenterWidth: ["stageData", "tenter", "width"], tenterWeight: ["stageData", "tenter", "weight"], tenterTemp: ["stageData", "tenter", "temp"], tenterSpeed: ["stageData", "tenter", "speed"], tenterOverFeed: ["stageData", "tenter", "overFeed"],
+  finishWidth: ["stageData", "finish", "width"], finishWeight: ["stageData", "finish", "weight"],
+  passFail: ["passFail"], failReason: ["failReason"], styleHistory: ["styleHistory"],
 }
 
 function setNested(target: Record<string, unknown>, path: string[], value: unknown): void {
@@ -1019,6 +1028,7 @@ function updateRecordCell(record: DevRecord, column: MasterColumn, raw: string, 
     case "remark": return { ...record, note: input }
     case "receivedDate": return { ...record, receivedDate: input }
     case "flNo": return { ...record, flNo: input }
+    case "gdRemark": return { ...record, gdRemark: input }
   }
   const path = TECH_PATHS[column.id]
   if (!path) return record

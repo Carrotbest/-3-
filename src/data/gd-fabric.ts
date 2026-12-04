@@ -12,24 +12,33 @@ export interface GdFillField {
   actualField: string
   label: string
   kind: "number" | "text"
+  source: "actual" | "root"
 }
 
 /** DD 열과 GD Hanger Tag actual 필드의 단일 매핑 계약(R466). */
 export const GD_FILL_FIELDS: readonly GdFillField[] = [
-  { columnId: "actualWidth", actualField: "width", label: "실측 폭", kind: "number" },
-  { columnId: "actualWeight", actualField: "weight", label: "실측 중량", kind: "number" },
-  { columnId: "shrinkageLength", actualField: "shrinkageLength", label: "축률 L%", kind: "number" },
-  { columnId: "shrinkageWidth", actualField: "shrinkageWidth", label: "축률 W%", kind: "number" },
-  { columnId: "knitInch", actualField: "knitInch", label: "편직 Inch", kind: "text" },
-  { columnId: "knitGauge", actualField: "knitGauge", label: "편직 Gauge", kind: "text" },
-  { columnId: "knitNeedles", actualField: "knitNeedles", label: "편직 Needles", kind: "text" },
-  { columnId: "loopF", actualField: "loopF", label: "Loop F", kind: "text" },
-  { columnId: "loopT", actualField: "loopT", label: "Loop T", kind: "text" },
-  { columnId: "loopB", actualField: "loopB", label: "Loop B", kind: "text" },
-  { columnId: "greigeWidth", actualField: "greigeWidth", label: "Greige 폭", kind: "number" },
-  { columnId: "greigeWeight", actualField: "greigeWeight", label: "Greige 중량", kind: "number" },
-  { columnId: "tenterWidth", actualField: "tenterWidth", label: "Tenter 폭", kind: "number" },
-  { columnId: "tenterWeight", actualField: "tenterWeight", label: "Tenter 중량", kind: "number" },
+  { columnId: "shrinkageLength", actualField: "shrinkageLength", label: "Finish 축률 L%", kind: "number", source: "actual" },
+  { columnId: "shrinkageWidth", actualField: "shrinkageWidth", label: "Finish 축률 W%", kind: "number", source: "actual" },
+  { columnId: "knitInch", actualField: "knitInch", label: "편직 Inch", kind: "text", source: "actual" },
+  { columnId: "knitGauge", actualField: "knitGauge", label: "편직 Gauge", kind: "text", source: "actual" },
+  { columnId: "knitNeedles", actualField: "knitNeedles", label: "편직 Needles", kind: "text", source: "actual" },
+  { columnId: "loopF", actualField: "loopF", label: "Loop F", kind: "text", source: "actual" },
+  { columnId: "loopT", actualField: "loopT", label: "Loop T", kind: "text", source: "actual" },
+  { columnId: "loopB", actualField: "loopB", label: "Loop B", kind: "text", source: "actual" },
+  { columnId: "greigeWidth", actualField: "greigeWidth", label: "Greige 폭", kind: "number", source: "actual" },
+  { columnId: "greigeWeight", actualField: "greigeWeight", label: "Greige 중량", kind: "number", source: "actual" },
+  { columnId: "dryWidth", actualField: "dryWidth", label: "Dry 폭", kind: "number", source: "actual" },
+  { columnId: "dryWeight", actualField: "dryWeight", label: "Dry 중량", kind: "number", source: "actual" },
+  { columnId: "dryShrinkageLength", actualField: "dryShrinkageLength", label: "Dry 축률 L%", kind: "number", source: "actual" },
+  { columnId: "dryShrinkageWidth", actualField: "dryShrinkageWidth", label: "Dry 축률 W%", kind: "number", source: "actual" },
+  { columnId: "tenterWidth", actualField: "tenterWidth", label: "Tenter 폭", kind: "number", source: "actual" },
+  { columnId: "tenterWeight", actualField: "tenterWeight", label: "Tenter 중량", kind: "number", source: "actual" },
+  { columnId: "tenterTemp", actualField: "tenterTemp", label: "Tenter Temp", kind: "number", source: "actual" },
+  { columnId: "tenterSpeed", actualField: "tenterSpeed", label: "Tenter Speed", kind: "number", source: "actual" },
+  { columnId: "tenterOverFeed", actualField: "tenterOverFeed", label: "Tenter Over Feed", kind: "number", source: "actual" },
+  { columnId: "finishWidth", actualField: "finishWidth", label: "Finish 폭", kind: "number", source: "actual" },
+  { columnId: "finishWeight", actualField: "finishWeight", label: "Finish 중량", kind: "number", source: "actual" },
+  { columnId: "gdRemark", actualField: "gdRemark", label: "GD Remark", kind: "text", source: "root" },
 ]
 
 export interface GdFillColumn {
@@ -75,10 +84,12 @@ export interface GdFillPlan {
 
 const isDdBlank = (value: CellValue): boolean => value === undefined || value === null || value === ""
 
-function actualValueOf(actual: unknown, key: string): string | number | undefined {
-  if (actual === null || typeof actual !== "object") return undefined
-  if (!Object.prototype.hasOwnProperty.call(actual, key)) return undefined
-  const value = Reflect.get(actual, key)
+function sourceValueOf(document: unknown, source: GdFillField["source"], key: string): string | number | undefined {
+  if (document === null || typeof document !== "object") return undefined
+  const container = source === "actual" ? Reflect.get(document, "actual") : document
+  if (container === null || typeof container !== "object") return undefined
+  if (!Object.prototype.hasOwnProperty.call(container, key)) return undefined
+  const value = Reflect.get(container, key)
   if (typeof value === "number" && Number.isFinite(value)) return value
   if (typeof value === "string" && value !== "") return value
   return undefined
@@ -103,7 +114,7 @@ async function gdDocumentsByArrange(arrangeNos: readonly string[]): Promise<Map<
       const arrangeNo = String(data.arrangeNo ?? "").trim()
       if (!arrangeNo) continue
       const documents = grouped.get(arrangeNo) ?? []
-      documents.push(data.actual)
+      documents.push(data)
       grouped.set(arrangeNo, documents)
     }
   }
@@ -152,13 +163,13 @@ export async function buildGdFillPlan<C extends GdFillColumn>(
     }
 
     matchedRows += 1
-    const actual = actualDocuments[0]
+    const document = actualDocuments[0]
     const changes: GdFillChange[] = []
     const differences: GdFillDifference[] = []
     for (const field of GD_FILL_FIELDS) {
       const column = columnsById.get(field.columnId)
       if (!column) throw new Error(`GD 채우기 열을 찾을 수 없습니다: ${field.columnId}`)
-      const value = actualValueOf(actual, field.actualField)
+      const value = sourceValueOf(document, field.source, field.actualField)
       if (value === undefined) continue
       const before = column.value(record, null)
       if (isDdBlank(before)) {

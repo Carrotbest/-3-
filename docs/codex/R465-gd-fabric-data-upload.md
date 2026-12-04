@@ -21,8 +21,9 @@ R463/R464로 받아 둔 GD MES CSV를 arrange# 키로 정규화해 Firestore에 
 
 ## 근거 수치 (구현 결과와 대조할 기준)
 
+아래 수치는 R468 개편 전 14개 열을 대상으로 확인한 기록이다.
 DD 전체현황 354행 중 arrange#로 GD Hanger Tag과 붙는 행이 **155행**이다.
-그 155행 기준으로 대상 14개 열의 빈칸이 1,575칸이고 그중 **1,245칸(79%)**을
+그 155행 기준으로 대상 열의 빈칸이 1,575칸이고 그중 **1,245칸(79%)**을
 GD 값으로 채울 수 있다. 양쪽 다 값이 있는 557칸 중 **501칸(90%)**이 일치한다.
 Knitting 6개 열은 불일치가 **0건**이다.
 
@@ -34,15 +35,13 @@ GD Hanger Tag 2026년 1~12월 고유 arrange# **8,773개**.
 왼쪽이 DD 필드(`src/data/schema.ts`), 오른쪽이 GD Hanger Tag CSV의 머리글이다.
 CSV 머리글은 두 줄이고 `묶음/하위`로 합쳐서 읽는다(R463 참조).
 **DD 필드 경로는 2026-12-03에 `schema.ts`에서 실측해 고쳤다.** 편직 여섯은 `actual`이 아니라
-`knitSpec`이고 글자 타입이며, Greige/Tenter는 `stageData.greige`·`stageData.tenter`다.
+`knitSpec`이고 글자 타입이며, 공정별 숫자는 `stageData` 아래에 둔다.
 1단계는 GD 값만 다루므로 이 열은 2단계(R466)를 위한 기록이다.
-적재 JSON의 필드 이름은 `normalize.mjs`가 쓰는 평평한 이름(`width`, `knitInch` 등) 그대로 둔다.
+적재 JSON의 숫자 필드 이름은 `normalize.mjs`가 쓰는 평평한 이름(`dryWidth`, `knitInch` 등) 그대로 둔다.
 2단계에서 DD 경로로 옮긴다.
 
 | DD 필드 | GD Hanger Tag 컬럼 | DD 타입 |
 |---|---|---|
-| `actual.width` | `Finish Condition/Width` | 숫자 |
-| `actual.weight` | `Finish Condition/g/㎡` | 숫자 |
 | `actual.shrinkageLength` | `Finish Condition/S.L` | 숫자 |
 | `actual.shrinkageWidth` | `Finish Condition/S.W` | 숫자 |
 | `knitSpec.inch` | `Knitting M/C/Width` | 글자 |
@@ -53,8 +52,18 @@ CSV 머리글은 두 줄이고 `묶음/하위`로 합쳐서 읽는다(R463 참�
 | `knitSpec.loopB` | `Loop Length/B` | 글자 |
 | `stageData.greige.width` | `Fabric/Width` | 숫자 |
 | `stageData.greige.weight` | `Fabric/g/㎡` | 숫자 |
+| `stageData.dry.width` | `Dry Condition/Width` | 숫자 |
+| `stageData.dry.weight` | `Dry Condition/g/㎡` | 숫자 |
+| `stageData.dry.shrinkageLength` | `Dry Condition/S.L` | 숫자 |
+| `stageData.dry.shrinkageWidth` | `Dry Condition/S.W` | 숫자 |
 | `stageData.tenter.width` | `Tenter Condition/Width` | 숫자 |
 | `stageData.tenter.weight` | `Tenter Condition/g/㎡` | 숫자 |
+| `stageData.tenter.temp` | `Tenter Condition/Temp` | 숫자 |
+| `stageData.tenter.speed` | `Tenter Condition/Speed` | 숫자 |
+| `stageData.tenter.overFeed` | `Tenter Condition/Over Feed` | 숫자 |
+| `stageData.finish.width` | `Finish Condition/Width` | 숫자 |
+| `stageData.finish.weight` | `Finish Condition/g/㎡` | 숫자 |
+| `gdRemark` | `Remark(Keeping)` | 글자 |
 
 **`actual.balance`는 대상이 아니다.** `dd-workflow.ts`가 중량에서 다시 계산하는 값이다(R373).
 올리지도 말고 쓰지도 마라.
@@ -85,7 +94,7 @@ node tools/gd-mes/normalize.mjs
   Parts가 비면 `{arrangeNo}__` 로 둔다. arrange# 하나에 행이 둘 이상인 경우가
   8,773건 중 58건 있다. **arrange# 만으로 키를 잡지 마라.** 한 건이 조용히 덮인다.
 - **같은 키가 또 나오면 칸마다 따로 합친다.** 행 하나를 통째로 고르지 마라.
-  14개 값 각각에 대해 **그 값이 있는 행 중 Input Date 가 가장 늦은 것**을 쓴다.
+  숫자 21개와 `gdRemark` 각각에 대해 **그 값이 있는 행 중 Input Date 가 가장 늦은 것**을 쓴다.
   식별용 필드(`buyer`, `styleNo`, `color`, `fabric`, `labResult`, `inputDate`)는
   Input Date 가 가장 늦은 행에서 통째로 가져온다. 날짜가 같거나 없으면 뒤에 온 것.
   **2026-12-03 실측 근거다.** 중복 키 58개 중 **30개**가 늦은 행 하나만 남기면 값을 잃는다.
@@ -93,10 +102,12 @@ node tools/gd-mes/normalize.mjs
   나중 행에서 거꾸로 0이 되는 칸이 있다. 한 행을 통째로 고르면 그 칸이 빈다.
   `GD260115255-01/B01`이 보기다. 1월 행은 축률이 `0.00`이고 2월 행은 `-3.50`인데,
   Tenter는 1월에 값이 있고 2월에 0인 경우가 섞여 있다.
-- 위 표의 14개 값과 식별용 필드(`arrangeNo`, `parts`, `inputDate`, `buyer`, `styleNo`,
+- 위 표의 22개 값과 식별용 필드(`arrangeNo`, `parts`, `inputDate`, `buyer`, `styleNo`,
   `color`, `fabric`, `labResult`)만 담는다. 57개 전부 담지 마라. 문서가 커진다.
 - 숫자 칸은 숫자로 바꾼다. **빈 칸과 `0`과 `0.00`은 값이 없는 것으로 보고 키를 아예 뺀다.**
   GD는 안 적은 자리에 0을 넣는다. 0을 값으로 올리면 2단계가 멀쩡한 빈칸에 0을 채운다.
+- `gdRemark`는 최상위 선택 글자 필드다. 빈 글자는 키를 만들지 않고, HTML 기호는 되돌리되
+  원문의 줄바꿈은 보존한다. `actual`에는 숫자만 둔다.
   **`undefined`를 넣지 마라.** 키를 빼라. Firestore가 값 없는 키를 거부한다(R340).
 - 결과는 `tools/gd-mes/out/normalized/hangertag.json` 에 쓴다.
 - 끝에 요약을 찍는다: 읽은 파일 수, 전체 행, 고유 키, **다른 행과 합친 행**, 값이 하나도 없어 건너뛴 행.

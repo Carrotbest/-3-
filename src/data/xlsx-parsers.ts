@@ -74,25 +74,21 @@ const DEV_DEFAULT_COLUMNS = {
   actualWidth: 42,
   actualWeight: 43,
   actualBalance: 44,
-  shrinkageLength: 45,
-  shrinkageWidth: 46,
-  knitInch: 47,
-  knitGauge: 48,
-  knitNeedles: 49,
-  loopF: 50,
-  loopT: 51,
-  loopB: 52,
-  greigeWidth: 53,
-  greigeWeight: 54,
-  tenterWidth: 55,
-  tenterWeight: 56,
-  washWidth: 57,
-  washWeight: 58,
-  finishBrush: 59,
-  finishChemical: 60,
-  passFail: 61,
-  failReason: 62,
-  styleHistory: 63,
+  knitInch: 45,
+  knitGauge: 46,
+  knitNeedles: 47,
+  loopF: 48,
+  loopT: 49,
+  loopB: 50,
+  greigeWidth: 51,
+  greigeWeight: 52,
+  tenterWidth: 57,
+  tenterWeight: 58,
+  shrinkageLength: 64,
+  shrinkageWidth: 65,
+  passFail: 67,
+  failReason: 68,
+  styleHistory: 69,
 } as const
 
 const SAMPLE_DEFAULT_COLUMNS = {
@@ -403,17 +399,7 @@ function devColumns(sheet: XLSX.WorkSheet, headerRow: number): ColumnMap<typeof 
   const actualWidth = locateAfter(["actual width", "actual"], DEV_DEFAULT_COLUMNS.actualWidth, review)
   const actualWeight = locateAfter(["actual weight", "actual"], DEV_DEFAULT_COLUMNS.actualWeight, actualWidth)
   const actualBalance = locateAfter(["actual balance", "actual"], DEV_DEFAULT_COLUMNS.actualBalance, actualWeight)
-  const shrinkageLength = locateAfter(
-    ["actual 축률(l)%", "축률(l)%", "actual"],
-    DEV_DEFAULT_COLUMNS.shrinkageLength,
-    actualBalance,
-  )
-  const shrinkageWidth = locateAfter(
-    ["actual 축률(w)%", "축률(w)%", "actual"],
-    DEV_DEFAULT_COLUMNS.shrinkageWidth,
-    shrinkageLength,
-  )
-  const knitInch = locateAfter(["knitting inch", "knitting"], DEV_DEFAULT_COLUMNS.knitInch, shrinkageWidth)
+  const knitInch = locateAfter(["편직 사양 inch", "knitting inch", "knitting"], DEV_DEFAULT_COLUMNS.knitInch, actualBalance)
   const knitGauge = locateAfter(["knitting gauge", "knitting"], DEV_DEFAULT_COLUMNS.knitGauge, knitInch)
   const knitNeedles = locateAfter(["knitting needles", "knitting"], DEV_DEFAULT_COLUMNS.knitNeedles, knitGauge)
   const loopF = locateAfter(["knitting loop(f)", "loop(f)", "knitting"], DEV_DEFAULT_COLUMNS.loopF, knitNeedles)
@@ -423,11 +409,17 @@ function devColumns(sheet: XLSX.WorkSheet, headerRow: number): ColumnMap<typeof 
   const greigeWeight = locateAfter(["greige weight", "greige"], DEV_DEFAULT_COLUMNS.greigeWeight, greigeWidth)
   const tenterWidth = locateAfter(["tenter width", "tenter"], DEV_DEFAULT_COLUMNS.tenterWidth, greigeWeight)
   const tenterWeight = locateAfter(["tenter weight", "tenter"], DEV_DEFAULT_COLUMNS.tenterWeight, tenterWidth)
-  const washWidth = locateAfter(["wash width", "wash"], DEV_DEFAULT_COLUMNS.washWidth, tenterWeight)
-  const washWeight = locateAfter(["wash weight", "wash"], DEV_DEFAULT_COLUMNS.washWeight, washWidth)
-  const finishBrush = locateAfter(["finish brush", "finish"], DEV_DEFAULT_COLUMNS.finishBrush, washWeight)
-  const finishChemical = locateAfter(["finish chemical", "finish"], DEV_DEFAULT_COLUMNS.finishChemical, finishBrush)
-  const passFail = locateAfter(["pass/fail", "passfail"], DEV_DEFAULT_COLUMNS.passFail, finishChemical)
+  const shrinkageLength = locateAfter(
+    ["finish 축률(l)%", "축률(l)%"],
+    DEV_DEFAULT_COLUMNS.shrinkageLength,
+    tenterWeight,
+  )
+  const shrinkageWidth = locateAfter(
+    ["finish 축률(w)%", "축률(w)%"],
+    DEV_DEFAULT_COLUMNS.shrinkageWidth,
+    shrinkageLength,
+  )
+  const passFail = locateAfter(["pass/fail", "passfail"], DEV_DEFAULT_COLUMNS.passFail, shrinkageWidth)
   const failReason = locateAfter(["fail 사유", "fail reason"], DEV_DEFAULT_COLUMNS.failReason, passFail)
   const styleHistory = locateAfter(
     ["style history", "historical record", "history"],
@@ -481,8 +473,6 @@ function devColumns(sheet: XLSX.WorkSheet, headerRow: number): ColumnMap<typeof 
     actualWidth,
     actualWeight,
     actualBalance,
-    shrinkageLength,
-    shrinkageWidth,
     knitInch,
     knitGauge,
     knitNeedles,
@@ -493,10 +483,8 @@ function devColumns(sheet: XLSX.WorkSheet, headerRow: number): ColumnMap<typeof 
     greigeWeight,
     tenterWidth,
     tenterWeight,
-    washWidth,
-    washWeight,
-    finishBrush,
-    finishChemical,
+    shrinkageLength,
+    shrinkageWidth,
     passFail,
     failReason,
     styleHistory,
@@ -583,15 +571,7 @@ function technicalOf(
     width: optionalNumber(row[columns.tenterWidth]),
     weight: optionalNumber(row[columns.tenterWeight]),
   })
-  const wash = withDefinedFields({
-    width: optionalNumber(row[columns.washWidth]),
-    weight: optionalNumber(row[columns.washWeight]),
-  })
-  const stageData = withDefinedFields({ greige, tenter, wash })
-  const finish = withDefinedFields({
-    brush: optionalText(row[columns.finishBrush]),
-    chemical: optionalText(row[columns.finishChemical]),
-  })
+  const stageData = withDefinedFields({ greige, tenter })
 
   return withDefinedFields({
     development,
@@ -607,7 +587,6 @@ function technicalOf(
     actual,
     knitSpec,
     stageData,
-    finish,
     passFail: optionalText(row[columns.passFail]),
     failReason: optionalText(row[columns.failReason]),
     styleHistory: optionalText(row[columns.styleHistory]),

@@ -69,13 +69,24 @@ export interface DevTechnical {
     loopT?: string
     loopB?: string
   }
-  // 공정단계별 폭/중량
+  // 공정단계별 폭/중량과 조건
   stageData?: {
     greige?: { width?: number | null; weight?: number | null }
-    tenter?: { width?: number | null; weight?: number | null }
-    wash?: { width?: number | null; weight?: number | null }
+    dry?: {
+      width?: number | null
+      weight?: number | null
+      shrinkageLength?: number | null
+      shrinkageWidth?: number | null
+    }
+    tenter?: {
+      width?: number | null
+      weight?: number | null
+      temp?: number | null
+      speed?: number | null
+      overFeed?: number | null
+    }
+    finish?: { width?: number | null; weight?: number | null }
   }
-  finish?: { brush?: string; chemical?: string }
   // 리뷰
   passFail?: string
   failReason?: string
@@ -122,6 +133,8 @@ export interface DevRecord {
   /** 웹 신규 작지를 실제 DD MASTER에 등록한 시각. 기본 최신순 정렬에 사용한다. */
   registeredAt?: string
   receivedDate?: string
+  /** GD Hanger Tag의 Remark(Keeping). 원문 줄바꿈을 보존한다. */
+  gdRemark?: string
   /** 공정별 완료 여부 — 각 공정 Status(완료일)이 파싱일 이전·당일이면 true. FL# 있으면 전 공정 true. */
   processReached?: { yarn: boolean; knitting: boolean; dyeing: boolean; finishing: boolean }
   /** 수동 정렬 순서. 값이 있으면 요청일 정렬보다 우선한다(드래그로 재배치). */
