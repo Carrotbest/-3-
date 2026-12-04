@@ -6,8 +6,9 @@ import { ShareBar } from "./ShareBar"
 import { KpiGrid, RddaPanel, RddaTable } from "./RddaTable"
 
 function buyerDecision(row: RddaBuyerRow): { label: string; tone: RddaBadgeTone } {
-  const gap = row.teamPickRate - row.pickRate
   if (row.limited) return { label: "기회 제한", tone: "limited" }
+  if (row.teamPickRate === null) return { label: "표본 부족", tone: "limited" }
+  const gap = row.teamPickRate - row.pickRate
   if (gap >= 6 && row.teamShare < 20) return { label: "확대", tone: "grow" }
   if (gap >= 6) return { label: "유지 확대", tone: "grow" }
   if (gap <= -4) return { label: "재검토", tone: "review" }

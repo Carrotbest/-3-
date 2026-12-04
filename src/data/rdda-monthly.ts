@@ -40,7 +40,9 @@ export function buildMonthlyReport(report: RddaReportV2, snapshots: RddaWeeklySn
   const highestShare = [...shareRows].sort((a, b) => b.teamShare - a.teamShare)[0]
   const lowestShare = [...shareRows].sort((a, b) => a.teamShare - b.teamShare)[0]
   const pickupRows = report.buyers
-    .filter((row) => Number.isFinite(row.teamPickRate) && Number.isFinite(row.pickRate))
+    // teamPickRate 가 null 이면 팀 제안 표본이 모자란 바이어다. 0% 로 보지 말고 문장에서 뺀다(R475).
+    .filter((row): row is typeof row & { teamPickRate: number } =>
+      row.teamPickRate !== null && Number.isFinite(row.teamPickRate) && Number.isFinite(row.pickRate))
     .map((row) => ({ ...row, delta: row.teamPickRate - row.pickRate }))
   const pickupHigh = pickupRows.filter((row) => row.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 3)
   const pickupLow = pickupRows.filter((row) => row.delta < 0).sort((a, b) => a.delta - b.delta).slice(0, 2)

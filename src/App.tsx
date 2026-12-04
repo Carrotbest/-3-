@@ -17,7 +17,7 @@ import { useAuthStore } from "@/data/auth"
 import { CAPTURE } from "@/data/capture"
 import { loadAllCache, saveCacheLocal } from "@/data/cache"
 import { startStateSync, stopStateSync } from "@/data/firestore-sync"
-import { loadEmbeddedAppData, markEmbeddedAppDataApplied } from "@/data/embedded-workbooks"
+import { hasEmbeddedManifest, markEmbeddedAppDataApplied } from "@/data/embedded-workbooks"
 import { loadLedgerArchive } from "@/data/ledger-archive"
 import { initNavSeen, markNavSeen } from "@/data/nav-badges"
 import { canAccessScreenPath } from "@/data/screen-permissions"
@@ -133,7 +133,13 @@ function AppLayout() {
     void (async () => {
       const cached = await loadAllCache().catch(() => ({}))
       if (Array.isArray((cached as any).ts) && (cached as any).ts.length === 0) delete (cached as any).ts
-      const embedded = await loadEmbeddedAppData(cached).catch(() => null)
+      // 내장 워크북은 단독 HTML 공유본에만 있다. 배포본에는 요소가 없으므로
+      // SheetJS 를 끌고 오는 로더를 부팅에 받지 않는다(R475).
+      const embedded = hasEmbeddedManifest()
+        ? await import("@/data/embedded-workbooks-load")
+            .then((module) => module.loadEmbeddedAppData(cached))
+            .catch(() => null)
+        : null
       if (!current) return
       if (embedded) {
         const next = { ...cached, ...embedded.patch }

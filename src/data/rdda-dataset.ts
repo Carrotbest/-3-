@@ -140,7 +140,8 @@ export function buildRddaReport(ds: RddaDataset, from: string, to: string): Rdda
     pickRate: row.pickRate,
     teamOffers: row.teamOffers,
     teamShare: row.teamShare,
-    teamPickRate: row.teamPickRate ?? 0,
+    teamPickRate: row.teamPickRate,
+    limited: row.teamPickRate === null,
   }))
 
   const teamByFl = new Map(ds.team.map((row) => [row[0], row] as const))

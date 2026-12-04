@@ -31,6 +31,16 @@ const BUILD_NOTES = readLatestNotes()
 
 export default defineConfig({
   base: "/-3-/",
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          recharts: ["recharts"],
+          firebase: ["firebase/app", "firebase/auth", "firebase/firestore"],
+        },
+      },
+    },
+  },
   define: { __BUILD_ID__: JSON.stringify(BUILD_ID), __BUILD_NOTES__: JSON.stringify(BUILD_NOTES) },
   plugins: [
     react(),

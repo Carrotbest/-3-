@@ -1900,14 +1900,15 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       project: sortKo(distinct((record) => record.tech?.project)),
     }
   }, [records])
-  const visibleGroups = GROUPS
+  const visibleGroups = useMemo(() => GROUPS
     .filter((group) => openGroups[group.key])
     .map((group) => group.key === "detail" && !finishingOpen
       ? { ...group, columns: group.columns.filter((column) => !FINISHING_COLUMN_IDS.has(column.id)) }
       : group)
     .map((group) => ({ ...group, columns: group.columns.filter((column) => !hiddenColumns[column.id]) }))
-    .filter((group) => group.columns.length > 0)
-  const displayedColumns = [...PINNED_COLUMNS, ...visibleGroups.flatMap((group) => group.columns)]
+    .filter((group) => group.columns.length > 0), [openGroups, finishingOpen, hiddenColumns])
+  const displayedColumns = useMemo(
+    () => [...PINNED_COLUMNS, ...visibleGroups.flatMap((group) => group.columns)], [visibleGroups])
   const editingLedger = editing ? ledgerByRecord.get(recordIdentity(editing)) ?? null : null
 
   const compareColumnRows = (left: DevRecord, right: DevRecord, column: MasterColumn): number => {

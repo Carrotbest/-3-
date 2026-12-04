@@ -45,7 +45,7 @@ export interface RddaWeeklySnapshot {
   }
   buyers: {
     name: string; offers: number; picks: number
-    teamOffers: number; teamPickRate: number
+    teamOffers: number; teamPickRate: number | null
   }[]
 }
 
@@ -107,7 +107,7 @@ export function pruneSnapshots(list: RddaWeeklySnapshot[], max = 104): RddaWeekl
 
 export interface RddaBuyerRow {
   name: string; meetings: number; offers: number; pickRate: number
-  teamOffers: number; teamShare: number; teamPickRate: number
+  teamOffers: number; teamShare: number; teamPickRate: number | null
   limited?: boolean
 }
 
@@ -146,7 +146,7 @@ export interface RddaTrendRow {
 
 export interface RddaRecommend {
   buyer: string; candidates: number
-  teamPickRate: number; allPickRate: number
+  teamPickRate: number | null; allPickRate: number
   top: { name: string; pickRate: number; picks: number; offers: number }
   avoid: { name: string; pickRate: number; picks: number; offers: number }
   preferences: { name: string; offers: number; picks: number; pickRate: number }[]

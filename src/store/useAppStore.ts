@@ -1330,7 +1330,14 @@ export async function addFabric1Intake(inputs: readonly Fabric1IntakeInput[]): P
   const completed = [...state.completed, ...samples]
 
   const created = buildFabricLedger(state.records, completed, state.fabricOverrides, state.fabricEvents, { includeRemoved: true })
-  const keys = inputs.map((input) => created.find((item) => item.storageNo === input.storageNo.trim() && item.sourceSheet === FABRIC1_INTAKE_SHEET)?.key)
+  // find 를 입력마다 돌리면 I×L 이다. 원장을 한 번만 색인한다(R475).
+  const createdByStorageNo = new Map<string, string>()
+  for (const item of created) {
+    if (item.sourceSheet !== FABRIC1_INTAKE_SHEET) continue
+    // find 와 같은 결과를 내려면 먼저 나온 것을 남긴다. 덮어쓰지 마라.
+    if (!createdByStorageNo.has(item.storageNo)) createdByStorageNo.set(item.storageNo, item.key)
+  }
+  const keys = inputs.map((input) => createdByStorageNo.get(input.storageNo.trim()))
   if (keys.some((key) => !key)) throw new Error("신규 입고 원단을 원장에서 찾지 못했습니다.")
 
   const replacements = new Map<string, FabricLedgerOverride>()
@@ -1430,8 +1437,14 @@ export async function replaceFabric1Ledger(inputs: readonly Fabric1IntakeInput[]
   await saveCache("completed", completed)
 
   const created = buildFabricLedger(state.records, completed, keptOverrides, keptEvents, { includeRemoved: true })
-  const keys = inputs.map((input) => created.find((item) =>
-    item.storageNo === input.storageNo.trim() && item.sourceSheet === FABRIC1_INTAKE_SHEET)?.key)
+  // find 를 입력마다 돌리면 I×L 이다. 원장을 한 번만 색인한다(R475).
+  const createdByStorageNo = new Map<string, string>()
+  for (const item of created) {
+    if (item.sourceSheet !== FABRIC1_INTAKE_SHEET) continue
+    // find 와 같은 결과를 내려면 먼저 나온 것을 남긴다. 덮어쓰지 마라.
+    if (!createdByStorageNo.has(item.storageNo)) createdByStorageNo.set(item.storageNo, item.key)
+  }
+  const keys = inputs.map((input) => createdByStorageNo.get(input.storageNo.trim()))
   if (keys.some((key) => !key)) throw new Error("교체한 1팀 원단을 원장에서 찾지 못했습니다.")
 
   const replacements = new Map<string, FabricLedgerOverride>()
@@ -1674,12 +1687,15 @@ export async function applyFabricActions(inputs: ReadonlyArray<ApplyFabricAction
     records === state.records ? Promise.resolve() : saveCache("records", records),
   ])
   void logAction({ kind: "warehouse", screen: "warehouse", changes: diffFabricEvents(beforeEvents, useAppStore.getState().fabricEvents) })
-  const beforeRecords = new Map(state.records.map((record) => [recordIdentity(record), record]))
-  const undoRecords = records.flatMap((record) => {
-    const id = recordIdentity(record)
-    const before = beforeRecords.get(id)
-    return before && JSON.stringify(before) !== JSON.stringify(record) ? [{ id, before, after: record }] : []
-  })
+  // DD 를 건드리지 않은 창고 동작은 되돌릴 record 가 없다. 전량 직렬화를 건너뛴다(R475).
+  const undoRecords = records === state.records ? [] : (() => {
+    const beforeRecords = new Map(state.records.map((record) => [recordIdentity(record), record]))
+    return records.flatMap((record) => {
+      const id = recordIdentity(record)
+      const before = beforeRecords.get(id)
+      return before && JSON.stringify(before) !== JSON.stringify(record) ? [{ id, before, after: record }] : []
+    })
+  })()
   return { eventIds: newEvents.map((event) => event.id), overrides: undoOverrides, records: undoRecords, kind: inputs[0].action }
 }
 

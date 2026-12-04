@@ -110,8 +110,8 @@ export function TrendTab({ report }: { report: RddaReportV2 }) {
       { key: "buyer", header: "바이어", render: (row) => <strong>{row.name}</strong> },
       { key: "offers", header: "제안(현재)", align: "right", render: (row) => row.offers.toLocaleString() },
       { key: "offersDelta", header: "제안 증감", align: "right", render: (row) => { const prior = comparisonBuyers.get(row.name); return prior ? <Delta value={row.offers - prior.offers} /> : "—" } },
-      { key: "teamPickRate", header: "팀 픽업률(현재)", align: "right", render: (row) => `${row.teamPickRate.toFixed(1)}%` },
-      { key: "rateDelta", header: "팀 픽업률 증감", align: "right", render: (row) => { const prior = comparisonBuyers.get(row.name); return prior ? <Delta value={row.teamPickRate - prior.teamPickRate} rate /> : "—" } },
+      { key: "teamPickRate", header: "팀 픽업률(현재)", align: "right", render: (row) => row.teamPickRate === null ? "—" : `${row.teamPickRate.toFixed(1)}%` },
+      { key: "rateDelta", header: "팀 픽업률 증감", align: "right", render: (row) => { const prior = comparisonBuyers.get(row.name); return prior && row.teamPickRate !== null && prior.teamPickRate !== null ? <Delta value={row.teamPickRate - prior.teamPickRate} rate /> : "—" } },
     ]} /></RddaPanel>
     <RddaPanel title="기록 목록"><RddaTable rows={snapshots} getKey={(row) => row.weekId} columns={[
       { key: "week", header: "주차", render: (row) => <strong>{row.weekId}</strong> },
