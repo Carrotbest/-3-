@@ -3161,6 +3161,30 @@
   ]
  },
  {
+  "key": "2445c8547dfdee11",
+  "title": "Kohl’s sales soar for the first time in 4 years",
+  "title_ko": null,
+  "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNRUhodWM4bzBXWFdYR09rY1JmOEQ2T0IxLTNDMi12UWNualVJRjlFa1NGQmtWT3h0V19PTExMTDgwU2NEeEZZeDZGb1lVaW44ZEIyNlByclI5U0gzWTQ3bmZucTZmR2g1Ny00QnM0Y09aMi1ycGJ1dXJIVEdEbHRRQk5jX0VNTENVTXE40gGfAUFVX3lxTE8wRUtaNUxNbWZKdkVmSGNrX3lhWkFSdXhhemJMT2xxek0tUFhNVE5JS3pZWXB6aVdPVFphNzlYb0xpY2pQM3ZPS201eXg4NjFmQmU3Z0J2Vks2ZWd4amQ4VWx0c3NYZ0IzYk80ZFFtN0VmcGtKck50dXFOdW9GWFFaV01sbWVacUNhLUJHNUtoVEpZaEo0MnNrYnJ3bjEyMA?oc=5",
+  "published": "2026-11-30",
+  "collected": "2026-12-04",
+  "summary": "Kohl’s sales soar for the first time in 4 years AL.com",
+  "content": "Kohl’s sales soar for the first time in 4 years AL.com",
+  "image": "",
+  "image_tried": null,
+  "source": "바이어 · Kohl's",
+  "region": "해외",
+  "category": "ETC",
+  "tags": [],
+  "entities": [],
+  "score": 0,
+  "relevant": false,
+  "gate": "none",
+  "hits": 1,
+  "sources": [
+   "바이어 · Kohl's"
+  ]
+ },
+ {
   "key": "22eb1bbb9733a523",
   "title": "[송년특집 2026 베스트브랜드] K-글로벌 패션 '마뗑킴 Matin Kim'",
   "title_ko": "[송년특집 2026 베스트브랜드] K-글로벌 패션 '마뗑킴 Matin Kim'",
@@ -3358,6 +3382,32 @@
   "hits": 1,
   "sources": [
    "Just Style"
+  ]
+ },
+ {
+  "key": "1204b1c8bd838a74",
+  "title": "Walmart 4Q 2026: Revenue $188.84B, EPS $0.62 — 10-Q Summary",
+  "title_ko": "Walmart 2026년 4분기: 수익 $1,888.4B, EPS $0.62 — 10분기 요약",
+  "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPNnpBRWZqcy1HelZmRTZpUlhrRENhbFhvRW54Uk9GVlUwbHRNS2hQanp6MXFJTXQ0Wkx4U2cxYy1RZlRjZnVEWGluamRHc2xJdy0tSncta1FRZzg4V0QyQk1qZjdKbmVnLTkzY1V0ZkowQ0p3Rzc5N1N3bk9hRXA5RlJ1ZGotSU80cURaUWYzanc4M29ITjdtWkQxcWd2S3BQR1UtcFB4dzNQSFdqZ3NSYTdibjR5dw?oc=5",
+  "published": "2026-11-30",
+  "collected": "2026-12-04",
+  "summary": "Walmart 4Q 2026: Revenue $188.84B, EPS $0.62 — 10-Q Summary TradingView",
+  "content": "Walmart 4Q 2026: Revenue $188.84B, EPS $0.62 — 10-Q Summary TradingView",
+  "image": "",
+  "image_tried": null,
+  "source": "바이어 · Walmart",
+  "region": "해외",
+  "category": "ETC",
+  "tags": [],
+  "entities": [
+   "walmart"
+  ],
+  "score": 0,
+  "relevant": false,
+  "gate": "none",
+  "hits": 1,
+  "sources": [
+   "바이어 · Walmart"
   ]
  },
  {
@@ -15646,6 +15696,32 @@
   ]
  },
  {
+  "key": "fd7b730c3450a22d",
+  "title": "Abercrombie & Fitch CEO Eyes ‘Another Year Of Record Net Sales’ After ‘Best-Ever’ Q3 Topline Across Brands",
+  "title_ko": "Abercrombie 및 Fitch CEO, 브랜드 전반에 걸쳐 '역대 최고' 3분기 톱라인 이후 '또 다른 해의 기록적인 순 판매'를 목표로 함",
+  "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQVXdPZzhlSk9Cb3F4cGttSDZyUEE5NDc0R3RiS1NDU0NXanZadXp6SFZ6X3RENGhDUlpUTGVxajRkZzBLOURROHJfdldfSGpwOUg3TjZEUFRzMmJQZTVBdVlYZkxQRGhrZHJ6QVlyUlppYUUybTFiQjlFY2FTSXJQaFFKVFRDWmU3UUlwSEF4U2RsRllxVHYyZHVIbEIza0Ny?oc=5",
+  "published": "2026-11-24",
+  "collected": "2026-12-04",
+  "summary": "Abercrombie & Fitch CEO Eyes ‘Another Year Of Record Net Sales’ After ‘Best-Ever’ Q3 Topline Across Brands Yahoo Finance",
+  "content": "Abercrombie & Fitch CEO Eyes ‘Another Year Of Record Net Sales’ After ‘Best-Ever’ Q3 Topline Across Brands Yahoo Finance",
+  "image": "",
+  "image_tried": null,
+  "source": "바이어 · Abercrombie & Fitch",
+  "region": "해외",
+  "category": "ETC",
+  "tags": [],
+  "entities": [
+   "anf"
+  ],
+  "score": 0,
+  "relevant": false,
+  "gate": "none",
+  "hits": 1,
+  "sources": [
+   "바이어 · Abercrombie & Fitch"
+  ]
+ },
+ {
   "key": "fcd0497f1ac2ea2f",
   "title": "Deal Focus: Nike makes F1 move with global apparel deal",
   "title_ko": "거래 초점: Nike, 글로벌 의류 거래로 F1 이동",
@@ -19173,6 +19249,32 @@
   "hits": 1,
   "sources": [
    "주제검색 · 신소재"
+  ]
+ },
+ {
+  "key": "5e05f2629e82538d",
+  "title": "Kohl's stock raises 2026 outlook after Q3 sales return to growth",
+  "title_ko": "Kohl's 주식은 3분기 매출이 성장세로 돌아온 후 2026년 전망을 높입니다.",
+  "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPSWFKNjdNUzBLaGlJUVU3NEk0N3FPZFhuS01rVEJoRlE4YTFmRjdlbk81Wm80YVN2UTEtY0t0YW1IeVU3NExKNmFrQy1oenBpUFhGU0hCbGMzUF8tUS1nRkRKd1NDQTkwN2lnbjRmMnBhdURYX3l4cUtaanhxNE53RU1mQk9GcGNUWjNyNjVua2NvQUdYalBLZDBBVG5RX0lQT2hyc2dWcDlVOGhFT1FvdlJ2dnpWZjUyRGM4ejhodDkwTTlLQkE?oc=5",
+  "published": "2026-11-24",
+  "collected": "2026-12-04",
+  "summary": "Kohl's stock raises 2026 outlook after Q3 sales return to growth ad-hoc-news.de",
+  "content": "Kohl's stock raises 2026 outlook after Q3 sales return to growth ad-hoc-news.de",
+  "image": "",
+  "image_tried": null,
+  "source": "바이어 · Kohl's",
+  "region": "해외",
+  "category": "ETC",
+  "tags": [],
+  "entities": [
+   "kohls"
+  ],
+  "score": 0,
+  "relevant": false,
+  "gate": "none",
+  "hits": 1,
+  "sources": [
+   "바이어 · Kohl's"
   ]
  },
  {
@@ -57147,6 +57249,30 @@
   ]
  },
  {
+  "key": "e7b1c3a9eac6f44f",
+  "title": "FinancialContent - Holiday Season 2026: Three Amazon U.S. Category Leaders – AVIDLOVE, EKOUAER and Arshiner – Head Into Their Biggest Quarter Yet",
+  "title_ko": null,
+  "link": "https://news.google.com/rss/articles/CBMimAJBVV95cUxPQzVFVlFSX0dXQVRvMi1XRHlpZkZoenFEc1hEbGktMlI2OERRSEtDVlF0V213Y0lnOHBkMUtoYkt6LWJmZzFRR0hySHNWN0UydkhvbHNSRUNWOE1FQkNZQ0lGdHdFeHV4dWlzeFNlc2M3c05GN3Q5blgzdlpIYTQ5bnVGMnptWjEwOHlCRDBzVTZQZjY4b3ZnVGE5a0hjWGtYTnp3bWRtc0tmTGVQY21fNFp1aU4yYUNtMWpEdUtBQ3VLaVM5THNJVVBZT3B0aEpVOGlxVDhaejc3NUFnUTFGTnFiTjFLdTVnY1lCRW5DaXpBMTFhS1pUcW5McVA2dkZPQlUyMTVHcGVuMnhaSVM3cEc1dzdUbW9R?oc=5",
+  "published": "2026-11-11",
+  "collected": "2026-12-04",
+  "summary": "FinancialContent - Holiday Season 2026: Three Amazon U.S. Category Leaders – AVIDLOVE, EKOUAER and Arshiner – Head Into Their Biggest Quarter Yet FinancialContent",
+  "content": "FinancialContent - Holiday Season 2026: Three Amazon U.S. Category Leaders – AVIDLOVE, EKOUAER and Arshiner – Head Into Their Biggest Quarter Yet FinancialContent",
+  "image": "",
+  "image_tried": null,
+  "source": "바이어 · Amazon",
+  "region": "해외",
+  "category": "ETC",
+  "tags": [],
+  "entities": [],
+  "score": 0,
+  "relevant": false,
+  "gate": "none",
+  "hits": 1,
+  "sources": [
+   "바이어 · Amazon"
+  ]
+ },
+ {
   "key": "e5fd9dc24ddb4232",
   "title": "Benninger to present advanced solutions for dyeing and processing at India ITME 2026",
   "title_ko": "Benninger, 인도 ITME 2026에서 염색 및 가공을 위한 고급 솔루션 제시",
@@ -63439,6 +63565,30 @@
   "hits": 1,
   "sources": [
    "한국섬유신문"
+  ]
+ },
+ {
+  "key": "c2284a087e4cec7d",
+  "title": "Souvenir of the Sunday ROW DTLA: custom heat-press apparel",
+  "title_ko": null,
+  "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQN3BnMGtiZ1VURGI2OC12UGJjMUIxZ0ZPMnlrcWxSV0FWSXBUTEVuaXZmaDVSQjl3MU5yWk52cEVxcWxVOTZDVkRHelkzOERZbFY0RVpYYUZBNHR4YW9KeFFIQm9CVEJNdjdrd2ZJMmdEeDdWNktmZndkenNkbHl5QV9nSVhqWlE4Ny1rdmpzRWg?oc=5",
+  "published": "2026-11-09",
+  "collected": "2026-12-04",
+  "summary": "Souvenir of the Sunday ROW DTLA: custom heat-press apparel Secret Los Angeles",
+  "content": "Souvenir of the Sunday ROW DTLA: custom heat-press apparel Secret Los Angeles",
+  "image": "",
+  "image_tried": null,
+  "source": "바이어 · Amazon",
+  "region": "해외",
+  "category": "ETC",
+  "tags": [],
+  "entities": [],
+  "score": 0,
+  "relevant": false,
+  "gate": "none",
+  "hits": 1,
+  "sources": [
+   "바이어 · Amazon"
   ]
  },
  {
@@ -79283,7 +79433,7 @@
   "summary": "Kontoor Brands has completed the sale of denim brand Lee to Authentic Brands Group, paving the way for a shift […] The post Kontoor completes Lee sale to Authentic appeared first on Ecotextile News .",
   "content": "Kontoor Brands has completed the sale of denim brand Lee to Authentic Brands Group, paving the way for a shift […] The post Kontoor completes Lee sale to Authentic appeared first on Ecotextile News .",
   "image": "",
-  "image_tried": "2026-11-04T00:56:38+00:00",
+  "image_tried": "2026-12-04T10:29:06+00:00",
   "source": "Ecotextile News",
   "region": "해외",
   "category": "FABRIC",
@@ -82080,6 +82230,30 @@
   "hits": 1,
   "sources": [
    "바이어 · Costco"
+  ]
+ },
+ {
+  "key": "55a397a85f4c791c",
+  "title": "Performance Fabric Market Size, Industry Share, Analysis, 2034",
+  "title_ko": null,
+  "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1KRWN5SnlDa2ZTYU1rallfQXZfUWY0M3pYVkpqdXJ2UzRGM3hsNTJxd0FTMjduRktXZkdHWTlzU042eGxuNE0yck0xTlYwYkFZWkg0ekVlTFBFZFFvcDNic0sybVJYWTZielB3VWRtcTMxSUpITEkwUHM0em4?oc=5",
+  "published": "2026-11-02",
+  "collected": "2026-12-04",
+  "summary": "Performance Fabric Market Size, Industry Share, Analysis, 2034 Fortune Business Insights",
+  "content": "Performance Fabric Market Size, Industry Share, Analysis, 2034 Fortune Business Insights",
+  "image": "",
+  "image_tried": null,
+  "source": "주제검색 · 신소재",
+  "region": "해외",
+  "category": "ETC",
+  "tags": [],
+  "entities": [],
+  "score": 4,
+  "relevant": false,
+  "gate": "none",
+  "hits": 1,
+  "sources": [
+   "주제검색 · 신소재"
   ]
  },
  {
