@@ -244,6 +244,9 @@
 
 ## RDDA (`src/routes/Rdda.tsx`, `src/data/rdda-dataset.ts`, `src/data/rdda-sync.ts`, `src/data/fabric-performance.ts`)
 - 수집: `/rdda` **RDDA 갱신**이 RDDA 창을 열고, 그 창에서 북마크 **RDDA 수집**(바탕화면 `RDDA_수집_v5.js`, 설치 `RDDA_수집_북마크설치.html`)을 누르면 postMessage로 데이터셋이 들어와 `state/rdda`에 저장된다. 수신은 origin `https://rdda.hansoll.com`과 연 창(source)만 받는다. **수집기에는 팀원 사번이 있어 저장소에 넣지 않는다.** JSON 업로드는 예비 경로다.
+- **수집기는 증분이다**(R473, 2026-12-04). 제안과 픽업을 RDDA 쪽 IndexedDB(`rdda-collect`)에 캐시해 두고 새것만 받는다. 제안은 캐시에 없는 미팅과 최근 `RECHECK_MONTHS`(3)개월 미팅을, 픽업은 캐시에 없는 `PickupID` 만 받는다. **픽업에 기간 창을 두지 말 것.** 목록이 한 번에 전량 오므로 새것을 정확히 가릴 수 있고 창은 놓치는 것만 만든다. 전량으로 맞춰 보려면 파일 맨 위 `FORCE_FULL` 을 켠다. 캐시를 못 열거나 쓰기가 막히면 조용히 전량 수집으로 떨어진다. 실측 1차 20분대, 2차 109초다. **캐시 저장(`writeCache`)을 6단계 뒤로 옮기지 말 것.** 5단계 끝에 있어서 집계가 터져도 받아 온 것이 남는다. R473 에서 실제로 그 덕을 봤다.
+  - **`RDDA_수집_북마크설치.html` 은 수집기 사본을 품는다.** `href="javascript:..."` 에 전체 소스가 `quote(safe="")` 로 인코딩돼 들어 있다. **수집기 `.js` 만 고치면 브라우저에 설치된 북마크는 옛 코드 그대로다.** 고칠 때마다 설치 파일을 다시 만들고 사람이 북마크를 다시 설치해야 한다. 버전 구분 표식은 `RECHECK_MONTHS` 다. `rdda-collect` 로 찾으면 옛 코드의 `'rdda-collector'` 에 걸린다.
+  - **12개월 창(`MONTHS_BACK`)으로 되돌리지 말 것.** R210 에서 화면이 기간을 골라 즉석 재집계하는 구조로 바뀌면서 일부러 걷어냈다. 되살리면 지난 연도를 볼 수 없다. 느린 원인은 창이 아니라 미팅마다 요청을 날리는 4·5단계였고 그건 캐시로 풀었다.
 - 저장 형식은 12개월 집계가 아니라 전 기간 압축 데이터셋(`RddaDataset` v3, 약 1.7MB)이다. 화면은 사용자가 고른 기간으로 `buildRddaReport`를 즉석 계산하고 탭은 `RddaReportV2`만 받는다. 원장 기반 지표(`cumulative`)는 기간과 무관한 누적값이다. 개인 계정 조회라 미팅은 전사의 절반 정도만 잡힌다.
 - 원단 성과(R210~R213): FL 원장 누적 제안·픽업·오더(폐기 리스트 미팅 차감)를 `buildPerformanceIndex`로 FL 색인해 창고 표·원단 상세·폐기 라운드·DD MASTER·REQUEST가 같은 값을 본다. 화면에서는 `usePerformanceIndex`/`useFabricPerformance`(`src/components/fabric/PerfBadge.tsx`)만 쓴다. 등급 기준은 `GRADE_RULES` 한 곳. 범위는 3팀 담당 FL뿐이다.
 - 폐기 라운드는 오더·베스트 원단(`KEEP_GRADES`)을 `오더 원단`, `베스트 원단` 사유로 자동 제외한다. 사람이 포함으로 되돌릴 수 있고, 되돌린 건(included)은 `RDDA 성과 반영`이 다시 제외하지 않는다. 아래 창고 절의 "keeping 자동 제외 금지"는 지난 라운드 보관 판정 이야기라 이것과 다르다.
