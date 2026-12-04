@@ -12,6 +12,7 @@ import { ColumnFilterMenu } from "@/components/data-table/ColumnFilterMenu"
 import { RequestPickerDialog } from "@/components/dd/RequestPickerDialog"
 import { OwnerCleanupDialog } from "@/components/dd/OwnerCleanupDialog"
 import { LegacyFieldCleanupDialog } from "@/components/dd/LegacyFieldCleanupDialog"
+import { RddaActualFillDialog, type RddaFileSummary } from "@/components/dd/RddaActualFillDialog"
 import { GdFillDialog } from "@/components/dd/GdFillDialog"
 import { CostSheetDialog } from "@/components/dd/CostSheetDialog"
 import { StyleHoverLayer, type StyleHoverLayerHandle } from "@/components/data-table/StyleHoverLayer"
@@ -25,6 +26,7 @@ import { FABRIC_STATUS_META, buildFabricLedger, storageNoLabel, type FabricLedge
 import { createBlankDevRecord, DD_CATEGORY_OPTIONS, DD_COMPANY_OPTIONS, DD_DYEING_OPTIONS, DD_PASS_FAIL_OPTIONS, DD_SEASON_OPTIONS, DD_STATUS_OPTIONS, ddCategoryTextClass, ddStatusStyle, ddWarnings, developmentNoOf, isCompletedFlNo, isGdRecord, isStoppedRecord, stoppedStatusLabel } from "@/data/dd-workflow"
 import { buildDdWorkbook, ddExportFileName, downloadBlob, type DdExportSheet } from "@/data/dd-export"
 import { countActualMoves, countLegacyFields, moveActualToFinish, stripLegacyFields } from "@/data/dd-legacy-cleanup"
+import { countRddaActualFill, fillActualFromRdda, parseRddaWidthWeightCsv, type RddaWidthWeightMap } from "@/data/rdda-actual-fill"
 import { optionSequenceText, styleTimeline } from "@/data/derive"
 import { bodyLabel, buildFdsYdsWorkbook, collectFdsYdsRows, copyFdsYdsTable, FDS_YDS_COLUMNS, fdsYdsFileName } from "@/data/fds-yds-request"
 import { fillSeriesValues } from "@/data/fill-series"
@@ -1327,6 +1329,14 @@ const isLockedCell = (record: DevRecord, column: MasterColumn, canEditLocked = f
  * `styleNo` 와 `flNo` 는 REQUEST·샘플대장과 맞추는 키라 줄바꿈이 섞이면 매칭이 조용히 깨진다.
  */
 const MULTILINE_BLOCKED_IDS = new Set(["flNo", "styleNo"])
+/**
+ * 줄바꿈이 들어 있어도 행을 벌리지 않는 열이다.
+ * GD Remark 는 GD 에서 통째로 들어오는 값이라 8,446건 중 7,991건이 여러 줄이다.
+ * 사람이 Alt+Enter 로 적는 메모와 달라서 벌리면 표의 거의 모든 행이 서너 줄이 된다.
+ * 전문은 칸에 마우스를 올리면 title 로 뜨고 더블클릭하면 편집기에 그대로 보인다.
+ * **이 목록에 사람이 적는 열을 넣지 말 것.** 그쪽은 R437 이 일부러 벌려 둔 것이다.
+ */
+const NO_WRAP_COLUMN_IDS = new Set(["gdRemark"])
 function isMultilineColumn(column: MasterColumn): boolean {
   if (MULTILINE_BLOCKED_IDS.has(column.id)) return false
   if (column.date || column.number || column.suggest) return false
@@ -1575,7 +1585,7 @@ const GridCell = memo(function GridCell({ record, column, rowId, width, ledger, 
   }
   // 줄바꿈이 든 칸만 줄 수만큼 세로로 벌린다. 표의 `h-8` 은 table-cell 에서 최소 높이라
   // 내용이 길면 행이 저절로 늘어난다. 한 줄짜리 칸은 지금처럼 잘라서 보여 준다(`truncate`).
-  const wrapped = typeof content === "string" && content.includes("\n")
+  const wrapped = typeof content === "string" && content.includes("\n") && !NO_WRAP_COLUMN_IDS.has(column.id)
   return <td data-col-id={column.id} title={column.id === "dueDate" && fixed && isDueDateLocked(record)
     ? "원사가 입고되어 납기가 확정됐습니다. 바꾸려면 관리자에게 요청하세요."
     : typeof displayedContent === "string" ? displayedContent : undefined} onClick={handleClick} onContextMenu={onContextMenu} onDoubleClick={handleDoubleClick} className={`relative ${frozen ? `sticky ${zClass} bg-[var(--card)] group-hover:bg-[var(--accent)]` : ""} h-8 max-w-0 ${wrapped ? "whitespace-pre-wrap break-words [overflow-wrap:anywhere] py-1 align-top leading-snug" : "truncate"} border-b border-r border-[var(--border)] px-2 text-xs font-normal ${column.mono ? "font-mono" : ""} ${align} ${highlight} ${fillPreview ? "outline outline-1 outline-dashed outline-[var(--grid-selection)]" : ""} ${fixed ? `${sel.inRange ? "" : "bg-[color-mix(in_srgb,var(--muted)_30%,transparent)]"} text-[var(--muted-foreground)]` : editEnabled ? "cursor-cell hover:bg-[color-mix(in_srgb,var(--primary)_7%,transparent)]" : ""}`} style={selectionStyle}>{displayedContent}<FillHandle visible={editEnabled && sel.handle} onMouseDown={onFillStart} onDoubleClick={onFillDoubleClick} /></td>
@@ -3652,8 +3662,11 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   const [ownerCleanupOpen, setOwnerCleanupOpen] = useState(false)
   const [legacyFieldCleanupOpen, setLegacyFieldCleanupOpen] = useState(false)
   const [gdFillOpen, setGdFillOpen] = useState(false)
+  const [rddaFillOpen, setRddaFillOpen] = useState(false)
   const legacyFieldCounts = useMemo(() => countLegacyFields(records), [records])
   const actualMoveCounts = useMemo(() => countActualMoves(records), [records])
+  // 일회성 도구라 고른 파일을 상태로 들고 있지 않는다. 상자를 닫으면 같이 버린다.
+  const rddaFillRef = useRef<RddaWidthWeightMap | null>(null)
   const loadGdFillPlan = useCallback(() => buildGdFillPlan(
     records,
     GROUP_COLUMNS,
@@ -3687,6 +3700,33 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       ? `담당 ${changed}행을 바꿨습니다. ${skipped}행은 그 사이 담당이 바뀌어 건너뛰었습니다.`
       : `담당 ${changed}행을 한 사람으로 바꿨습니다.`)
   }
+  /**
+   * RDDA 원장의 폭·중량을 실측 빈 칸에 채운다(R470). 일회성이다.
+   *
+   * 계획을 세운 뒤에도 **채우는 순간의 원장을 다시 보고 빈 칸만 넣는다.** 대화상자를
+   * 열어 둔 사이에 누가 그 칸을 채웠을 수 있다. `fillActualFromRdda` 가 받은 배열로
+   * 다시 판정하므로 따로 대조할 것이 없다.
+   *
+   * 순서 고정(`freezeOrder`)은 끈다. 실측 값은 정렬에 쓰이지 않는데 켜 두면
+   * 손대지도 않은 행의 `sortOrder` 까지 다시 쓴다(R432).
+   */
+  const loadRddaFillFile = (text: string): RddaFileSummary => {
+    const { byFl } = parseRddaWidthWeightCsv(text)
+    rddaFillRef.current = byFl
+    return { counts: countRddaActualFill(useAppStore.getState().records, byFl), flRows: byFl.size }
+  }
+
+  const applyRddaActualFill = async () => {
+    const byFl = rddaFillRef.current
+    if (!byFl) return
+    const before = countRddaActualFill(useAppStore.getState().records, byFl)
+    await commitRecords((rows) => fillActualFromRdda(rows, byFl), false, "paste")
+    const filled = before.width + before.weight
+    notify(filled
+      ? `실측 ${filled.toLocaleString("ko-KR")}칸을 RDDA 값으로 채웠습니다(${before.rows.toLocaleString("ko-KR")}행).`
+      : "채울 것이 없었습니다.")
+  }
+
   /**
    * 폐기 필드 삭제와 실측→Finish 이관을 **한 번의 commitRecords 로 묶는다.**
    * 따로 부르면 작업 이력이 두 걸음이 되어 되돌릴 때 하나만 되돌리는 실수가 난다.
@@ -4094,6 +4134,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
         {isAdmin ? <Button type="button" size="sm" variant="outline" title="담당이 두 사람으로 적힌 행을 접수자 기준으로 한 사람씩 정리합니다" onClick={() => setOwnerCleanupOpen(true)}><Users className="size-4" />담당 묶음 정리</Button> : null}
         {isAdmin ? <Button type="button" size="sm" variant="outline" title="Arrange#로 GD Hanger Tag와 대조해 DD의 빈칸만 채웁니다" onClick={() => setGdFillOpen(true)}><Database className="size-4" />GD 데이터 채우기</Button> : null}
         {isAdmin && (legacyFieldCounts.rows > 0 || actualMoveCounts.rows > 0) ? <Button type="button" size="sm" variant="outline" title="폐기된 열의 저장값을 지우고, 실측 폭·중량에 남은 GD 값을 Finish로 옮깁니다" onClick={() => setLegacyFieldCleanupOpen(true)}><Eraser className="size-4" />DATA 열 정리</Button> : null}
+        {isAdmin ? <Button type="button" size="sm" variant="outline" title="RDDA 원장에 등록된 폭·중량을 실측 칸의 빈 자리에 채웁니다" onClick={() => setRddaFillOpen(true)}><DatabaseBackup className="size-4" />RDDA 실측 채우기</Button> : null}
         <Button type="button" size="sm" variant="outline" onClick={() => { setFdsYdsNotice(null); setFdsYdsOpen(true) }}><Mail className="size-4" />FDS/YDS 요청</Button>
         <Button type="button" size="sm" variant="outline" disabled={exporting} title="화면에 보이는 순서 그대로 DD 엑셀 양식으로 내보냅니다" onClick={() => void exportExcel()}>{exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}엑셀 내보내기</Button>
         {canBackup ? <Button type="button" size="sm" variant="outline" disabled={backupExporting} title="DD 전체와 창고 상태·이력, 샘플대장을 필드 그대로 엑셀로 내려받습니다" onClick={() => void exportBackup()}>{backupExporting ? <Loader2 className="size-4 animate-spin" /> : <DatabaseBackup className="size-4" />}엑셀 백업</Button> : null}
@@ -4591,6 +4632,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     <RequestPickerDialog open={requestPickerOpen} onOpenChange={setRequestPickerOpen} requests={requests} records={records} styleNo={sharedDraft?.styleNo ?? ""} initialReqId={requestPickerInitialReqId} onConfirm={importRequest} />
     <OwnerCleanupDialog open={ownerCleanupOpen} onOpenChange={setOwnerCleanupOpen} records={records} onApply={applyOwnerCleanup} />
     <LegacyFieldCleanupDialog open={legacyFieldCleanupOpen} onOpenChange={setLegacyFieldCleanupOpen} counts={legacyFieldCounts} moves={actualMoveCounts} onApply={applyLegacyFieldCleanup} />
+    <RddaActualFillDialog open={rddaFillOpen} onOpenChange={setRddaFillOpen} onFile={loadRddaFillFile} onApply={applyRddaActualFill} />
     <GdFillDialog open={gdFillOpen} onOpenChange={setGdFillOpen} loadPlan={loadGdFillPlan} onApply={applyGdFill} />
     <CostSheetDialog open={costRows.length > 0} onOpenChange={(open) => { if (!open) setCostRows([]) }} rows={costRows} canEdit={editEnabled} onSaved={(rowKey, ref) => void applyCostRef(rowKey, ref)} storageNoFor={(target) => { const item = ledgerByRecord.get(recordIdentity(target)); return item?.storageNo ? storageNoLabel(item) : "" }} />
 

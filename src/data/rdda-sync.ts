@@ -82,10 +82,17 @@ export function startRddaSync(): void {
     setIngestState({ step: "error", message: "RDDA 창이 닫혀 갱신을 취소했습니다." })
     cleanup()
   }, 1_000)
+  /**
+   * **45분이다. 15분으로 되돌리지 말 것.**
+   * 수집기는 미팅 하나하나의 제안 원단을 따로 받아 오는데 2026-12-04 기준 6,214건이라
+   * 20분을 넘는다. 15분이던 때는 대시보드가 먼저 끊겨 수신을 멈췄고, 그 뒤 수집기가
+   * 보낸 결과를 아무도 안 받아 수십 분 걸린 수집이 통째로 날아갔다.
+   * 수집기 v7 이 응답 없으면 파일로 내려받게 바뀌었지만 그건 마지막 그물이다.
+   */
   timeout = window.setTimeout(() => {
     if (finished) return
     finished = true
     setIngestState({ step: "error", message: "RDDA 갱신 시간이 초과되었습니다." })
     cleanup()
-  }, 15 * 60 * 1_000)
+  }, 45 * 60 * 1_000)
 }
