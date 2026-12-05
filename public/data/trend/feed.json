@@ -1,23 +1,23 @@
 {
-"generated_at": "2026-12-04T10:29:14+00:00",
+"generated_at": "2026-12-05T02:45:36+00:00",
 "window_days": 120,
 "total": 1500,
 "translated": 1500,
-"filtered_out": 7842,
+"filtered_out": 7882,
 "intake": {
 "source_total": 24,
 "days": {
 "7": {
 "sources": 21,
-"scanned": 713,
-"kept": 297,
-"material": 208
+"scanned": 641,
+"kept": 271,
+"material": 188
 },
 "30": {
 "sources": 22,
-"scanned": 2765,
-"kept": 1043,
-"material": 748
+"scanned": 2670,
+"kept": 1001,
+"material": 719
 }
 }
 },
@@ -25,19 +25,19 @@
 "categories": [
 {
 "key": "MATERIAL",
-"n": 424
+"n": 428
 },
 {
 "key": "RETAIL",
-"n": 422
+"n": 415
 },
 {
 "key": "FABRIC",
-"n": 254
+"n": 253
 },
 {
 "key": "ETC",
-"n": 187
+"n": 188
 },
 {
 "key": "CHEMICAL",
@@ -45,21 +45,21 @@
 },
 {
 "key": "YARN",
-"n": 81
+"n": 84
 }
 ],
 "sources": [
 {
 "key": "한국섬유신문",
-"n": 451
+"n": 443
 },
 {
 "key": "Fibre2Fashion",
-"n": 236
+"n": 242
 },
 {
 "key": "국제섬유신문",
-"n": 124
+"n": 123
 },
 {
 "key": "Textile Focus",
@@ -67,7 +67,7 @@
 },
 {
 "key": "Ecotextile News",
-"n": 97
+"n": 99
 },
 {
 "key": "Textile Today",
@@ -75,18 +75,18 @@
 },
 {
 "key": "Innovation in Textiles",
-"n": 87
+"n": 86
 },
 {
 "key": "주제검색 · 국내소재",
-"n": 57
-},
-{
-"key": "Knitting Industry",
-"n": 47
+"n": 59
 },
 {
 "key": "Indian Textile Magazine",
+"n": 45
+},
+{
+"key": "Knitting Industry",
 "n": 45
 },
 {
@@ -94,12 +94,12 @@
 "n": 42
 },
 {
-"key": "Textile World",
+"key": "Apparel Resources",
 "n": 33
 },
 {
-"key": "Apparel Resources",
-"n": 32
+"key": "Textile World",
+"n": 33
 },
 {
 "key": "Apparel Insider",
@@ -110,15 +110,15 @@
 "n": 14
 },
 {
-"key": "WWD",
-"n": 4
-},
-{
 "key": "Retail Dive",
-"n": 4
+"n": 5
 },
 {
 "key": "Just Style",
+"n": 4
+},
+{
+"key": "WWD",
 "n": 3
 },
 {
@@ -133,7 +133,7 @@
 },
 {
 "key": "전시회",
-"n": 88
+"n": 87
 },
 {
 "key": "리사이클",
@@ -145,7 +145,7 @@
 },
 {
 "key": "데님",
-"n": 47
+"n": 46
 },
 {
 "key": "바이오소재",
@@ -160,12 +160,12 @@
 "n": 28
 },
 {
-"key": "베트남",
+"key": "부직포",
 "n": 25
 },
 {
-"key": "부직포",
-"n": 25
+"key": "베트남",
+"n": 24
 },
 {
 "key": "탄소",
@@ -180,19 +180,19 @@
 "n": 17
 },
 {
-"key": "PFAS",
+"key": "관세",
 "n": 15
 },
 {
-"key": "관세",
-"n": 14
+"key": "PFAS",
+"n": 15
 },
 {
 "key": "환편",
 "n": 13
 },
 {
-"key": "렌징",
+"key": "T2T",
 "n": 13
 },
 {
@@ -200,7 +200,7 @@
 "n": 12
 },
 {
-"key": "T2T",
+"key": "렌징",
 "n": 12
 },
 {
@@ -232,15 +232,15 @@
 "n": 9
 },
 {
-"key": "리오셀",
-"n": 8
-},
-{
 "key": "DPP",
 "n": 8
 },
 {
 "key": "인도네시아",
+"n": 7
+},
+{
+"key": "리오셀",
 "n": 7
 },
 {
@@ -327,18 +327,6 @@
 ]
 },
 "daily": [
-{
-"date": "2026-11-05",
-"total": 34,
-"by": {
-"RETAIL": 8,
-"MATERIAL": 12,
-"FABRIC": 5,
-"CHEMICAL": 2,
-"YARN": 2,
-"ETC": 5
-}
-},
 {
 "date": "2026-11-06",
 "total": 29,
@@ -553,10 +541,10 @@
 },
 {
 "date": "2026-11-25",
-"total": 41,
+"total": 42,
 "by": {
 "MATERIAL": 6,
-"ETC": 5,
+"ETC": 6,
 "YARN": 3,
 "FABRIC": 8,
 "RETAIL": 15,
@@ -620,33 +608,33 @@
 },
 {
 "date": "2026-12-01",
-"total": 41,
+"total": 43,
 "by": {
 "YARN": 4,
+"FABRIC": 10,
 "CHEMICAL": 6,
 "RETAIL": 8,
-"MATERIAL": 12,
-"FABRIC": 9,
+"MATERIAL": 13,
 "ETC": 2
 }
 },
 {
 "date": "2026-12-02",
-"total": 62,
+"total": 63,
 "by": {
 "ETC": 6,
 "CHEMICAL": 9,
 "MATERIAL": 11,
 "RETAIL": 26,
-"FABRIC": 6,
-"YARN": 4
+"YARN": 5,
+"FABRIC": 6
 }
 },
 {
 "date": "2026-12-03",
-"total": 41,
+"total": 42,
 "by": {
-"YARN": 5,
+"YARN": 6,
 "MATERIAL": 10,
 "RETAIL": 9,
 "ETC": 9,
@@ -656,14 +644,19 @@
 },
 {
 "date": "2026-12-04",
-"total": 35,
+"total": 45,
 "by": {
-"RETAIL": 13,
-"MATERIAL": 5,
+"MATERIAL": 10,
+"RETAIL": 15,
 "CHEMICAL": 7,
-"FABRIC": 5,
+"FABRIC": 8,
 "ETC": 5
 }
+},
+{
+"date": "2026-12-05",
+"total": 0,
+"by": {}
 }
 ],
 "momentum": [
@@ -691,37 +684,37 @@
 {
 "tag": "제직",
 "label_en": "woven fabric",
-"recent": 33,
-"prior": 14,
-"delta": 19,
+"recent": 34,
+"prior": 13,
+"delta": 21,
 "weeks": [
 0,
 0,
 0,
 0,
 0,
-2,
+1,
 4,
 9,
 7,
 8,
 8,
-9
+10
 ]
 },
 {
 "tag": "전시회",
 "label_en": "performance days",
-"recent": 53,
+"recent": 52,
 "prior": 35,
-"delta": 18,
+"delta": 17,
 "weeks": [
 0,
 0,
 0,
 0,
 0,
-4,
+3,
 6,
 26,
 15,
@@ -733,43 +726,22 @@
 {
 "tag": "데님",
 "label_en": "denim",
-"recent": 30,
+"recent": 29,
 "prior": 17,
-"delta": 13,
+"delta": 12,
 "weeks": [
 0,
 0,
 0,
 0,
 0,
-7,
+6,
 5,
 7,
 5,
 10,
 10,
 3
-]
-},
-{
-"tag": "리사이클",
-"label_en": "recycled",
-"recent": 36,
-"prior": 25,
-"delta": 11,
-"weeks": [
-0,
-0,
-0,
-0,
-0,
-5,
-13,
-10,
-9,
-10,
-9,
-5
 ]
 },
 {
@@ -811,6 +783,27 @@
 6,
 6,
 1,
+2
+]
+},
+{
+"tag": "추적성",
+"label_en": "traceability",
+"recent": 9,
+"prior": 1,
+"delta": 8,
+"weeks": [
+0,
+0,
+0,
+0,
+0,
+0,
+1,
+0,
+4,
+3,
+0,
 2
 ]
 },
@@ -857,32 +850,11 @@
 ]
 },
 {
-"tag": "관세",
-"label_en": "tariff",
-"recent": 6,
-"prior": 8,
-"delta": -2,
-"weeks": [
-0,
-0,
-0,
-0,
-0,
-0,
-6,
-2,
-1,
-1,
-2,
-2
-]
-},
-{
 "tag": "T2T",
 "label_en": "textile-to-textile",
 "recent": 5,
-"prior": 7,
-"delta": -2,
+"prior": 8,
+"delta": -3,
 "weeks": [
 0,
 0,
@@ -890,7 +862,7 @@
 0,
 0,
 2,
-2,
+3,
 4,
 2,
 1,
@@ -917,6 +889,27 @@
 2,
 1,
 1
+]
+},
+{
+"tag": "DPP",
+"label_en": "digital product passport",
+"recent": 3,
+"prior": 5,
+"delta": -2,
+"weeks": [
+0,
+0,
+0,
+0,
+0,
+4,
+0,
+1,
+1,
+2,
+0,
+0
 ]
 }
 ],
@@ -970,12 +963,6 @@
 "first": "2026-11-14"
 },
 {
-"tag": "케미컬리사이클",
-"label_en": "chemical recycling",
-"n": 2,
-"first": "2026-11-07"
-},
-{
 "tag": "에어젯",
 "label_en": "air jet",
 "n": 1,
@@ -1025,6 +1012,27 @@
 }
 ],
 "articles": [
+{
+"id": "fed259f476abc227",
+"d": "2026-12-04",
+"t": "면방적을 위한 새로운 Mesdan 실험실 솔루션",
+"o": "New Mesdan Laboratory Solutions for Cotton Spinning",
+"u": "https://news.google.com/rss/articles/CBMipwFBVV95cUxORnJWa1RaRUxocTBZT2pkcVMxbDVJaG1lbDk0SlcxaTdld2k3cEZRZlRVcnpLTm9qdk1WaUxtWGxiYktSSnZleC1sQjRvS0dXeW45Z3RpX1NLNkZOamlSZGVEaU1CWTZXVDBxbEZrVE1CdVNhUVBKdWlCaG50aUtsMUFnNFpFOUQ0SDVBb1ZDTzluZXpHYXNlc19YTzhxaUkybG9mZjg3UQ?oc=5",
+"s": "New Mesdan Laboratory Solutions for Cotton Spinning Fibre2Fashion",
+"c": "MATERIAL",
+"x": "New Mesdan Laboratory Solutions for Cotton Spinning Fibre2Fashion",
+"i": "",
+"g": [],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 10,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
+]
+},
 {
 "id": "f9d5a553460f712f",
 "d": "2026-12-04",
@@ -1130,6 +1138,29 @@
 "e": [],
 "ms": [
 "Fibre2Fashion"
+]
+},
+{
+"id": "d2220365a18e73c4",
+"d": "2026-12-04",
+"t": "론은 초대 대통령으로 임명되고 의류는 새로운 관세 문제에 직면",
+"o": "Rhone names first president and apparel faces new tariff woes",
+"u": "https://www.retaildive.com/news/rhone-tom-ford-fashion-exec-first-president-apparel-retailers-tariff-woes/876375/",
+"s": "A Tom Ford Fashion alum will drive the DTC brand’s next era, while the Trump administration’s latest levies could mean more pain for retailers.",
+"c": "RETAIL",
+"x": "A Tom Ford Fashion alum will drive the DTC brand’s next era, while the Trump administration’s latest levies could mean more pain for retailers.",
+"i": "https://imgproxy.divecdn.com/MU02K6szxB4wZHyAkNYkZveA5aXAH1y_NquaTApcRXM/g:nowe:0:86/c:630:356/rs:fill:1600:900:1/Z3M6Ly9kaXZlc2l0ZS1zdG9yYWdlL2RpdmVpbWFnZS9iZW5kX3JldGFpbF8tXzkuanBlZw==.webp",
+"g": [
+"관세"
+],
+"m": "Retail Dive",
+"r": "해외",
+"v": 6,
+"h": 1,
+"w": "retail",
+"e": [],
+"ms": [
+"Retail Dive"
 ]
 },
 {
@@ -1322,6 +1353,27 @@
 ]
 },
 {
+"id": "9b7cb91925c0c74d",
+"d": "2026-12-04",
+"t": "ICAC 보고서: 아이덴티티 면화 생산량 2% 증가",
+"o": "ICAC report: Identity cotton production up 2%",
+"u": "https://www.ecotextile.com/2026120467896/news/environment/icac-report-identity-cotton-production-up-2/",
+"s": "Production of cotton grown under identity programmes now accounts for 37% of global cotton lint output WASHINGTON, DC – The […] The post ICAC report: Identity cotton production up 2% appeared first on Ecotextile News .",
+"c": "MATERIAL",
+"x": "Production of cotton grown under identity programmes now accounts for 37% of global cotton lint output WASHINGTON, DC – The […] The post ICAC report: Identity cotton production up 2% appeared first on Ecotextile News .",
+"i": "https://www.ecotextile.com/wp-content/uploads/2026/11/Cotton.jpg",
+"g": [],
+"m": "Ecotextile News",
+"r": "해외",
+"v": 10,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Ecotextile News"
+]
+},
+{
 "id": "9b3f8b6c493847c2",
 "d": "2026-12-04",
 "t": "인디텍스, 9개월 누적 매출 305억 유로…8.4%↑",
@@ -1361,6 +1413,27 @@
 "e": [],
 "ms": [
 "Fibre2Fashion"
+]
+},
+{
+"id": "971e5e11a3de76b5",
+"d": "2026-12-04",
+"t": "Kidbea, FY27 상반기에 Rs 50 Cr 수익 보고, GMV 97.6% 증가",
+"o": "Kidbea Reports Rs 50 Cr Revenue in H1 FY27, GMV Jumps 97.6%",
+"u": "https://apparelresources.com/business-news/retail/kidbea-reports-rs-50-cr-revenue-h1-fy27-gmv-jumps-97-6/",
+"s": "Sustainable kidswear brand Kidbea reported net revenue of Rs 50 crore (US $5.37 million) in the first half of FY27, a 67.1% year-on-year increase from Rs 29.93 crore (US $3.22 million) in the corresponding period of FY26. Its gross merchandise value (GMV) rose 97.6% to Rs 69.21 crore (US $7.44 milli",
+"c": "RETAIL",
+"x": "Sustainable kidswear brand Kidbea reported net revenue of Rs 50 crore (US $5.37 million) in the first half of FY27, a 67.1% year-on-year increase from Rs 29.93 crore (US $3.22 million) in the corresponding period of FY26. Its gross merchandise value (GMV) rose 97.6% to Rs 69.21 crore (US $7.44 million) from Rs 35.02 crore […] The post Kidbea Reports Rs 50 Cr Revenue in H1 FY27, GMV Jumps 97.6% appeared first on Apparel Resources .",
+"i": "https://apparelresources.com/wp-content/uploads/2026/12/Kidbea-Reports-Rs.-50-Cr-Revenue-in-H1-FY27-GMV-Jumps-97.6.jpg",
+"g": [],
+"m": "Apparel Resources",
+"r": "해외",
+"v": 6,
+"h": 1,
+"w": "retail",
+"e": [],
+"ms": [
+"Apparel Resources"
 ]
 },
 {
@@ -1410,6 +1483,48 @@
 ]
 },
 {
+"id": "6e2ffaaec365eed2",
+"d": "2026-12-04",
+"t": "인도의 3,500억 달러 규모의 섬유 야망의 핵심은 '인도의 신뢰'입니다.",
+"o": "'Trusted from India' key to India's $350 bn textile ambition",
+"u": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxQdzhQdngteHFPTERBT3VCYU40d21MV01lZTFVMFJGNFQyRUlESW5oSmgyN2ZjdEQzRHpkSF9PUGZJMGNoSjN6MC1JcE1GMTl2a3dfekMxa1dBMGt1MmgzdXhGVnNoQjVZTHNEeXRKNVM1VzQ5N2d1emkzSGVqb0tVUGFlekNUa1oxZnpNMGU2NUhRVlJwLUJPdHZEWk0xRGVEX0lXbVJKb1VNNWZ1amU5MW5aWllYNG8xQTNOVlZ0d1NmMFRzR3JVVU1MbVBZMzlfVmFBckU3MmxudTQ0MnZyY3BWeFBicVJY?oc=5",
+"s": "'Trusted from India' key to India's $350 bn textile ambition Fibre2Fashion",
+"c": "MATERIAL",
+"x": "'Trusted from India' key to India's $350 bn textile ambition Fibre2Fashion",
+"i": "",
+"g": [],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
+]
+},
+{
+"id": "687e3976eea27fba",
+"d": "2026-12-04",
+"t": "부르키나파소, 목화 몸 녹여",
+"o": "Burkina Faso dissolves cotton body",
+"u": "https://www.ecotextile.com/2026120467892/news/shows-events/burkina-faso-dissolves-cotton-body/",
+"s": "State-owned Sofitex gains exclusive buying rights in the east as government tightens control over the country’s cotton sector OUAGADOUGOU – […] The post Burkina Faso dissolves cotton body appeared first on Ecotextile News .",
+"c": "MATERIAL",
+"x": "State-owned Sofitex gains exclusive buying rights in the east as government tightens control over the country’s cotton sector OUAGADOUGOU – […] The post Burkina Faso dissolves cotton body appeared first on Ecotextile News .",
+"i": "https://www.ecotextile.com/wp-content/uploads/2026/12/burkina-faso.jpg",
+"g": [],
+"m": "Ecotextile News",
+"r": "해외",
+"v": 10,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Ecotextile News"
+]
+},
+{
 "id": "66245a8dbcb513f0",
 "d": "2026-12-04",
 "t": "첨단설비투자.기술혁신이 성장 동력",
@@ -1430,6 +1545,27 @@
 "e": [],
 "ms": [
 "국제섬유신문"
+]
+},
+{
+"id": "50689ab3a0524069",
+"d": "2026-12-04",
+"t": "직물 검사의 4단계 시스템",
+"o": "The Four-Point System of Fabric Inspection",
+"u": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQNnJjLTBhUm4xcVQwcGZLQjJneHEtVmprWGpwU2dsTVhIY2ZMTU5sSzdYUGduZ2hlN3RES3o1U0RHdXZ1ZXRNX2l5RmI3dW4wZ2dRdUJUMGtzMEpScVBlZ0w5THQ0SFVlUWlqc01pWlZNanB4LVlwSGtYNE9xbmVhMF90THA3S2J6MGdJTWgyU000ZVFQSUxMRnRoa0FPZ0VsenhkY28yTQ?oc=5",
+"s": "The Four-Point System of Fabric Inspection Fibre2Fashion",
+"c": "FABRIC",
+"x": "The Four-Point System of Fabric Inspection Fibre2Fashion",
+"i": "",
+"g": [],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
 ]
 },
 {
@@ -1496,6 +1632,27 @@
 "e": [],
 "ms": [
 "국제섬유신문"
+]
+},
+{
+"id": "403beb387bc44b5c",
+"d": "2026-12-04",
+"t": "섬유 기술, 혁신 및 산업을 하나로 결합",
+"o": "Bringing Textile Technology, Innovation and Industry Together",
+"u": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQbWdFMXdkUnZwZ1F0U3BLeVo1MEkwLXZ2RmVYMTJQOXNGWjFBdkVoQ3FrOFJTSGM1cVE4ZUkxYWFWbFlPaERQWnB3ejRqeVVoQ3loTmtrZnRUS0IydVZFbTdIOXRQME1Ka0lxV0lPY1JWbDJaUmxtQWNkMUxpNFBGODU2cmN4cWI2cG9iQ3pzRGZzdVVkNmlNeVZWaGRqZnYtTTBrWGo2Z2hJdHVhNlFKSkxPazVzWC04WlktVG9sbw?oc=5",
+"s": "Bringing Textile Technology, Innovation and Industry Together Fibre2Fashion",
+"c": "MATERIAL",
+"x": "Bringing Textile Technology, Innovation and Industry Together Fibre2Fashion",
+"i": "",
+"g": [],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 13,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
 ]
 },
 {
@@ -1583,6 +1740,30 @@
 "e": [],
 "ms": [
 "Fibre2Fashion"
+]
+},
+{
+"id": "2c62a761344d8454",
+"d": "2026-12-04",
+"t": "KARL MAYER, warp 뜨개질 혁신을 통해 인도에 새로운 기회 선보여",
+"o": "KARL MAYER showcases new opportunities for India through warp knitting innovation",
+"u": "https://textiletoday.com.bd/karl-mayer-showcases-new-opportunities-for-india-through-warp-knitting-innovation",
+"s": "As the 12th edition of the India International Textile Machinery Exhibition (INDIA ITME 2026) opens in Greater Noida, KARL MAYER is set to showcase its latest innovations in warp knitting, weaving, a...",
+"c": "FABRIC",
+"x": "As the 12th edition of the India International Textile Machinery Exhibition (INDIA ITME 2026) opens in Greater Noida, KARL MAYER is set to showcase its latest innovations in warp knitting, weaving, and technical textiles. At Booth 15G19 in Hall 15, the company will present an exclusive technology and application display designed to highlight new opportunities for textile manufacturers. Ahead of the exhibition, Mark Smith, Deputy Vice President Sales of KARL MAYER's Warp Knitting Business Unit, shared his expectations for the event and outlined the key innovations and solutions visitors can expect to see at the KARL MAYER booth during the six-day exhibition. Figure: Mark Smith, Deputy Vice President Sales of KARL MAYER’s Warp Knitting Business Unit 1. INDIA ITME has begun. What is your outlook for the upcoming show? Mark Smith: Our expectations have risen considerably over the past few days, particularly following our experience at ITMA ASIA in Shanghai. Due to the difficult visa situation, only a small number of Indian manufacturers were able to attend the show in China. We therefore expect a correspondingly strong demand for information at INDIA ITME and are bringing our key highlights from Shanghai to Greater Noida. We want to make sure our Indian customers do not miss out when it comes to new technologies, applications and business opportunities. 2. Which exhibition highlights are you referring to specifically? Mark Smith: At ITMA ASIA, we saw tremendous interest in our textile innovations. In an increasingly price-driven competitive environment, manufacturers are looking for new textiles that enable them to differentiate themselves and tap into additional business opportunities. We are seeing this trend across all major textile markets. That is why we are bringing o",
+"i": "/storage/uploads/2026/12/karl_mayer_showcases_new_oppor_17963910554404.jpg",
+"g": [
+"경편",
+"제직"
+],
+"m": "Textile Today",
+"r": "해외",
+"v": 14,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Today"
 ]
 },
 {
@@ -1693,6 +1874,28 @@
 "e": [],
 "ms": [
 "Knitting Industry"
+]
+},
+{
+"id": "23d2fbf4c2be2933",
+"d": "2026-12-04",
+"t": "인도 ITME 2026이 개최되어 혁신과 인도의 글로벌 섬유 야망을 선보였습니다.",
+"o": "India ITME 2026 opens, showcasing innovation and India's global textile ambitions",
+"u": "https://textiletoday.com.bd/india-itme-2026-opens-showcasing-innovation-and-indias-global-textile-ambitions",
+"s": "The 12th edition of the India International Textile Machinery Exhibition (India ITME 2026) officially opened today at the India Expo Centre &amp; Mart, Greater Noida. The exhibition brings together le...",
+"c": "FABRIC",
+"x": "The 12th edition of the India International Textile Machinery Exhibition (India ITME 2026) officially opened today at the India Expo Centre & Mart, Greater Noida. The exhibition brings together leading textile machinery manufacturers, technology providers, industry professionals, and policymakers from around the world. Running from December 4 to 9, the six-day exhibition serves as one of the textile industry's most important global platforms for technology exchange, business networking, and investment opportunities. The event showcases the latest innovations across spinning, weaving, knitting, processing, printing, garmenting, automation, digitalization, technical textiles, and sustainable manufacturing solutions. India ITME 2026 comes at a time when the global textile and apparel industry is increasingly focusing on productivity, sustainability, digital transformation, and supply chain resilience. The exhibition provides manufacturers with an opportunity to explore advanced machinery and technologies that can improve efficiency, product quality, resource utilization, and competitiveness. A major focus of this year's exhibition is expected to be automation, smart manufacturing, digital textile printing, Industry 4.0 solutions, and environmentally sustainable production technologies. Visitors will also have the opportunity to engage with solution providers offering innovations in energy efficiency, recycling, traceability, and next-generation textile production. The exhibition further highlights India's growing role as a global textile manufacturing hub. As one of the world's largest textile and apparel producers, India continues to attract investments in modern manufacturing infrastructure, technical textiles, and value-added production, creating new opportunities for b",
+"i": "/storage/uploads/2026/12/indiaitme2026open_17963813231579.jpg",
+"g": [],
+"m": "Textile Today",
+"r": "해외",
+"v": 8,
+"h": 2,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Today",
+"주제검색 · 신소재"
 ]
 },
 {
@@ -2105,6 +2308,27 @@
 "e": [],
 "ms": [
 "Ecotextile News"
+]
+},
+{
+"id": "8c1be4dc7d66c87e",
+"d": "2026-12-03",
+"t": "Indiana Technical Ceramics, ITME에 원사 가이드, 금속 분말 제공",
+"o": "Indiana Technical Ceramics brings yarn guides, metal powder to ITME",
+"u": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxOenRocVRyOE85ekhiT0NWMGlscXJ5SjUyVnRmcnkteUdhWnFlT24teUl3WmxoTDVycHd4bThSTW9xYXZnUlJ6dTZGMTAzRDkzUEtKRXBmNVlsOTlKR25fMTVlMW03cFpVejloU0k0S0lkWkhlSWVZRHFLWXY2Y0dRSjVJRml5Z18xUFpROEYya3BiYXUxMnRHRTRUWXJ4OW4yQ0tvbHRPaVNnQkhpajNWSjZtVDNxRllrNUNiUWd6QTc5dWR5a3V1RmM0MlJEMmlPMnN1d2pTc0hyc2VfcjB3M3JQTkp5VHd4Nlg3WA?oc=5",
+"s": "Indiana Technical Ceramics brings yarn guides, metal powder to ITME Fibre2Fashion",
+"c": "YARN",
+"x": "Indiana Technical Ceramics brings yarn guides, metal powder to ITME Fibre2Fashion",
+"i": "",
+"g": [],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
 ]
 },
 {
@@ -2766,6 +2990,27 @@
 ]
 },
 {
+"id": "e5c8c32c5836e69b",
+"d": "2026-12-02",
+"t": "Mesdan, 인도 ITME 2026에서 원사 접합 및 테스트 강조",
+"o": "Mesdan to highlight yarn joining and testing at India ITME 2026",
+"u": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPM0tJQUZjb3hCUDhpU2FOUDI1N093VUJ5UGJ4bmVwSFZ3bU91a2U3azJvTUlJOUY3aUxObGdBWG8xaDF5djhjX3hTcndUdVVEUndQRDZ4dmxhMnQzME9WSnlMNlducUhTc2ZkRkN5b2JSM25qbk9uTTd5d0ZnbDRYejdXdG5HdTZoa1dvTkh2X2VkSl9FUjBWUEExcjNHRm5sRzJXSTBXTkNVTjcxMzB0TVFDY24tNjJKOTkyLWpINWVKMVRoRFlnd3l2S0lNNU9sTzBSNVZQNnl5c1U?oc=5",
+"s": "Mesdan to highlight yarn joining and testing at India ITME 2026 Fibre2Fashion",
+"c": "YARN",
+"x": "Mesdan to highlight yarn joining and testing at India ITME 2026 Fibre2Fashion",
+"i": "",
+"g": [],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
+]
+},
+{
 "id": "daa7897aa74651e0",
 "d": "2026-12-02",
 "t": "2026년 결산 베스트오브베스트★남성크로커다일★",
@@ -3005,11 +3250,12 @@
 "m": "Indian Textile Magazine",
 "r": "해외",
 "v": 13,
-"h": 1,
+"h": 2,
 "w": "material",
 "e": [],
 "ms": [
-"Indian Textile Magazine"
+"Indian Textile Magazine",
+"주제검색 · 염색가공"
 ]
 },
 {
@@ -4083,6 +4329,27 @@
 ]
 },
 {
+"id": "fa483c0ecd27c452",
+"d": "2026-12-01",
+"t": "FabricSox 공기 분산 시스템 Pvt. 주식회사",
+"o": "FabricSox Air Dispersion System Pvt. Ltd.",
+"u": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPaGF6T1pSQllpempnZU5EaTBxQmJRd0FrNlZqLUotd2V4anpRbk5lbXBzSjl2eDk2ZUgwa01mMF9rQ2lRX1RTd3pqNHU3OTJ1QUxNYXRRTnNyaXBzWmk0MDlxVDV4YldOWE5VZHJaVl9Ra0Jnelo3LVpsTy1iNkhfX1NfTmFxSGZtYmR3UVJOeHFkQS1aR0VqaF9JTko1YXM?oc=5",
+"s": "FabricSox Air Dispersion System Pvt. Ltd. Fibre2Fashion",
+"c": "FABRIC",
+"x": "FabricSox Air Dispersion System Pvt. Ltd. Fibre2Fashion",
+"i": "",
+"g": [],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
+]
+},
+{
 "id": "f07bba675416f6a9",
 "d": "2026-12-01",
 "t": "Tonello & Flainox, 인도 ITME 2026에서 가먼트 염색 강조",
@@ -4276,6 +4543,27 @@
 ]
 },
 {
+"id": "c359c4df023e39f3",
+"d": "2026-12-01",
+"t": "2026년 10월 인도의 산업 생산량은 13.2% 증가합니다.",
+"o": "India's industrial output grows 13.2% in October 2026",
+"u": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQMlRPc2tyeFZNTjNmaFlkQXVXNzRJUXlheEcxeUlDY3BDc0liMnQtcHdiZktCbU9nSzhNYlFZRlE2ek55X3R5U2xDZElGeXNOS2UtOURCSF94cll3ZHlqUDR3ejhJN2dRNnpBcFVDMVB5U1h2TFVYNVdpZFdCX2U3N19na21RNUJFZllha1Q2QXBBSW53T1BncHptckxkaWNTbjF4VktqcWxjX3Z6ZEhjUENZd1RRVHEtd3RhSHBCaWRqeEtHSVFpU2dLQWlPUzRVUnZPMFhGQ2VhWEN5?oc=5",
+"s": "India's industrial output grows 13.2% in October 2026 Fibre2Fashion",
+"c": "MATERIAL",
+"x": "India's industrial output grows 13.2% in October 2026 Fibre2Fashion",
+"i": "",
+"g": [],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
+]
+},
+{
 "id": "c0715953e22c23ab",
 "d": "2026-12-01",
 "t": "탑텐, 롯데백화점 울산점에 두 번째 디지털 매장",
@@ -4440,11 +4728,12 @@
 "m": "주제검색 · 염색가공",
 "r": "해외",
 "v": 7,
-"h": 1,
+"h": 2,
 "w": "material",
 "e": [],
 "ms": [
-"주제검색 · 염색가공"
+"주제검색 · 염색가공",
+"Fibre2Fashion"
 ]
 },
 {
@@ -9030,6 +9319,27 @@
 ]
 },
 {
+"id": "2c04246ad94cfcc5",
+"d": "2026-11-25",
+"t": "경북대 연구팀, 400도 고온 견디는 고성능 접착소재 개발",
+"o": "경북대 연구팀, 400도 고온 견디는 고성능 접착소재 개발",
+"u": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1HVGZGYUlka3lKOU1DV1k2WGg1YnYta2s2dy13V1hpTlY4Mk9iOGtSbFJfclYyUC1nVFpMNGthY0Q2QUF5UjltQXFPNHRLeExWMUZJOGhsbmhTZXBFdFotYmJpNVpXYzFSTE5v?oc=5",
+"s": "경북대 연구팀, 400도 고온 견디는 고성능 접착소재 개발 BBS불교방송",
+"c": "ETC",
+"x": "경북대 연구팀, 400도 고온 견디는 고성능 접착소재 개발 BBS불교방송",
+"i": "",
+"g": [],
+"m": "주제검색 · 국내소재",
+"r": "국내",
+"v": 10,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"주제검색 · 국내소재"
+]
+},
+{
 "id": "08a673d8b0560dd1",
 "d": "2026-11-25",
 "t": "[10월 유통업계 매출] 온라인 두 자릿수 늘었다… 오프라인 역신장",
@@ -11097,11 +11407,12 @@
 "m": "Textile Today",
 "r": "해외",
 "v": 11,
-"h": 1,
+"h": 2,
 "w": "material",
 "e": [],
 "ms": [
-"Textile Today"
+"Textile Today",
+"주제검색 · 염색가공"
 ]
 },
 {
@@ -23590,7 +23901,7 @@
 "s": "NEW YORK – Textile-to-textile recycling company Reju has announced partnerships with six mills to develop fabrics using its recycled polyester. The move extends its activity from material production into textile manufacturing. The post Reju expands mill network for recycled polyester fabrics appeare",
 "c": "MATERIAL",
 "x": "NEW YORK – Textile-to-textile recycling company Reju has announced partnerships with six mills to develop fabrics using its recycled polyester. The move extends its activity from material production into textile manufacturing. This is Premium Content Only users with Online and Print subscription can access this. If you are a Free Subscriber, click here to upgrade. If you already have Online or Print subscription Login To Unlock The Content! Remember Me Lost your password? Don't have an account? Register The post Reju expands mill network for recycled polyester fabrics appeared first on Apparel Insider .",
-"i": "",
+"i": "https://apparelinsider.com/wp-content/uploads/2026/01/reju-us-regeneration-hub-map-1.webp",
 "g": [
 "r-PET",
 "T2T",
@@ -28905,6 +29216,27 @@
 ]
 },
 {
+"id": "c632a37401822b97",
+"d": "2026-10-27",
+"t": "일본 연구진, 컬러 폴리에스테르 개발",
+"o": "Japanese Researchers Develop Coloured Polyester",
+"u": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5OaWphVmNmOXY2NUlLT28tTHQ0QjltVEdpLWVLYTZLVjFvOG53VVhRYTNBaUVQajJFUFc4LTZ5TXZwVmUyRWJUMTFOWlhZN25zNDZwNjdpLXh0SjRSbnhRR0NrdHR6MGZlNWhuRE10eFJCTlBxWVlieUc0WnQ?oc=5",
+"s": "Japanese Researchers Develop Coloured Polyester Just Style",
+"c": "MATERIAL",
+"x": "Japanese Researchers Develop Coloured Polyester Just Style",
+"i": "",
+"g": [],
+"m": "Just Style",
+"r": "해외",
+"v": 9,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Just Style"
+]
+},
+{
 "id": "bbcb41db0a98efe7",
 "d": "2026-10-27",
 "t": "[조찬포럼]서울대 소비트렌드분석 이수진 연구원 '2027 소비 패러다임'",
@@ -29939,6 +30271,27 @@
 ]
 },
 {
+"id": "bb0c5b5047cb3594",
+"d": "2026-10-26",
+"t": "[산업 HOT 뉴스] 태광산업·대한화섬, 친환경 소재 경쟁력 강화해 '글로벌 섬유시장' 신뢰 높인다",
+"o": "[산업 HOT 뉴스] 태광산업·대한화섬, 친환경 소재 경쟁력 강화해 '글로벌 섬유시장' 신뢰 높인다",
+"u": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5JMkdCWVNmQUV4cjcxZFRTd2NmWS1KbXBDWFpmREVoOHAxblplalFLMHNsczltdWhJTFVWX3A2VzZpY2xuaktkaURZX1BFNEs1c0g1ZXN3UlpKcl91MzM3WUFmVGxNNE5zeFc0?oc=5",
+"s": "[산업 HOT 뉴스] 태광산업·대한화섬, 친환경 소재 경쟁력 강화해 '글로벌 섬유시장' 신뢰 높인다 비즈월드",
+"c": "MATERIAL",
+"x": "[산업 HOT 뉴스] 태광산업·대한화섬, 친환경 소재 경쟁력 강화해 '글로벌 섬유시장' 신뢰 높인다 비즈월드",
+"i": "",
+"g": [],
+"m": "주제검색 · 국내소재",
+"r": "국내",
+"v": 10,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"주제검색 · 국내소재"
+]
+},
+{
 "id": "ab3e18763a75aa55",
 "d": "2026-10-26",
 "t": "이스트엔드, 코넥스 상장…코스닥 향한 첫발",
@@ -30611,6 +30964,29 @@
 "e": [],
 "ms": [
 "한국섬유신문"
+]
+},
+{
+"id": "3f87bc8c982ece7d",
+"d": "2026-10-26",
+"t": "태광산업·대한화섬, 친환경 원사 ‘다음 카드’는 바이오·T2T",
+"o": "태광산업·대한화섬, 친환경 원사 ‘다음 카드’는 바이오·T2T",
+"u": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBDSXJ2REQ3azZGYjdjaUdBMGdBX0VUM1BEdEFXdkNkaW9tRVRuZmoyYVRHb3drZmxoa3puOFdqLVRFNHljRmFvamgtWmpMZnJFVXcwY2ZZa3d5dE1xblVGRG9pYXIyR1JQaUZSTU5R?oc=5",
+"s": "태광산업·대한화섬, 친환경 원사 ‘다음 카드’는 바이오·T2T 이코노미톡뉴스",
+"c": "YARN",
+"x": "태광산업·대한화섬, 친환경 원사 ‘다음 카드’는 바이오·T2T 이코노미톡뉴스",
+"i": "",
+"g": [
+"T2T"
+],
+"m": "주제검색 · 국내소재",
+"r": "국내",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"주제검색 · 국내소재"
 ]
 },
 {
@@ -33614,396 +33990,6 @@
 "e": [],
 "ms": [
 "Indian Textile Magazine"
-]
-},
-{
-"id": "6635feef928c11d5",
-"d": "2026-10-21",
-"t": "29CM, 여성 패션 단독 협업 올해 1~9월 140억원 돌파…브랜드·상품 4배 급증",
-"o": "29CM, 여성 패션 단독 협업 올해 1~9월 140억원 돌파…브랜드·상품 4배 급증",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149549",
-"s": "무신사가 전개하는 패션·라이프스타일 플랫폼 ‘29CM(이십구센티미터)’가 여성 패션 브랜드와 손잡고 출시한 기획 단독 상품으로 높은 판매 성과를 냈다.올해 1~9월 여성 패션·잡화 단독 협업 상품의 누적 거래액은 140억원을 넘어섰다. 협업에 참여한 브랜드와 상품 수는 전년 동기 대비 각각 4배 이상 증가했다.29CM가 오늘(21일) 발표한 자료에 따르면 단일 협업으로 거래액 5억원 이상을 기록한 사례는 지난해 같은 기간보다 7배 넘게 늘었다. 개별 브랜드와 공동 기획한 상품이 단기간에 수억원대 판매 실적을 올리면서 협업 규모가 확",
-"c": "RETAIL",
-"x": "무신사가 전개하는 패션·라이프스타일 플랫폼 ‘29CM(이십구센티미터)’가 여성 패션 브랜드와 손잡고 출시한 기획 단독 상품으로 높은 판매 성과를 냈다.올해 1~9월 여성 패션·잡화 단독 협업 상품의 누적 거래액은 140억원을 넘어섰다. 협업에 참여한 브랜드와 상품 수는 전년 동기 대비 각각 4배 이상 증가했다.29CM가 오늘(21일) 발표한 자료에 따르면 단일 협업으로 거래액 5억원 이상을 기록한 사례는 지난해 같은 기간보다 7배 넘게 늘었다. 개별 브랜드와 공동 기획한 상품이 단기간에 수억원대 판매 실적을 올리면서 협업 규모가 확",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149549_132360_1344_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 10,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "53e743a0753a5036",
-"d": "2026-10-21",
-"t": "세탁 케어 라벨 및 소비자 지침",
-"o": "Wash Care Labels and Consumer Guidance",
-"u": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPekJOS21VU2FSc2lwUHRtem9XSzEwWFBERElKRHRrMzNQa2Z4WDFoeEtTMWxaaU9JTzBlRTJEcVBwUXVRSWhiWU5YbUo1SGM3T2VRMk5ydy1IcDVadVdXckt4Y3hwZWhMYmtIX0dGRGMyR29TQXl6VHlwRkVKYXpyY3dJZWZUN3VnbVp0QWpoeWNNZ0tHMmc?oc=5",
-"s": "Wash Care Labels and Consumer Guidance Fibre2Fashion",
-"c": "RETAIL",
-"x": "Wash Care Labels and Consumer Guidance Fibre2Fashion",
-"i": "",
-"g": [],
-"m": "Fibre2Fashion",
-"r": "해외",
-"v": 6,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"Fibre2Fashion"
-]
-},
-{
-"id": "4af04389ba8f8614",
-"d": "2026-10-21",
-"t": "TENCEL™ Lyocell의 더 거친 변형으로 프리폼 컬렉션에서 데님에 견고한 느낌 제공",
-"o": "TENCEL™ Lyocell’s Coarser Variant Gives Denim a Rugged Look in Freeform Collection",
-"u": "https://wwd.com/sourcing-journal/sj-denim/tencel-lyocell-2-2-dtex-freeform-collection-1239379699/",
-"s": "Standard TENCEL™ Lyocell fiber has a fluidity and silky-smooth touch. Lenzing's Freeform collection rewires that narrative using TENCEL™ Lyocell with 2.2 dtex fineness.",
-"c": "MATERIAL",
-"x": "Standard TENCEL™ Lyocell fiber has a fluidity and silky-smooth touch. Lenzing's Freeform collection rewires that narrative using TENCEL™ Lyocell with 2.2 dtex fineness.",
-"i": "",
-"g": [
-"리오셀",
-"데님",
-"렌징"
-],
-"m": "WWD",
-"r": "해외",
-"v": 7,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"WWD"
-]
-},
-{
-"id": "47401b2e91d5ec55",
-"d": "2026-10-21",
-"t": "스마트하고 지속 가능한 섬유 소재: 베트남 섬유 산업의 새로운 방향.",
-"o": "스마트하고 지속 가능한 섬유 소재: 베트남 섬유 산업의 새로운 방향.",
-"u": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPX0JQWXZfWHJDUGxGRm9FWW9mY3VUX3R1eE5XalRhb2F3R1ZsVW5FRy1maXpQS3pTNEEzelUtRm50S2l6dm1rRkd1QzFmNFQwVnV6NTlfUUphaGQ1MXdLRV9kQjk3Ymx1V2pZSUUzMVVpTDdhNlhFenZxZDFrOFlxZFlmcU5yRUlHNXhDOFdYd2FVQTBjOTJQWWRUZw?oc=5",
-"s": "스마트하고 지속 가능한 섬유 소재: 베트남 섬유 산업의 새로운 방향. Vietnam.vn",
-"c": "MATERIAL",
-"x": "스마트하고 지속 가능한 섬유 소재: 베트남 섬유 산업의 새로운 방향. Vietnam.vn",
-"i": "",
-"g": [
-"베트남"
-],
-"m": "주제검색 · 국내소재",
-"r": "국내",
-"v": 7,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"주제검색 · 국내소재"
-]
-},
-{
-"id": "45f1dbfc6697bd64",
-"d": "2026-10-21",
-"t": "프랑스 시위대, 패션매장 약탈꾼으로…도심 매출 최대 84% 급감",
-"o": "프랑스 시위대, 패션매장 약탈꾼으로…도심 매출 최대 84% 급감",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149547",
-"s": "프랑스 전역에서 발생한 대규모 시위와 일부 지역의 약탈 사태가 패션유통업계를 강타했다. 지난 10월 17일 시위 당일 프랑스 의류 매장의 매출은 평균 14% 감소했고, 일부 도시에서는 80% 이상 급감했다. 루이비통과 셀린느 등 글로벌 럭셔리 브랜드 매장까지 피해를 입으면서 재고 손실과 영업 중단, 보안비용 증가가 동시에 발생하고 있다. 고물가와 소비 위축으로 이미 어려움을 겪던 프랑스 패션업계는 연말 성수기를 앞두고 정치·사회적 불안정성이라는 추가 변수에 직면했다.프랑스 유통업계 단체 알리앙스 뒤 코메르스(Alliance du C",
-"c": "RETAIL",
-"x": "프랑스 전역에서 발생한 대규모 시위와 일부 지역의 약탈 사태가 패션유통업계를 강타했다. 지난 10월 17일 시위 당일 프랑스 의류 매장의 매출은 평균 14% 감소했고, 일부 도시에서는 80% 이상 급감했다. 루이비통과 셀린느 등 글로벌 럭셔리 브랜드 매장까지 피해를 입으면서 재고 손실과 영업 중단, 보안비용 증가가 동시에 발생하고 있다. 고물가와 소비 위축으로 이미 어려움을 겪던 프랑스 패션업계는 연말 성수기를 앞두고 정치·사회적 불안정성이라는 추가 변수에 직면했다.프랑스 유통업계 단체 알리앙스 뒤 코메르스(Alliance du C",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149547_132355_4856_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 12,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "315db651f3e9b90c",
-"d": "2026-10-21",
-"t": "스토케, 봉쁘앙과 협업 확대…유모차부터 아기띠까지",
-"o": "스토케, 봉쁘앙과 협업 확대…유모차부터 아기띠까지",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149538",
-"s": "프리미엄 유아용품 브랜드 스토케(Stokke)가 프랑스 유아의류 브랜드 봉쁘앙(Bonpoint)과 협업한 ‘스토케 요요 봉쁘앙 컬렉션’을 확대 출시했다.이번 컬렉션은 2024년 첫 협업에 이어 선보이는 온고잉 컬렉션으로, 스토케의 기능적인 디자인과 봉쁘앙의 프렌치 감성을 결합했다. 특히 신제품 ‘요요5’ 유모차 출시와 함께 기존 유모차 중심의 협업 범위를 아기띠까지 넓혔다.두 브랜드는 클래식한 디자인과 장인정신을 중시하는 공통된 철학을 바탕으로 협업을 이어오고 있다. 이번에는 봉쁘앙의 시그니처 체리 프린트 ‘리코니크(L'Iconiq",
-"c": "RETAIL",
-"x": "프리미엄 유아용품 브랜드 스토케(Stokke)가 프랑스 유아의류 브랜드 봉쁘앙(Bonpoint)과 협업한 ‘스토케 요요 봉쁘앙 컬렉션’을 확대 출시했다.이번 컬렉션은 2024년 첫 협업에 이어 선보이는 온고잉 컬렉션으로, 스토케의 기능적인 디자인과 봉쁘앙의 프렌치 감성을 결합했다. 특히 신제품 ‘요요5’ 유모차 출시와 함께 기존 유모차 중심의 협업 범위를 아기띠까지 넓혔다.두 브랜드는 클래식한 디자인과 장인정신을 중시하는 공통된 철학을 바탕으로 협업을 이어오고 있다. 이번에는 봉쁘앙의 시그니처 체리 프린트 ‘리코니크(L'Iconiq",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149538_132330_4310_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 7,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "2882180af5031695",
-"d": "2026-10-21",
-"t": "Karl Mayer의 인도 기회",
-"o": "India opportunities for Karl Mayer",
-"u": "https://innovationintextiles.com/india-opportunities-for-karl-mayer/",
-"s": "India’s drive to diversify its textile industry into higher-value products is creating new opportunities for warp knitting and technical textile machinery, according to German textile machinery manufacturer Karl Mayer. At India ITME 2026, taking place in Greater Noida from December 4-9, the company ",
-"c": "FABRIC",
-"x": "India’s drive to diversify its textile industry into higher-value products is creating new opportunities for warp knitting and technical textile machinery, according to German textile machinery manufacturer Karl Mayer. At India ITME 2026, taking place in Greater Noida from December 4-9, the company will highlight developments in warp knitting, warp preparation and technical textiles, reflecting changing investment priorities among Indian manufacturers. One notable trend is a growing interest in warp knitting technology from established circular knitters looking to diversify their production capabilities, particularly in athleisure, footwear and functional apparel. “We’re seeing a great deal of interest in our technology from circular knitters,” says Mark Smith, deputy vice president of sales for Karl Mayer’s warp knitting business unit. “They recognise the advantages in terms of output and consistent quality and want to expand their product range to include warp knitted fabrics.” Two- and three-bar tricot machines are among the company’s established bestsellers in India, while its latest developments include jacquard double needle bar raschel machines for producing patterned shoe uppers. Recently introduced at ITMA Asia, the new raschel models offer greater design flexibility for footwear manufacturers. Karl Mayer will also present textile concepts covering four-way stretch fabrics, seamless body mapping and warp knitted constructions designed to resemble woven materials. Beyond apparel, the company sees increasing opportunities in India’s expanding technical textiles sector, particularly in infrastructure, transport and renewable energy. Demand for warp knitting machines with weft insertion is being supported by the use of geogrids in civil engineering applications suc",
-"i": "https://innovationintextiles.com/wp-content/uploads/2026/10/Karl.jpg",
-"g": [
-"경편"
-],
-"m": "Innovation in Textiles",
-"r": "해외",
-"v": 15,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Innovation in Textiles"
-]
-},
-{
-"id": "22f4e591e0a94312",
-"d": "2026-10-21",
-"t": "IFKT 의회, 공예와 기술을 연결하다",
-"o": "IFKT Congress bridges craft and technology",
-"u": "https://knittingindustry.com/ifkt-congress-bridges-craft-and-technology/",
-"s": "The International Federation of Knitting Technologists (IFKT) congress recently (30 September – 2 October 2026) brought together researchers, academics and textile specialists in Zagreb, Croatia for a diverse programme examining the future of knitting, from traditional fibres and craftsmanship to ad",
-"c": "FABRIC",
-"x": "The International Federation of Knitting Technologists (IFKT) congress recently (30 September – 2 October 2026) brought together researchers, academics and textile specialists in Zagreb, Croatia for a diverse programme examining the future of knitting, from traditional fibres and craftsmanship to advanced digital technologies, robotics and artificial intelligence. The IFKT’s 52 nd international congress, which marked the federation’s 70 th anniversary, highlighted the increasingly interdisciplinary nature of knitting research, with presentations covering textile engineering, three-dimensional modelling, automated quality control, education and the preservation of regional knitting traditions. Founded to promote international cooperation and the exchange of technical knowledge, the IFKT provides a forum for scientists, engineers, educators and industry professionals working in knitting technology. Its international congresses bring together specialists from universities, research institutions and industry to present developments in knitting machinery, materials, processes and applications. The federation operates through national sections, with its congresses providing opportunities to strengthen collaboration between researchers and industry while encouraging the exchange of knowledge across different knitting disciplines. Among the presentations at the Croatian congress was research undertaken through Future Island-Island, an Arts and Humanities Research Council (AHRC) Future Observatory project, examining the role of wool and traditional knitting in shaping the cultural identity of Rathlin Island, off the north coast of Northern Ireland. The presentation, entitled Rathlin Wool Crafting Island Identity: Co-designing a Rathlin Fair Isle and a Rathlin Aran , explored how",
-"i": "https://knittingindustry.com/wp-content/uploads/2026/10/IFKT.jpeg",
-"g": [],
-"m": "Knitting Industry",
-"r": "해외",
-"v": 15,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Knitting Industry"
-]
-},
-{
-"id": "1a3826a76d3b5319",
-"d": "2026-10-21",
-"t": "[KFA패션포럼]김난도교수 “브랜드 충성도 약화 시대, 패션기업 성장 공식 바뀐다”",
-"o": "[KFA패션포럼]김난도교수 “브랜드 충성도 약화 시대, 패션기업 성장 공식 바뀐다”",
-"u": "https://www.itnk.co.kr/news/articleView.html?idxno=82086",
-"s": "소비자의 브랜드 충성도가 약화되고 취향과 안목이 고도화되는 가운데, 패션기업이 지속적인 성장을 이루기 위해서는 제품의 차별화는 물론 고객 경험과 관계를 재설계해야 한다는 진단이 나왔다.인공지능(AI)이 일상화되는 시대에는 인간 고유의 감성과 장인정신을 살리는 한편, 빠르게 변화하는 시장에 민첩하게 대응하는 실행력도 중요해질 전망이다.김난도 서울대 명예교수는 21일 오후 4시 서울 명동 영원무역빌딩에서 한국패션협회(회장 성래은)가 개최한 ‘KFA 패션포럼’에서 ‘ALPHA SHEEP 시대, 변화하는 소비트렌드와 패션기업의 새로운 성장",
-"c": "RETAIL",
-"x": "소비자의 브랜드 충성도가 약화되고 취향과 안목이 고도화되는 가운데, 패션기업이 지속적인 성장을 이루기 위해서는 제품의 차별화는 물론 고객 경험과 관계를 재설계해야 한다는 진단이 나왔다.인공지능(AI)이 일상화되는 시대에는 인간 고유의 감성과 장인정신을 살리는 한편, 빠르게 변화하는 시장에 민첩하게 대응하는 실행력도 중요해질 전망이다.김난도 서울대 명예교수는 21일 오후 4시 서울 명동 영원무역빌딩에서 한국패션협회(회장 성래은)가 개최한 ‘KFA 패션포럼’에서 ‘ALPHA SHEEP 시대, 변화하는 소비트렌드와 패션기업의 새로운 성장",
-"i": "https://cdn.itnk.co.kr/news/photo/202610/82086_53911_3132.jpg",
-"g": [],
-"m": "국제섬유신문",
-"r": "국내",
-"v": 6,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"국제섬유신문"
-]
-},
-{
-"id": "199c74cb7a5c9225",
-"d": "2026-10-21",
-"t": "데이터와 기술이 섬유 AI 채택을 방해합니다.",
-"o": "Data and skills hinder textile AI adoption",
-"u": "https://knittingindustry.com/data-and-skills-hinder-textile-ai-adoption/",
-"s": "The global textile and apparel industry faces significant challenges in adopting artificial intelligence (AI), with fragmented data systems, skills shortages and inadequate governance proving greater obstacles than the technology itself, according to a new white paper published by the International ",
-"c": "FABRIC",
-"x": "The global textile and apparel industry faces significant challenges in adopting artificial intelligence (AI), with fragmented data systems, skills shortages and inadequate governance proving greater obstacles than the technology itself, according to a new white paper published by the International Textile Manufacturers Federation (ITMF) and the Institut für Textiltechnik (ITA) of RWTH Aachen University. Entitled AI in the Textile Value Chain: A Strategic Guide to Artificial Intelligence for the Global Textile Industry , the report argues that successful AI implementation will depend on coordinated investment in data infrastructure, workforce capabilities and industry-wide collaboration rather than technological development alone. Published on 15 October 2026, the white paper draws on the ITMF and ITA webinar series AI in the Textile Value Chain , held between 2024 and 2026. The ten sessions featured more than 20 experts from industry, research institutions and policy organisations. Additional insights came from discussions with textile industry practitioners at the ITMF Annual Conference 2025 in Yogyakarta, Indonesia. The authors suggest that AI adoption is increasingly being driven by structural pressures, including demographic change, persistent labour and skills shortages, market volatility and growing requirements for product quality, traceability and sustainability. Despite decades of digitalisation, many textile manufacturers continue to operate disconnected systems that generate substantial volumes of data without making that information readily accessible or usable. The report consequently describes the industry as digitally fragmented rather than under-digitalised. Nevertheless, AI is already delivering measurable benefits in several textile manufacturing appl",
-"i": "https://knittingindustry.com/wp-content/uploads/2026/10/ITMF.jpg",
-"g": [],
-"m": "Knitting Industry",
-"r": "해외",
-"v": 9,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Knitting Industry"
-]
-},
-{
-"id": "0f7c1f2f3ac8f624",
-"d": "2026-10-21",
-"t": "소비자의 82%가 천연섬유를 선호하고, 67%는 더 많은 비용을 지불할 의향이 있음 - 설문 조사에 따르면",
-"o": "82% of consumers prefer natural fibers, 67% willing to pay more-Survey says",
-"u": "https://textiletoday.com.bd/82-of-consumers-prefer-natural-fibers-67-willing-to-pay-more-survey-says",
-"s": "Natural fibers are gaining consumer attention, creating opportunities for textile manufacturers and fashion brands to develop higher-value products and strengthen trust through verified material claim...",
-"c": "MATERIAL",
-"x": "Natural fibers are gaining consumer attention, creating opportunities for textile manufacturers and fashion brands to develop higher-value products and strengthen trust through verified material claims. Figure: The study found that 71% of consumers consider independent certification or verification of fiber content and quality important. A survey commissioned by Woolmark and conducted by Ipsos found that 82% of consumers would choose natural fibers over synthetic alternatives when price, style and fit are equal. The study covered 1,500 adults across the United States, France, Germany, Italy and China in September 2026. The survey also found that 45% of consumers consider fiber composition more important than before when buying clothing. Another 31% said natural materials had become more important in their clothing choices. 67% willing to pay more for natural fibers This creates a potential opportunity for brands to target consumers who value material quality. However, willingness to pay more does not guarantee higher sales. Brands still need to offer suitable designs, reliable quality, and prices that consumers can accept. Merino wool is also gaining online attention. Google search interest in the term has more than doubled worldwide over the past five years, according to Woolmark. The increase suggests growing interest in the fiber, although search activity does not directly measure sales. 71% want proof of fiber quality Consumer interest in natural fibers also comes with a demand for reliable information. The study found that 71% of consumers consider independent certification or verification of fiber content and quality important. This makes accurate labeling, material testing, and traceability important for textile supply chains. Brands need evidence to support clai",
-"i": "/storage/uploads/2026/10/82ofconsumerspref_17925549835449.jpg",
-"g": [],
-"m": "Textile Today",
-"r": "해외",
-"v": 11,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Textile Today"
-]
-},
-{
-"id": "0e497280e3c79a75",
-"d": "2026-10-21",
-"t": "섬유, 의류 넘어 의료·안전·국방 핵심 소재로…AI 융합으로 산업 혁신 모색",
-"o": "섬유, 의류 넘어 의료·안전·국방 핵심 소재로…AI 융합으로 산업 혁신 모색",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149529",
-"s": "섬유산업이 의류용 원단 생산을 넘어 의료·헬스케어·생활안전·국방 분야의 기능성 소재와 산업용 부품을 공급하는 첨단 융합산업으로의 본격 전환해야 한다.섬유 자체의 성능을 높이는 것은 물론 다른 소재 및 정보기술(IT), 인공지능(AI)과의 융합을 통해 고부가가치 산업용 소재 시장이다.손준식 한국섬유개발연구원 헬스케어IT융합사업화실장은 한국의류학회 추계학술대회에서 ‘라이프케어산업을 위한 융합소재’를 주제로 ‘섬유기반 첨단융합소재 개발동향’을 소개하며 섬유산업의 새로운 발전 방향을 제시했다.손 실장의 발표는 섬유를 단순한 의류 소재가 아",
-"c": "FABRIC",
-"x": "섬유산업이 의류용 원단 생산을 넘어 의료·헬스케어·생활안전·국방 분야의 기능성 소재와 산업용 부품을 공급하는 첨단 융합산업으로의 본격 전환해야 한다.섬유 자체의 성능을 높이는 것은 물론 다른 소재 및 정보기술(IT), 인공지능(AI)과의 융합을 통해 고부가가치 산업용 소재 시장이다.손준식 한국섬유개발연구원 헬스케어IT융합사업화실장은 한국의류학회 추계학술대회에서 ‘라이프케어산업을 위한 융합소재’를 주제로 ‘섬유기반 첨단융합소재 개발동향’을 소개하며 섬유산업의 새로운 발전 방향을 제시했다.손 실장의 발표는 섬유를 단순한 의류 소재가 아",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149529_132313_5023_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 17,
-"h": 2,
-"w": "material",
-"e": [],
-"ms": [
-"한국섬유신문",
-"주제검색 · 국내소재"
-]
-},
-{
-"id": "093db93011a41efc",
-"d": "2026-10-21",
-"t": "Stäubli, ITMA ASIA 2026에서 자동 직조 시스템 선보여",
-"o": "Stäubli showcases automated weaving systems at ITMA ASIA 2026",
-"u": "https://textiletoday.com.bd/staubli-showcases-automated-weaving-systems-at-itma-asia-2026",
-"s": "Stäubli will showcase automated weaving technologies at ITMA ASIA + CITME 2026 as textile manufacturers seek greater production reliability, consistent fabric quality, and more advanced weaving capabi...",
-"c": "FABRIC",
-"x": "Stäubli will showcase automated weaving technologies at ITMA ASIA + CITME 2026 as textile manufacturers seek greater production reliability, consistent fabric quality, and more advanced weaving capabilities. Figure: 1692_cam-motion-Staubli The company will exhibit at Booth D05 in Hall 3, presenting technologies for weaving preparation, shedding, Jacquard production, and industrial 3D weaving. The event will run from November 20–24 in Shanghai, bringing together more than 1,800 companies that have applied to exhibit across approximately 180,000 square meters. Industrial-scale denim production provides a key example of the technology’s application. China-based JIEDE Textile operates 430 Stäubli S3060 rotary dobbies and has an annual denim fabric production capacity of 100 million meters. According to Stäubli, the systems have helped improve production stability, reduce downtime and fabric defects, and maintain consistency between batches. The company has not disclosed numerical results for these improvements. “For us, Stäubli is more than an equipment supplier. It is a key technology partner. From solution design to ongoing service, they support us throughout the entire lifecycle,” said Wang Lihua, General Manager at JIEDE Textile. Stäubli will also present the S1628 cam motion, designed for air-jet and rapier weaving at speeds of up to 1,200 revolutions per minute (rpm), and the S3060 rotary dobby, which supports air-jet weaving at speeds of up to 800 rpm. Actual speeds depend on machine configuration and application. Its Jacquard portfolio spans 80 to 25,600 hooks, supporting applications from apparel and upholstery to technical fabrics. The company will also showcase its TF platform for industrial 3D weaving, targeting applications in aerospace, automotive, energy, and",
-"i": "/storage/uploads/2026/10/staublishowcasesau_17925551983459.png",
-"g": [
-"제직",
-"전시회"
-],
-"m": "Textile Today",
-"r": "해외",
-"v": 11,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Textile Today"
-]
-},
-{
-"id": "01d652459452c171",
-"d": "2026-10-21",
-"t": "발렌시아가, 구조적 디테일로 완성한 아이웨어 미학",
-"o": "발렌시아가, 구조적 디테일로 완성한 아이웨어 미학",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149532",
-"s": "발렌시아가(BALENCIAGA)가 2026 가을·겨울(26FW) 시즌을 맞아 새로운 아이웨어 캠페인을 공개했다. 이번 컬렉션은 클래식한 디자인을 기반으로 구조적인 디테일과 새로운 프레임 실루엣을 결합해 브랜드 특유의 조형적 미학을 강조했다.컬렉션은 ‘노바(NOVA)’와 ‘코스모(COSMO)’ 두 가지 라인을 중심으로 전개된다. 각 라인은 프레임의 형태와 템플, 힌지 구조에 차별화된 디자인 요소를 적용했다.노바 라인은 절제된 디자인에 현대적인 감각을 더한 것이 특징이다. 클래식한 BB 로고 장식과 계단식 구조의 템플을 조합해 입체적인",
-"c": "RETAIL",
-"x": "발렌시아가(BALENCIAGA)가 2026 가을·겨울(26FW) 시즌을 맞아 새로운 아이웨어 캠페인을 공개했다. 이번 컬렉션은 클래식한 디자인을 기반으로 구조적인 디테일과 새로운 프레임 실루엣을 결합해 브랜드 특유의 조형적 미학을 강조했다.컬렉션은 ‘노바(NOVA)’와 ‘코스모(COSMO)’ 두 가지 라인을 중심으로 전개된다. 각 라인은 프레임의 형태와 템플, 힌지 구조에 차별화된 디자인 요소를 적용했다.노바 라인은 절제된 디자인에 현대적인 감각을 더한 것이 특징이다. 클래식한 BB 로고 장식과 계단식 구조의 템플을 조합해 입체적인",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149532_132319_2915_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 7,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "ee343a3153060018",
-"d": "2026-10-20",
-"t": "이산화티오우레아 vs. 나트륨 하이드로설파이트: 어떤 섬유...",
-"o": "Thiourea Dioxide vs. Sodium Hydrosulfite: What Textile...",
-"u": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxPNWpoQWxxRl9RSFlMdkQtQ3pmaHY4ck5IQUV3cVlXY2tVLVNsdkRvY2piNXUzX0pnRFV3X3FxaXB4ZDZJWGdVcTJBSG1OaE1sMUFDSXRCdXU5Tkp2MWQ5WXNPeDRYa3lKR2xjMjMtYkRaV1B6N2VzQW85RUFwcV82NXR6LVAwcFl6SHFyMUdHYS1LSTgxdGppVlJLbURkQXQ0dGVXUFhMeEdKS0NIQWd2eGhDS3pweFBrX09MWUNJejdnOEotRnB0UnRsOGlDTlNLbFlqYUZmcjFSUGEyVkdZaV9yUQ?oc=5",
-"s": "Thiourea Dioxide vs. Sodium Hydrosulfite: What Textile... Fibre2Fashion",
-"c": "MATERIAL",
-"x": "Thiourea Dioxide vs. Sodium Hydrosulfite: What Textile... Fibre2Fashion",
-"i": "",
-"g": [],
-"m": "Fibre2Fashion",
-"r": "해외",
-"v": 7,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Fibre2Fashion"
-]
-},
-{
-"id": "ea0cec658d34419d",
-"d": "2026-10-20",
-"t": "릿지서울, 베스트셀러 7만 장 돌파…500명 체험 확대",
-"o": "릿지서울, 베스트셀러 7만 장 돌파…500명 체험 확대",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149487",
-"s": "노브라웨어 브랜드 릿지서울(대표 한고은)이 누적 판매량 7만 장을 돌파한 베스트셀러 ‘데일리 캡내장 슬림 슬리브리스’를 소비자 500명에게 증정하며 캡내장 의류의 대중화에 나선다. 브라 착용에 따른 압박감과 불편함을 줄이고, 별도의 브라 없이도 일상에서 편안하게 착용할 수 있는 노브라웨어의 경험을 확대하기 위한 전략이다. 이번 이벤트는 10월 19일부터 27일까지 진행되며, 공식 인스타그램 계정을 팔로우한 뒤 이벤트 게시물에 댓글을 남기고 친구에게 공유하면 참여할 수 있다. 추첨을 통해 선정된 500명에게 제품을 증정하며 당첨자는",
-"c": "RETAIL",
-"x": "노브라웨어 브랜드 릿지서울(대표 한고은)이 누적 판매량 7만 장을 돌파한 베스트셀러 ‘데일리 캡내장 슬림 슬리브리스’를 소비자 500명에게 증정하며 캡내장 의류의 대중화에 나선다. 브라 착용에 따른 압박감과 불편함을 줄이고, 별도의 브라 없이도 일상에서 편안하게 착용할 수 있는 노브라웨어의 경험을 확대하기 위한 전략이다. 이번 이벤트는 10월 19일부터 27일까지 진행되며, 공식 인스타그램 계정을 팔로우한 뒤 이벤트 게시물에 댓글을 남기고 친구에게 공유하면 참여할 수 있다. 추첨을 통해 선정된 500명에게 제품을 증정하며 당첨자는",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149487_132231_1257_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 6,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "e8b30a24a0a2154a",
-"d": "2026-10-20",
-"t": "말본, 도산 플래그십 2배 확장…골프 퍼포먼스 강화",
-"o": "말본, 도산 플래그십 2배 확장…골프 퍼포먼스 강화",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149491",
-"s": "하이라이트브랜즈(대표 이준권)가 전개하는 미국 LA 기반 라이프스타일 골프웨어 말본(Malbon)이 서울 압구정 도산에 위치한 국내 첫 플래그십 스토어 ‘말본 6451’을 확장 리뉴얼하며 골프 퍼포먼스 전문성과 프리미엄 브랜드 경험 강화에 나섰다.2022년 개점 이후 4년 만에 단행한 이번 리뉴얼을 통해 기존 지상 1층에서 2층으로 매장을 확장하고 연면적 279㎡(84평) 규모의 공간을 완성했다. 필드 플레이를 중시하는 골퍼를 겨냥해 기능성 재킷과 티셔츠, 팬츠 등 퍼포먼스 제품군을 전면에 배치하고 도산점에서만 만날 수 있는 ‘도산",
-"c": "RETAIL",
-"x": "하이라이트브랜즈(대표 이준권)가 전개하는 미국 LA 기반 라이프스타일 골프웨어 말본(Malbon)이 서울 압구정 도산에 위치한 국내 첫 플래그십 스토어 ‘말본 6451’을 확장 리뉴얼하며 골프 퍼포먼스 전문성과 프리미엄 브랜드 경험 강화에 나섰다.2022년 개점 이후 4년 만에 단행한 이번 리뉴얼을 통해 기존 지상 1층에서 2층으로 매장을 확장하고 연면적 279㎡(84평) 규모의 공간을 완성했다. 필드 플레이를 중시하는 골퍼를 겨냥해 기능성 재킷과 티셔츠, 팬츠 등 퍼포먼스 제품군을 전면에 배치하고 도산점에서만 만날 수 있는 ‘도산",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149491_132236_4139_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 6,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "dacaa9826d27c2e1",
-"d": "2026-10-20",
-"t": "제냐, 창립자의 기억을 여섯 가지 향으로…‘메모리에’ 출시",
-"o": "제냐, 창립자의 기억을 여섯 가지 향으로…‘메모리에’ 출시",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149505",
-"s": "이탈리아 럭셔리 브랜드 제냐(ZEGNA)가 창립자의 기억과 브랜드 유산을 여섯 가지 향으로 풀어낸 새로운 향수 컬렉션 ‘메모리에(MEMORIE)’를 20일 국내 출시했다. 컬렉션은 신세계백화점 강남점에서 단독으로 선보인다.메모리에는 이탈리아어로 ‘기억들’을 뜻한다. 1910년 이탈리아 북부 알프스에서 시작된 제냐의 역사와 창립자 에르메네질도 제냐(Ermenegildo Zegna)의 삶에서 영감을 받았다. 브랜드의 근간이 된 자연환경과 직물 제조 과정, 일상 속 경험을 향으로 재해석한 것이 특징이다.컬렉션은 총 여섯 가지 향수로 구성",
-"c": "RETAIL",
-"x": "이탈리아 럭셔리 브랜드 제냐(ZEGNA)가 창립자의 기억과 브랜드 유산을 여섯 가지 향으로 풀어낸 새로운 향수 컬렉션 ‘메모리에(MEMORIE)’를 20일 국내 출시했다. 컬렉션은 신세계백화점 강남점에서 단독으로 선보인다.메모리에는 이탈리아어로 ‘기억들’을 뜻한다. 1910년 이탈리아 북부 알프스에서 시작된 제냐의 역사와 창립자 에르메네질도 제냐(Ermenegildo Zegna)의 삶에서 영감을 받았다. 브랜드의 근간이 된 자연환경과 직물 제조 과정, 일상 속 경험을 향으로 재해석한 것이 특징이다.컬렉션은 총 여섯 가지 향수로 구성",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149505_132262_626_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 7,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"한국섬유신문"
 ]
 }
 ]
