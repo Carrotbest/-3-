@@ -41,6 +41,7 @@ import { applyZajiHeader, applyZajiOption, fillZajiHeaderBlanks, parseZaji, zaji
 import { MEMBERS, ownerDisplayName, ownerIncludes, ownerNames, type DevRecord, type DevTechnical, type RequestOption, type RequestStyle } from "@/data/schema"
 import { buildWeeklyReport, reportOwnerNames as reportOwnersOf, weeklyReportText, type ReportDetailLevel } from "@/data/weekly-report"
 import { saveDevelopmentIntakeRecords, saveDevelopmentRecord, saveRequests, useAppStore, flushDevelopmentRecords, writeDevelopmentRecords } from "@/store/useAppStore"
+import { buildRowOffsets, mergeRowHeights, pruneRowHeights, rowWindow, scrollTopToReveal } from "@/data/row-offsets"
 import { dragScrollSpeed, dragScrollStep } from "@/lib/drag-scroll"
 import { useViewportAnchor } from "@/lib/useViewportAnchor"
 
@@ -65,6 +66,28 @@ const HIDDEN_COLUMNS_STORAGE_KEY = "dd-hidden-cols-v1"
 const FINISHING_OPEN_STORAGE_KEY = "dd-finishing-open-v1"
 const FREEZE_STORAGE_KEY = "dd-freeze-v1"
 const FREEZE_EDGE = "color-mix(in srgb, var(--foreground) 32%, transparent)"
+/**
+ * 가상 스크롤에서 창 위아래로 더 그려 두는 행 수(R476).
+ *
+ * **이 값과 `ROW_WINDOW_GUARD` 는 같이 움직인다.** 창을 다시 잡는 간격이 둘의 차이로 정해진다.
+ * 키우면 스크롤 중 다시 그리는 횟수가 줄고 대신 늘 그려 두는 칸이 늘어 진입이 느려진다.
+ */
+const ROW_OVERSCAN = 16
+/**
+ * 스크롤 위치를 상태에 다시 넣는 문턱(px).
+ *
+ * **이 문턱이 없으면 스크롤 한 틱마다 화면 전체가 다시 그려진다.** 2026-12-07 실측에서
+ * 그 렌더 하나가 118~130ms 였고, 2px 만 밀어 창이 거의 안 움직여도 같은 값이 나왔다.
+ * 비용은 창 이동이 아니라 렌더 횟수에 붙어 있다.
+ *
+ * **`ROW_OVERSCAN * DEFAULT_ROW_HEIGHT` 보다 작아야 한다.** 더 크면 아직 그리지 않은 행이
+ * 화면에 들어와 흰 줄이 보인다. 지금은 여유 512px 에 문턱 320px 다.
+ *
+ * **창 계산을 상태로 빼지 말 것.** 그렇게 고쳐 봤다가(`setRowWin` 을 레이아웃 효과에서 부르는
+ * 형태) 높이 실측이 오프셋을 바꾸고 그것이 다시 창을 바꾸는 왕복이 생겨 스텝당 644ms 가 됐다.
+ * 창은 렌더 안에서 `useMemo` 로 뽑는다.
+ */
+const ROW_SCROLL_SLACK = 320
 type Freeze = { rows: number; cols: number }
 const MIN_COLUMN_WIDTH = 56
 /** 더 이상 진행하지 않는 상태. 전체 탭에서는 감추고, 담당 탭에서는 위로 올려 흐리게 보여 준다. */
@@ -1744,6 +1767,10 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   })
   const theadRef = useRef<HTMLTableSectionElement | null>(null)
   const [frozenRowTops, setFrozenRowTops] = useState<number[]>([])
+  // 가상 스크롤(R476). 보이는 구간만 그린다.
+  const [viewport, setViewport] = useState<{ top: number; height: number }>({ top: 0, height: 0 })
+  const [rowHeights, setRowHeights] = useState<ReadonlyMap<string, number>>(() => new Map())
+  const [headHeight, setHeadHeight] = useState(0)
   useEffect(() => { saveViewPref(OPEN_GROUPS_STORAGE_KEY, openGroups) }, [openGroups])
   useEffect(() => { saveViewPref(FINISHING_OPEN_STORAGE_KEY, finishingOpen) }, [finishingOpen])
   useEffect(() => { saveViewPref(FREEZE_STORAGE_KEY, freeze) }, [freeze])
@@ -2032,6 +2059,124 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     if (firstCol) scrollCellIntoView({ row: target, col: firstCol })
   })
 
+  /**
+   * 가상 스크롤(R476 2단계). 계산은 전부 `src/data/row-offsets.ts` 에 있다. **그 모듈을 고치지 말 것.**
+   * 저장소 밖 하네스 66건으로 검증한 순수 모듈이다.
+   *
+   * **좌표 함정.** `rowWindow` 의 `view.top` 은 tbody 기준(`scrollTop - headHeight`)이고
+   * `scrollTopToReveal` 의 `view.top` 은 `scrollTop` 날것이다. 타입이 같아서 눈으로는 구분이 안 된다.
+   */
+  const rowKeys = useMemo(() => filtered.map((record) => recordIdentity(record)), [filtered])
+  const rowOffsets = useMemo(() => buildRowOffsets(rowKeys, rowHeights), [rowKeys, rowHeights])
+
+  /**
+   * 스크롤 위치를 상태에 넣되 **`ROW_SCROLL_SLACK` 만큼 움직였을 때만** 넣는다.
+   * 창은 아래에서 `useMemo` 로 뽑으므로 상태가 안 바뀌면 다시 그리지도 않는다.
+   * 위아래 끝은 문턱을 무시한다. 마지막 행이 덜 그려진 채로 멈추면 안 된다.
+   */
+  useLayoutEffect(() => {
+    const scroller = gridScrollRef.current
+    if (!scroller) return
+    let frame: number | null = null
+    const read = () => {
+      frame = null
+      const top = scroller.scrollTop
+      const height = scroller.clientHeight
+      const atEdge = top <= 0 || top >= scroller.scrollHeight - height - 1
+      setViewport((cur) => {
+        const movedEnough = Math.abs(cur.top - top) >= ROW_SCROLL_SLACK
+        const resized = Math.abs(cur.height - height) >= 0.5
+        const settled = Math.abs(cur.top - top) < 0.5
+        if (!movedEnough && !resized && !(atEdge && !settled)) return cur
+        return { top, height }
+      })
+    }
+    const schedule = () => { if (frame === null) frame = window.requestAnimationFrame(read) }
+    read()
+    scroller.addEventListener("scroll", schedule, { passive: true })
+    const observer = new ResizeObserver(schedule)
+    observer.observe(scroller)
+    return () => {
+      scroller.removeEventListener("scroll", schedule)
+      observer.disconnect()
+      if (frame !== null) window.cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  const rowWin = useMemo(
+    () => rowWindow(rowOffsets, { top: viewport.top - headHeight, height: viewport.height }, ROW_OVERSCAN, freezeRows),
+    [rowOffsets, viewport.top, viewport.height, headHeight, freezeRows],
+  )
+
+  /**
+   * 그려진 행의 실제 높이를 캐시에 합친다.
+   *
+   * **의존성은 높이가 달라질 수 있는 계기만 담는다.** 창이 움직였을 때(새 행이 들어온다),
+   * 열 너비가 바뀌었을 때(줄바꿈이 접히는 자리가 달라진다), 열 개수가 바뀌었을 때,
+   * 목록이 바뀌었을 때다. 예전에는 배열을 아예 두지 않아 매 렌더마다 `getBoundingClientRect`
+   * 를 전 행에 돌려 강제 레이아웃을 일으켰다.
+   *
+   * **비교를 ref 로 먼저 하고 바뀐 것이 있을 때만 `setRowHeights` 를 부른다.**
+   * `setRowHeights((cur) => mergeRowHeights(cur, measured) ?? cur)` 로 쓰면 **DD MASTER 가
+   * React error #185 로 통째로 죽는다.** 값이 같아도 호출 자체는 매 렌더 들어가는데, 그 렌더에
+   * 다른 갱신이 걸려 있으면 React 가 같은 값 조기 종료를 못 해 렌더를 또 잡는다.
+   *
+   * 2026-12-04 배포본이 이것으로 깨졌고(R476 되돌림), 개발 서버에서 두 형태를 바꿔 가며
+   * 재현했다. `?? cur` 형태는 흰 화면, ref 형태는 정상이다. **되돌리지 말 것.**
+   * 작은 하네스(1,200행, 동시 갱신 없음)에서는 재현되지 않는다. 그것으로 안전하다고 판단하지 마라.
+   */
+  const rowHeightsRef = useRef(rowHeights)
+  useLayoutEffect(() => {
+    const table = theadRef.current?.closest("table")
+    if (!table) return
+    const measured: [string, number][] = []
+    table.querySelectorAll<HTMLElement>("tbody tr[data-row-id]").forEach((tr) => {
+      const id = tr.dataset.rowId
+      if (id) measured.push([id, tr.getBoundingClientRect().height])
+    })
+    if (!measured.length) return
+    const next = mergeRowHeights(rowHeightsRef.current, measured)
+    if (!next) return
+    rowHeightsRef.current = next
+    setRowHeights(next)
+  }, [rowWin, colWidths, displayedColumns.length, rowKeys])
+
+  // 목록에서 빠진 행의 캐시를 버린다. 담당 탭과 필터로 행이 계속 들고 나는 화면이다.
+  // 여기도 같은 이유로 바뀐 것이 있을 때만 상태를 건드린다.
+  useEffect(() => {
+    const next = pruneRowHeights(rowHeightsRef.current, rowKeys)
+    if (!next) return
+    rowHeightsRef.current = next
+    setRowHeights(next)
+  }, [rowKeys])
+
+  /**
+   * 같은 Style No. 가 이어지는 구간의 호버 띠 좌표. **DOM 을 훑지 않는다.**
+   * 가상 스크롤에서는 창 밖 행이 DOM 에 없어 띠가 잘리고 한 덩어리가 두 곳으로 읽힌다(R476).
+   * `top` 은 스크롤 컨테이너 기준이라 머리말 높이를 더한다.
+   */
+  const styleHoverBlocksOf = useCallback((key: string) => {
+    const blocks: { top: number; height: number }[] = []
+    let rowCount = 0
+    let runStart = -1
+    const close = (end: number) => {
+      if (runStart < 0) return
+      const top = headHeight + rowOffsets.offsetAt(runStart)
+      blocks.push({ top, height: headHeight + rowOffsets.offsetAt(end) - top })
+      runStart = -1
+    }
+    for (let index = 0; index < filtered.length; index += 1) {
+      if (filtered[index].styleNo.trim() === key) {
+        if (runStart < 0) runStart = index
+        rowCount += 1
+      } else {
+        close(index)
+      }
+    }
+    close(filtered.length)
+    return { blocks, rowCount }
+  }, [filtered, rowOffsets, headHeight])
+
   const styleToneByKey = useMemo(() => new Map(styleTimeline(records, new Date()).map((row) => [row.styleNo, row.state])), [records])
   const styleToneOf = useCallback((key: string) => styleToneByKey.get(key) ?? null, [styleToneByKey])
 
@@ -2144,7 +2289,10 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       const table = head.closest("table")
       const rows = table ? [...table.querySelectorAll<HTMLElement>("tbody tr[data-row-id]")].slice(0, freezeRows) : []
       const tops: number[] = []
-      let acc = head.getBoundingClientRect().height
+      const headRect = head.getBoundingClientRect().height
+      // 가상 스크롤이 창을 계산할 때 머리말 높이를 빼야 한다. 여기서 이미 재므로 같이 담는다(R476).
+      setHeadHeight((cur) => Math.abs(cur - headRect) < 0.5 ? cur : headRect)
+      let acc = headRect
       rows.forEach((tr) => { tops.push(acc); acc += tr.getBoundingClientRect().height })
       // ResizeObserver 안에서 같은 값을 다시 넣으면 무한 루프가 된다. 길이와 값이 같으면 건너뛴다.
       setFrozenRowTops((cur) => cur.length === tops.length && cur.every((v, i) => Math.abs(v - tops[i]) < 0.5) ? cur : tops)
@@ -2334,6 +2482,14 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   // ── 셀 범위 선택 · 엑셀식 복사/붙여넣기 ────────────────────────────────
   const rowIndexOf = useMemo(() => new Map(filtered.map((record, index) => [recordIdentity(record), index])), [filtered])
   const colIndexOf = useMemo(() => new Map(displayedColumns.map((column, index) => [column.id, index])), [displayedColumns])
+  /**
+   * `scrollCellIntoView` 는 rAF 안에서 돌고 `?focus=` 효과에서도 불린다. 그 효과의 의존성에
+   * `filtered` 가 없어 클로저가 낡은 `rowIndexOf` 를 쥔다. 최신 기하를 ref 로 따로 둔다(R476).
+   */
+  const gridGeomRef = useRef({ offsets: rowOffsets, rowIndexOf, headHeight, freezeRows })
+  useLayoutEffect(() => {
+    gridGeomRef.current = { offsets: rowOffsets, rowIndexOf, headHeight, freezeRows }
+  })
   const freezeActive = freeze.rows > 0 || freezeCols > MIN_FREEZE_COLS
   const freezeAt = (cell: CellRef | null) => {
     if (!cell) return
@@ -2558,19 +2714,45 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   const extendTo = (row: string, col: string) => setRangeState((current) => current ? { anchor: current.anchor, focus: { row, col } } : { anchor: { row, col }, focus: { row, col } })
 
   const scrollCellIntoView = (cellRef: CellRef) => {
-    window.requestAnimationFrame(() => {
+    /**
+     * **창 밖 행은 DOM 에 없다**(R476 가상 스크롤). DOM 으로만 찾으면 화살표 이동·PageDown·
+     * Ctrl+End·`?focus=` 진입이 조용히 아무것도 안 한다. 그래서 오프셋으로 먼저 옮기고,
+     * 그 행이 그려진 뒤에 기존 보정을 돌린다.
+     *
+     * 여기 `view.top` 은 **`scrollTop` 날것**이다. `rowWindow` 와 달리 머리말을 빼지 않는다.
+     */
+    const geom = gridGeomRef.current
+    const gridScroller = gridScrollRef.current
+    const targetIndex = geom.rowIndexOf.get(cellRef.row)
+    if (gridScroller && targetIndex !== undefined) {
+      const nextTop = scrollTopToReveal(
+        geom.offsets,
+        targetIndex,
+        { top: gridScroller.scrollTop, height: gridScroller.clientHeight },
+        { head: geom.headHeight, frozen: geom.offsets.offsetAt(geom.freezeRows) },
+        geom.freezeRows,
+      )
+      if (nextTop !== null) gridScroller.scrollTop = nextTop
+    }
+    // 옮긴 자리가 그려질 때까지 몇 프레임 기다린다. 끝내 없으면 그냥 멈춘다.
+    let tries = 10
+    const run = () => {
       const row = [...document.querySelectorAll<HTMLElement>("tr[data-row-id]")].find((item) => item.dataset.rowId === cellRef.row)
-      const cell = row ? [...row.querySelectorAll<HTMLElement>("td[data-col-id]")].find((item) => item.dataset.colId === cellRef.col) : null
+      if (!row) {
+        if (tries > 0) { tries -= 1; window.requestAnimationFrame(run) }
+        return
+      }
+      const cell = [...row.querySelectorAll<HTMLElement>("td[data-col-id]")].find((item) => item.dataset.colId === cellRef.col)
       if (!cell) return
       cell.scrollIntoView({ block: "nearest", inline: "nearest" })
-      const scroller = cell.closest<HTMLElement>("[data-route-scroll-root]")
+      const cellScroller = cell.closest<HTMLElement>("[data-route-scroll-root]")
       const colIndex = colIndexOf.get(cellRef.col)
-      if (!scroller || colIndex === undefined) return
+      if (!cellScroller || colIndex === undefined) return
       const cellBox = cell.getBoundingClientRect()
-      const scrollBox = scroller.getBoundingClientRect()
+      const scrollBox = cellScroller.getBoundingClientRect()
       if (colIndex >= freezeCols) {
         const stickyEdge = scrollBox.left + ROW_HEADER_WIDTH + frozenTotal
-        if (cellBox.left < stickyEdge) scroller.scrollLeft -= stickyEdge - cellBox.left
+        if (cellBox.left < stickyEdge) cellScroller.scrollLeft -= stickyEdge - cellBox.left
       }
       // 고정 행 안의 셀은 늘 보이므로 보정하지 않는다. 빼면 그 행으로 들어갈 때마다
       // 제 높이만큼 위로 튄다(가로의 colIndex >= freezeCols 가드와 같은 이유다).
@@ -2580,8 +2762,9 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       const frozenRows = theadRef.current?.closest("table")?.querySelectorAll<HTMLElement>("tbody tr[data-row-id]")
       const lastFrozenRow = frozenRowTops.length ? frozenRows?.[frozenRowTops.length - 1] : undefined
       const frozenBottom = scrollBox.top + (frozenRowTops.length ? frozenRowTops[frozenRowTops.length - 1] + (lastFrozenRow?.getBoundingClientRect().height ?? 0) : headH)
-      if (cellBox.top < frozenBottom) scroller.scrollTop -= frozenBottom - cellBox.top
-    })
+      if (cellBox.top < frozenBottom) cellScroller.scrollTop -= frozenBottom - cellBox.top
+    }
+    window.requestAnimationFrame(run)
   }
 
   // FABRIC REQUEST의 DD 상태 칩에서 넘어온 행(?focus=rowId)을 보이게 하고 선택한다.
@@ -2620,7 +2803,8 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     // 나타날 때까지 몇 프레임 더 보고, 끝내 없으면 그냥 멈춘다.
     let tries = 60
     const scrollWhenReady = () => {
-      if (document.querySelector(`tr[data-row-id="${CSS.escape(focusRowId)}"]`)) {
+      // 가상 스크롤에서는 창 밖 행이 DOM 에 없다. DOM 이 아니라 목록에 들어왔는지로 판단한다(R476).
+      if (gridGeomRef.current.rowIndexOf.has(focusRowId)) {
         scrollCellIntoView({ row: focusRowId, col: "styleNo" })
         return
       }
@@ -4022,6 +4206,126 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     notify(`${identities.size}개 행을 삭제했습니다.`)
   }
 
+  /** 한 행을 그린다. 가상 스크롤이 고정 행과 창을 따로 그리므로 함수로 떼어 냈다(R476). 본문은 그대로다. */
+  const renderRow = (record: DevRecord) => {
+              const linked = ledgerByRecord.get(recordIdentity(record)) ?? null
+              const warnings = ddWarnings(record)
+              const rowStyle = ddStatusStyle(record.devStatus || record.stage)
+              const rowId = recordIdentity(record)
+              const isRecent = recentIntakeRows.has(rowId)
+              const rowDimmed = isClosedRecord(record)
+              const isActive = (colId: string) => editCell?.row === rowId && editCell?.col === colId
+              const rowIdx = rowIndexOf.get(rowId)
+              const rowFrozen = rowIdx !== undefined && rowIdx < frozenRowTops.length
+              const rowTop = rowFrozen ? frozenRowTops[rowIdx] : undefined
+              const rowEdge = rowFrozen ? freezeRowEdge(rowIdx) : null
+              const rowSelected = rect !== null && rowIdx !== undefined && rowIdx >= rect.top && rowIdx <= rect.bottom
+              const wholeRowSelected = rect !== null && rect.left === 0 && rect.right === displayedColumns.length - 1
+              const cellSel = (colId: string): CellSel => {
+                const empty = { inRange: false, isActive: false, top: false, bottom: false, left: false, right: false, handle: false, moveEdge: false }
+                const colIdx = colIndexOf.get(colId)
+                if (rowIdx === undefined || colIdx === undefined) return empty
+                // 활성 영역을 먼저 보고, 없으면 Ctrl+클릭으로 더한 영역에서 이 칸이 든 영역을 찾는다.
+                const containsCell = (area: CellRect) => rowIdx >= area.top && rowIdx <= area.bottom && colIdx >= area.left && colIdx <= area.right
+                const hit = rect && containsCell(rect) ? rect : extraRects.find(containsCell)
+                if (!hit) return empty
+                const primary = hit === rect
+                const hitWholeRow = hit.left === 0 && hit.right === displayedColumns.length - 1
+                return {
+                  inRange: true,
+                  // 활성 칸 표시와 채우기 핸들은 활성 영역에만 둔다(핸들 드래그는 활성 영역 기준이다).
+                  isActive: primary && range?.focus.row === rowId && range.focus.col === colId,
+                  top: rowIdx === hit.top,
+                  bottom: rowIdx === hit.bottom,
+                  left: colIdx === hit.left && !(primary ? wholeRowSelected : hitWholeRow),
+                  right: colIdx === hit.right,
+                  handle: primary && rowIdx === hit.bottom && colIdx === hit.right,
+                  moveEdge: moveHover?.row === rowId && moveHover.col === colId,
+                }
+              }
+              const selectCell = (colId: string) => setCellAnchor(rowId, colId)
+              const rowHeaderSel: CellSel = {
+                inRange: rowSelected && wholeRowSelected,
+                isActive: false,
+                top: rowIdx === rect?.top,
+                bottom: rowIdx === rect?.bottom,
+                left: true,
+                right: false,
+                handle: false,
+                moveEdge: moveHover?.row === rowId && moveHover.col === null,
+              }
+              return <tr key={rowId}
+                data-row-id={rowId}
+                data-dd-focus={rowId === focusedRowId ? "on" : undefined}
+                data-style-key={record.styleNo.trim() || undefined}
+                onMouseDown={(event) => {
+                  if (hoverTimerRef.current !== null) {
+                    window.clearTimeout(hoverTimerRef.current)
+                    hoverTimerRef.current = null
+                  }
+                  styleHoverRef.current?.hide()
+                  onRowMouseDown(rowId, event)
+                }}
+                className="group bg-[var(--card)] transition-colors hover:bg-[var(--accent)]">
+                <td data-row-header onContextMenu={(event) => { event.preventDefault(); if (!rowSelected) selectWholeRow(rowId); setMenu({ x: event.clientX, y: event.clientY, kind: "cells" }) }} title="클릭: 행 전체 선택 · 끌기: 여러 행 선택" className={`sticky left-0 ${rowFrozen ? "z-[23]" : "z-20"} h-8 cursor-pointer select-none border-b border-r border-[var(--border)] text-center text-[10px] tabular-nums ${rowHeaderSel.inRange ? "bg-[color-mix(in_srgb,var(--grid-selection)_8%,transparent)] text-[var(--foreground)]" : "bg-[var(--muted)] text-[var(--muted-foreground)] group-hover:bg-[var(--accent)]"}`} style={{ width: ROW_HEADER_WIDTH, minWidth: ROW_HEADER_WIDTH, ...(rowFrozen ? { top: rowTop } : null), ...(rowEdge ?? {}), boxShadow: selectionShadow(rowHeaderSel), cursor: rowHeaderSel.moveEdge ? "move" : undefined, ...movePreviewStyle(rowIdx, -1, true), ...(rowDimmed && !rowHeaderSel.inRange ? { backgroundColor: DIMMED_ROW_BG } : null) }}>{(rowIdx ?? 0) + 1}</td>
+                {PINNED_COLUMNS.map((column, index) => {
+                  const width = widthOf(column)
+                  const sel = cellSel(column.id)
+                  const preview = inFillPreview(rowIdx, column.id)
+                  const colFrozen = isFrozenCol(index)
+                  const z = rowFrozen && colFrozen ? "z-[22]" : rowFrozen ? "z-[21]" : colFrozen ? "z-20" : "z-0"
+                  const stickyBase = `relative ${rowFrozen || colFrozen ? "sticky" : ""} ${z} h-8 border-b border-r border-[var(--border)] ${sel.inRange && !sel.isActive ? "bg-[color-mix(in_srgb,var(--grid-selection)_8%,transparent)]" : "bg-[var(--card)] group-hover:bg-[var(--accent)]"} ${preview ? "outline outline-1 outline-dashed outline-[var(--grid-selection)]" : ""} ${index === 0 ? `border-l-4 ${rowStyle.row}` : ""}`
+                  const cellStyle = { width, minWidth: width, ...(colFrozen ? { left: frozenLeft(index) } : null), ...(rowFrozen ? { top: rowTop } : null), ...(freezeColEdge(index) ?? {}), ...(rowEdge ?? {}), boxShadow: selectionShadow(sel), cursor: sel.moveEdge ? "move" : undefined, ...movePreviewStyle(rowIdx, colIndexOf.get(column.id) ?? -1), ...(rowDimmed && !sel.inRange ? { backgroundColor: DIMMED_ROW_BG } : null) }
+                  const active = isActive(column.id)
+                  if (editEnabled && active) return <td key={column.id} data-col-id={column.id} onClick={(event) => { if (!event.shiftKey) selectCell(column.id) }} className={`${stickyBase} p-0`} style={cellStyle}><InlineEditor record={record} column={column} options={optionsById[column.id] ?? column.options} initial={editSeed} onCommit={(raw, move, fillRange) => void commitCell(record, column, raw, move, fillRange)} onCancel={cancelCellEdit} /><FillHandle visible={editEnabled && sel.handle} onMouseDown={startFill} onDoubleClick={gridActions.fillDoubleClick} /></td>
+                  if (column.id === "status") return <td key={column.id} data-col-id={column.id} onContextMenu={(event) => openCellMenu(event, rowId, column.id)} onClick={(event) => { if (!event.shiftKey) selectCell(column.id) }} onDoubleClick={editEnabled ? () => beginCellEdit({ row: rowId, col: column.id }) : undefined} className={`${stickyBase} px-1.5`} style={cellStyle}><StatusChip record={record} disabled={!editEnabled} /><FillHandle visible={editEnabled && sel.handle} onMouseDown={startFill} onDoubleClick={gridActions.fillDoubleClick} /></td>
+                  return <td key={column.id} data-col-id={column.id} onContextMenu={(event) => openCellMenu(event, rowId, column.id)} onDoubleClick={editEnabled ? () => beginCellEdit({ row: rowId, col: column.id }) : undefined}
+                     onMouseEnter={column.id === "styleNo" ? (event) => {
+                       if (event.buttons !== 0 || moveDragRef.current || editCell) return
+                       const key = record.styleNo.trim()
+                       if (!key) return
+                       if (hoverTimerRef.current !== null) window.clearTimeout(hoverTimerRef.current)
+                       hoverTimerRef.current = window.setTimeout(() => {
+                         hoverTimerRef.current = null
+                         const band = styleHoverBlocksOf(key)
+                         styleHoverRef.current?.show(key, band.blocks, band.rowCount)
+                       }, 120)
+                     } : undefined}
+                     onMouseLeave={column.id === "styleNo" ? () => {
+                       if (hoverTimerRef.current !== null) {
+                         window.clearTimeout(hoverTimerRef.current)
+                         hoverTimerRef.current = null
+                       }
+                       styleHoverRef.current?.hide()
+                     } : undefined}
+                     className={`${stickyBase} max-w-0 px-2 text-xs font-normal ${editEnabled ? "cursor-cell" : ""} ${column.mono ? "font-mono" : ""}`} style={cellStyle}>
+                    {column.id === "owner"
+                      ? <>
+                          <span className="block w-full truncate text-center">{text(ownerDisplayName(record.owner))}</span>
+                          <div className="pointer-events-none absolute right-1 top-1/2 z-10 flex -translate-y-1/2 items-center gap-0.5 group-hover:pointer-events-auto">
+                          <button type="button" title={editEnabled ? "전체 항목 수정" : "전체 항목 보기"} onClick={(event) => { event.stopPropagation(); openEditor(record) }} onDoubleClick={(event) => event.stopPropagation()} className="shrink-0 rounded p-0.5 text-[var(--muted-foreground)] opacity-0 transition-opacity hover:bg-[var(--muted)] hover:text-[var(--foreground)] group-hover:opacity-100"><Maximize2 className="size-3.5" /></button>
+                          <button type="button" title={editEnabled ? "이 옵션 삭제" : editDeniedMessage} aria-label="이 옵션 삭제" disabled={!editEnabled} onClick={(event) => { event.stopPropagation(); setConfirmDelete([record]) }} onDoubleClick={(event) => event.stopPropagation()} className="shrink-0 rounded p-0.5 text-[var(--muted-foreground)] opacity-0 transition-opacity hover:bg-[var(--destructive)] hover:text-white group-hover:opacity-100 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--muted-foreground)]"><Trash2 className="size-3.5" /></button>
+                          </div>
+                        </>
+                      : column.id === "styleNo"
+                        ? (() => { const target = resolveRequestLink(requestIndex, record); return <span className="flex items-center gap-1 truncate" title={warnings.map((warning) => warning.label).join(" · ") || undefined}>{isRecent ? <span className="shrink-0 rounded-full bg-[linear-gradient(110deg,#06b6d4,#2563eb_55%,#7c3aed)] px-1.5 py-0.5 text-[8px] font-bold tracking-[0.04em] text-white">신규</span> : null}<span className="truncate">{text(record.styleNo)}</span>{target === "missing" ? <span title="연결된 요청 스타일 또는 옵션을 찾을 수 없습니다. 우클릭 > 요청 연결 해제로 정리하세요." className="shrink-0 rounded px-1 py-0.5 text-[8px] font-bold tracking-wide text-[var(--destructive)] bg-[color-mix(in_srgb,var(--destructive)_12%,transparent)]">REQ?</span> : target ? <button type="button" title={`DEVELOPMENT REQUEST · ${target.style.chart} · #${target.style.seq} · Opt ${target.option.no} · 클릭해서 열기`} onMouseDown={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); navigate(`/request?focus=${target.style.reqId}`) }} className="shrink-0 rounded px-1 py-0.5 text-[8px] font-bold tracking-wide text-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--primary)_22%,transparent)]">REQ</button> : null}{warnings.length ? <TriangleAlert className="size-3.5 shrink-0 text-[var(--destructive)]" /> : null}</span> })()
+                        : <span className="truncate">{text(column.value(record, linked))}</span>}
+                    <FillHandle visible={editEnabled && sel.handle} onMouseDown={startFill} onDoubleClick={gridActions.fillDoubleClick} />
+                  </td>
+                })}
+                {visibleGroups.flatMap((group) => group.columns.map((column) => {
+                  const cs = cellSel(column.id)
+                  const idx = colIndexOf.get(column.id) ?? -1
+                  const colEdge = freezeColEdge(idx)
+                  const edgeStyle = colEdge || rowEdge ? { ...(colEdge ?? {}), ...(rowEdge ?? {}) } : undefined
+                  return <GridCell key={`${group.key}-${column.id}`} record={record} column={column} rowId={rowId} width={widthOf(column)} ledger={linked} active={isActive(column.id)}
+                    selIn={cs.inRange} selActive={cs.isActive} selTop={cs.top} selBottom={cs.bottom} selLeft={cs.left} selRight={cs.right} selHandle={cs.handle} selMoveEdge={cs.moveEdge}
+                    fillPreview={inFillPreview(rowIdx, column.id)} dimmed={rowDimmed} frozenLeft={idx >= 0 && isFrozenCol(idx) ? frozenLeft(idx) : undefined} frozenTop={rowTop} edgeStyle={edgeStyle} moveStyle={movePreviewStyle(rowIdx, idx)}
+                    options={optionsById[column.id] ?? column.options} editSeed={editSeed} editEnabled={editEnabled} canEditLocked={isAdmin} actions={gridActions} />
+                }))}
+              </tr>
+  }
+
   return <div className="flex min-h-0 flex-1 flex-col gap-2 -mx-4 sm:-mx-6 lg:-mx-8" style={{ "--grid-selection": "#217346" } as CSSProperties}>
     {previewNotice ? (
       <div className="pointer-events-none fixed inset-0 z-[95] flex items-center justify-center">
@@ -4194,123 +4498,18 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
             </tr>
           </thead>
           <tbody>
-            {filtered.map((record) => {
-              const linked = ledgerByRecord.get(recordIdentity(record)) ?? null
-              const warnings = ddWarnings(record)
-              const rowStyle = ddStatusStyle(record.devStatus || record.stage)
-              const rowId = recordIdentity(record)
-              const isRecent = recentIntakeRows.has(rowId)
-              const rowDimmed = isClosedRecord(record)
-              const isActive = (colId: string) => editCell?.row === rowId && editCell?.col === colId
-              const rowIdx = rowIndexOf.get(rowId)
-              const rowFrozen = rowIdx !== undefined && rowIdx < frozenRowTops.length
-              const rowTop = rowFrozen ? frozenRowTops[rowIdx] : undefined
-              const rowEdge = rowFrozen ? freezeRowEdge(rowIdx) : null
-              const rowSelected = rect !== null && rowIdx !== undefined && rowIdx >= rect.top && rowIdx <= rect.bottom
-              const wholeRowSelected = rect !== null && rect.left === 0 && rect.right === displayedColumns.length - 1
-              const cellSel = (colId: string): CellSel => {
-                const empty = { inRange: false, isActive: false, top: false, bottom: false, left: false, right: false, handle: false, moveEdge: false }
-                const colIdx = colIndexOf.get(colId)
-                if (rowIdx === undefined || colIdx === undefined) return empty
-                // 활성 영역을 먼저 보고, 없으면 Ctrl+클릭으로 더한 영역에서 이 칸이 든 영역을 찾는다.
-                const containsCell = (area: CellRect) => rowIdx >= area.top && rowIdx <= area.bottom && colIdx >= area.left && colIdx <= area.right
-                const hit = rect && containsCell(rect) ? rect : extraRects.find(containsCell)
-                if (!hit) return empty
-                const primary = hit === rect
-                const hitWholeRow = hit.left === 0 && hit.right === displayedColumns.length - 1
-                return {
-                  inRange: true,
-                  // 활성 칸 표시와 채우기 핸들은 활성 영역에만 둔다(핸들 드래그는 활성 영역 기준이다).
-                  isActive: primary && range?.focus.row === rowId && range.focus.col === colId,
-                  top: rowIdx === hit.top,
-                  bottom: rowIdx === hit.bottom,
-                  left: colIdx === hit.left && !(primary ? wholeRowSelected : hitWholeRow),
-                  right: colIdx === hit.right,
-                  handle: primary && rowIdx === hit.bottom && colIdx === hit.right,
-                  moveEdge: moveHover?.row === rowId && moveHover.col === colId,
-                }
-              }
-              const selectCell = (colId: string) => setCellAnchor(rowId, colId)
-              const rowHeaderSel: CellSel = {
-                inRange: rowSelected && wholeRowSelected,
-                isActive: false,
-                top: rowIdx === rect?.top,
-                bottom: rowIdx === rect?.bottom,
-                left: true,
-                right: false,
-                handle: false,
-                moveEdge: moveHover?.row === rowId && moveHover.col === null,
-              }
-              return <tr key={rowId}
-                data-row-id={rowId}
-                data-dd-focus={rowId === focusedRowId ? "on" : undefined}
-                data-style-key={record.styleNo.trim() || undefined}
-                onMouseDown={(event) => {
-                  if (hoverTimerRef.current !== null) {
-                    window.clearTimeout(hoverTimerRef.current)
-                    hoverTimerRef.current = null
-                  }
-                  styleHoverRef.current?.hide()
-                  onRowMouseDown(rowId, event)
-                }}
-                className="group bg-[var(--card)] transition-colors hover:bg-[var(--accent)]">
-                <td data-row-header onContextMenu={(event) => { event.preventDefault(); if (!rowSelected) selectWholeRow(rowId); setMenu({ x: event.clientX, y: event.clientY, kind: "cells" }) }} title="클릭: 행 전체 선택 · 끌기: 여러 행 선택" className={`sticky left-0 ${rowFrozen ? "z-[23]" : "z-20"} h-8 cursor-pointer select-none border-b border-r border-[var(--border)] text-center text-[10px] tabular-nums ${rowHeaderSel.inRange ? "bg-[color-mix(in_srgb,var(--grid-selection)_8%,transparent)] text-[var(--foreground)]" : "bg-[var(--muted)] text-[var(--muted-foreground)] group-hover:bg-[var(--accent)]"}`} style={{ width: ROW_HEADER_WIDTH, minWidth: ROW_HEADER_WIDTH, ...(rowFrozen ? { top: rowTop } : null), ...(rowEdge ?? {}), boxShadow: selectionShadow(rowHeaderSel), cursor: rowHeaderSel.moveEdge ? "move" : undefined, ...movePreviewStyle(rowIdx, -1, true), ...(rowDimmed && !rowHeaderSel.inRange ? { backgroundColor: DIMMED_ROW_BG } : null) }}>{(rowIdx ?? 0) + 1}</td>
-                {PINNED_COLUMNS.map((column, index) => {
-                  const width = widthOf(column)
-                  const sel = cellSel(column.id)
-                  const preview = inFillPreview(rowIdx, column.id)
-                  const colFrozen = isFrozenCol(index)
-                  const z = rowFrozen && colFrozen ? "z-[22]" : rowFrozen ? "z-[21]" : colFrozen ? "z-20" : "z-0"
-                  const stickyBase = `relative ${rowFrozen || colFrozen ? "sticky" : ""} ${z} h-8 border-b border-r border-[var(--border)] ${sel.inRange && !sel.isActive ? "bg-[color-mix(in_srgb,var(--grid-selection)_8%,transparent)]" : "bg-[var(--card)] group-hover:bg-[var(--accent)]"} ${preview ? "outline outline-1 outline-dashed outline-[var(--grid-selection)]" : ""} ${index === 0 ? `border-l-4 ${rowStyle.row}` : ""}`
-                  const cellStyle = { width, minWidth: width, ...(colFrozen ? { left: frozenLeft(index) } : null), ...(rowFrozen ? { top: rowTop } : null), ...(freezeColEdge(index) ?? {}), ...(rowEdge ?? {}), boxShadow: selectionShadow(sel), cursor: sel.moveEdge ? "move" : undefined, ...movePreviewStyle(rowIdx, colIndexOf.get(column.id) ?? -1), ...(rowDimmed && !sel.inRange ? { backgroundColor: DIMMED_ROW_BG } : null) }
-                  const active = isActive(column.id)
-                  if (editEnabled && active) return <td key={column.id} data-col-id={column.id} onClick={(event) => { if (!event.shiftKey) selectCell(column.id) }} className={`${stickyBase} p-0`} style={cellStyle}><InlineEditor record={record} column={column} options={optionsById[column.id] ?? column.options} initial={editSeed} onCommit={(raw, move, fillRange) => void commitCell(record, column, raw, move, fillRange)} onCancel={cancelCellEdit} /><FillHandle visible={editEnabled && sel.handle} onMouseDown={startFill} onDoubleClick={gridActions.fillDoubleClick} /></td>
-                  if (column.id === "status") return <td key={column.id} data-col-id={column.id} onContextMenu={(event) => openCellMenu(event, rowId, column.id)} onClick={(event) => { if (!event.shiftKey) selectCell(column.id) }} onDoubleClick={editEnabled ? () => beginCellEdit({ row: rowId, col: column.id }) : undefined} className={`${stickyBase} px-1.5`} style={cellStyle}><StatusChip record={record} disabled={!editEnabled} /><FillHandle visible={editEnabled && sel.handle} onMouseDown={startFill} onDoubleClick={gridActions.fillDoubleClick} /></td>
-                  return <td key={column.id} data-col-id={column.id} onContextMenu={(event) => openCellMenu(event, rowId, column.id)} onDoubleClick={editEnabled ? () => beginCellEdit({ row: rowId, col: column.id }) : undefined}
-                     onMouseEnter={column.id === "styleNo" ? (event) => {
-                       if (event.buttons !== 0 || moveDragRef.current || editCell) return
-                       const key = record.styleNo.trim()
-                       if (!key) return
-                       if (hoverTimerRef.current !== null) window.clearTimeout(hoverTimerRef.current)
-                       hoverTimerRef.current = window.setTimeout(() => {
-                         hoverTimerRef.current = null
-                         styleHoverRef.current?.show(key)
-                       }, 120)
-                     } : undefined}
-                     onMouseLeave={column.id === "styleNo" ? () => {
-                       if (hoverTimerRef.current !== null) {
-                         window.clearTimeout(hoverTimerRef.current)
-                         hoverTimerRef.current = null
-                       }
-                       styleHoverRef.current?.hide()
-                     } : undefined}
-                     className={`${stickyBase} max-w-0 px-2 text-xs font-normal ${editEnabled ? "cursor-cell" : ""} ${column.mono ? "font-mono" : ""}`} style={cellStyle}>
-                    {column.id === "owner"
-                      ? <>
-                          <span className="block w-full truncate text-center">{text(ownerDisplayName(record.owner))}</span>
-                          <div className="pointer-events-none absolute right-1 top-1/2 z-10 flex -translate-y-1/2 items-center gap-0.5 group-hover:pointer-events-auto">
-                          <button type="button" title={editEnabled ? "전체 항목 수정" : "전체 항목 보기"} onClick={(event) => { event.stopPropagation(); openEditor(record) }} onDoubleClick={(event) => event.stopPropagation()} className="shrink-0 rounded p-0.5 text-[var(--muted-foreground)] opacity-0 transition-opacity hover:bg-[var(--muted)] hover:text-[var(--foreground)] group-hover:opacity-100"><Maximize2 className="size-3.5" /></button>
-                          <button type="button" title={editEnabled ? "이 옵션 삭제" : editDeniedMessage} aria-label="이 옵션 삭제" disabled={!editEnabled} onClick={(event) => { event.stopPropagation(); setConfirmDelete([record]) }} onDoubleClick={(event) => event.stopPropagation()} className="shrink-0 rounded p-0.5 text-[var(--muted-foreground)] opacity-0 transition-opacity hover:bg-[var(--destructive)] hover:text-white group-hover:opacity-100 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--muted-foreground)]"><Trash2 className="size-3.5" /></button>
-                          </div>
-                        </>
-                      : column.id === "styleNo"
-                        ? (() => { const target = resolveRequestLink(requestIndex, record); return <span className="flex items-center gap-1 truncate" title={warnings.map((warning) => warning.label).join(" · ") || undefined}>{isRecent ? <span className="shrink-0 rounded-full bg-[linear-gradient(110deg,#06b6d4,#2563eb_55%,#7c3aed)] px-1.5 py-0.5 text-[8px] font-bold tracking-[0.04em] text-white">신규</span> : null}<span className="truncate">{text(record.styleNo)}</span>{target === "missing" ? <span title="연결된 요청 스타일 또는 옵션을 찾을 수 없습니다. 우클릭 > 요청 연결 해제로 정리하세요." className="shrink-0 rounded px-1 py-0.5 text-[8px] font-bold tracking-wide text-[var(--destructive)] bg-[color-mix(in_srgb,var(--destructive)_12%,transparent)]">REQ?</span> : target ? <button type="button" title={`DEVELOPMENT REQUEST · ${target.style.chart} · #${target.style.seq} · Opt ${target.option.no} · 클릭해서 열기`} onMouseDown={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); navigate(`/request?focus=${target.style.reqId}`) }} className="shrink-0 rounded px-1 py-0.5 text-[8px] font-bold tracking-wide text-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--primary)_22%,transparent)]">REQ</button> : null}{warnings.length ? <TriangleAlert className="size-3.5 shrink-0 text-[var(--destructive)]" /> : null}</span> })()
-                        : <span className="truncate">{text(column.value(record, linked))}</span>}
-                    <FillHandle visible={editEnabled && sel.handle} onMouseDown={startFill} onDoubleClick={gridActions.fillDoubleClick} />
-                  </td>
-                })}
-                {visibleGroups.flatMap((group) => group.columns.map((column) => {
-                  const cs = cellSel(column.id)
-                  const idx = colIndexOf.get(column.id) ?? -1
-                  const colEdge = freezeColEdge(idx)
-                  const edgeStyle = colEdge || rowEdge ? { ...(colEdge ?? {}), ...(rowEdge ?? {}) } : undefined
-                  return <GridCell key={`${group.key}-${column.id}`} record={record} column={column} rowId={rowId} width={widthOf(column)} ledger={linked} active={isActive(column.id)}
-                    selIn={cs.inRange} selActive={cs.isActive} selTop={cs.top} selBottom={cs.bottom} selLeft={cs.left} selRight={cs.right} selHandle={cs.handle} selMoveEdge={cs.moveEdge}
-                    fillPreview={inFillPreview(rowIdx, column.id)} dimmed={rowDimmed} frozenLeft={idx >= 0 && isFrozenCol(idx) ? frozenLeft(idx) : undefined} frozenTop={rowTop} edgeStyle={edgeStyle} moveStyle={movePreviewStyle(rowIdx, idx)}
-                    options={optionsById[column.id] ?? column.options} editSeed={editSeed} editEnabled={editEnabled} canEditLocked={isAdmin} actions={gridActions} />
-                }))}
-              </tr>
-            })}
+            {/* 가상 스크롤(R476). 고정 행은 창과 따로 늘 그린다. sticky 로 떠 있어야 하는데 창 밖으로 밀리면
+                사라지기 때문이다. rowWindow 가 창을 freezeRows 부터 시작시키고 topPad 에서도 고정 행 높이를
+                빼 주므로 중복해서 그려지지 않는다. 빈 tr 에 data-row-id 를 달지 말 것. 고정 행과 행 높이를
+                재는 곳들이 빈 칸을 행으로 센다. 표가 border-separate 라 높이는 tr 이 아니라 td 에 줘야 먹는다. */}
+            {filtered.slice(0, freezeRows).map(renderRow)}
+            {rowWin.topPad > 0
+              ? <tr key="dd-pad-top" aria-hidden="true"><td colSpan={1 + displayedColumns.length} style={{ height: rowWin.topPad, padding: 0, border: 0 }} /></tr>
+              : null}
+            {filtered.slice(rowWin.start, rowWin.end).map(renderRow)}
+            {rowWin.bottomPad > 0
+              ? <tr key="dd-pad-bottom" aria-hidden="true"><td colSpan={1 + displayedColumns.length} style={{ height: rowWin.bottomPad, padding: 0, border: 0 }} /></tr>
+              : null}
           </tbody>
         </table>
         <StyleHoverLayer ref={styleHoverRef} containerRef={gridScrollRef} toneOf={styleToneOf} />
