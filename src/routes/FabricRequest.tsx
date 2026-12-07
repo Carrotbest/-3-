@@ -8,9 +8,9 @@
  * 행 높이는 사용자가 조절하되 글자 길이에 따라 자동으로 늘리지는 않는다.
  * 넘치는 셀 안에서만 세로 스크롤한다.
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { FlPerfMark } from "@/components/fabric/PerfBadge"
-import { Archive, ChevronDown, ChevronRight, ClipboardPaste, Copy, Download, Eraser, Flame, ImagePlus, Loader2, Pencil, Plus, Redo2, RotateCcw, Rows3, Scissors, Trash2, Undo2, Upload } from "lucide-react"
+import { Archive, ChevronDown, ChevronRight, ClipboardPaste, Copy, Download, Eraser, Flame, ImagePlus, Loader2, Pencil, Plus, Redo2, RotateCcw, Rows3, Scissors, Search, Trash2, Undo2, Upload, X } from "lucide-react"
 import * as XLSX from "xlsx"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { buildRequestStyleFromAnalysis, hasLiveRequestLink } from "@/data/analysis-to-request"
@@ -36,7 +36,9 @@ import { MoveStyleDialog, RequestBoardDialog, type RequestBoardValues } from "@/
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
+import { ColumnFilterMenu } from "@/components/data-table/ColumnFilterMenu"
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { ShinyActionButton } from "@/components/ui/shiny-action-button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -142,6 +144,8 @@ const HIDDEN_COLS_KEY = "fabric.request.hiddenCols"
 const MAX_ROW_HEIGHT = 800
 
 const ALL_COLUMNS = [...FIXED_COLUMNS, ...COLUMN_GROUPS.flatMap((group) => group.columns)]
+const BOARD_COLUMN: RequestColumn = { id: "boardName", label: "보드", width: 120, scope: "style" }
+const KO_COLLATOR_NUMERIC = new Intl.Collator("ko-KR", { numeric: true })
 const COLUMN_IDS = new Set(ALL_COLUMNS.map((column) => column.id))
 const GROUP_COLUMNS = COLUMN_GROUPS.flatMap((group) => group.columns)
 /** 숨김 기본값. loadViewGroups가 여기에 있는 키만 되살리므로 모든 열을 적어 둬야 한다. */
@@ -201,6 +205,7 @@ type Line =
 
 type StageFilter = "전체" | "분석" | "개발"
 type SortKey = "seq" | "requester" | "developer" | "analyst"
+type SearchScope = "board" | "all"
 
 /**
  * 클릭 지점에 띄우는 확인 상자(R294).
@@ -875,6 +880,24 @@ export function FabricRequest() {
   const ddCompletedSamples = useAppStore((state) => state.completed)
   const ddFabricOverrides = useAppStore((state) => state.fabricOverrides)
   const ddByLine = useMemo(() => ddRecordsByLineId(ddRecords), [ddRecords])
+  /** 편집기에 넣을 원본 문자열. 열 id가 필드명과 같아 그대로 집는다. */
+  const rawValue = useCallback((line: Line, columnId: string): string => {
+    // 보기 전용 계산 열. 복사할 때도 DD 행의 현재 값으로 만든다.
+    if (columnId === "ddStage") {
+      if (line.kind !== "option") return ""
+      const stage = requestProcessStage(ddByLine, line.option)
+      return stage.linked ? stage.label : "미연결"
+    }
+    if (columnId === "ddLink") {
+      if (line.kind !== "option") return ""
+      return requestDdStatus(ddByLine, line.option).flNo ?? ""
+    }
+    // 옛 옵션별 REMARK를 합친 값까지 보이게 한다. 그 칸을 고치면 style.remark로 굳는다(R291).
+    if (columnId === "remark") return styleRemarkText(line.style)
+    const source = (line.kind === "style" ? line.style : line.option) as unknown as Record<string, unknown>
+    const value = source[columnId]
+    return value === undefined || value === null || value === "" ? "" : String(value)
+  }, [ddByLine])
   const liveLineIds = useMemo(() => liveRequestLineIds(requests), [requests])
   // 원단 상세 링크 키는 DD MASTER(ledgerByRecord)와 같은 원장 구성으로 만든다.
   const ddLedgerKeyByRow = useMemo(() => new Map<string, string>(
@@ -917,9 +940,20 @@ export function FabricRequest() {
 
   const [stage, setStage] = useState<StageFilter>("전체")
   const [sortKey, setSortKey] = useState<SortKey>("seq")
+  const [sortBy, setSortBy] = useState<{ col: string; dir: "asc" | "desc" } | null>(null)
+  const [columnFilters, setColumnFilters] = useState<Record<string, string[]>>({})
+  const [search, setSearch] = useState("")
+  const [searchScope, setSearchScope] = useState<SearchScope>("board")
+  const searchRef = useRef<HTMLInputElement>(null)
   const [urgentOnly, setUrgentOnly] = useState(false)
   const [activeBoard, setActiveBoard] = useState<string>(() => { try { return window.localStorage.getItem("fabric.request.activeBoard") || ALL_BOARDS } catch { return ALL_BOARDS } })
-  const readOnly = activeBoard === ALL_BOARDS || activeBoard === ARCHIVE_VIEW
+  const searchTerms = useMemo(() => (
+    search.split(/[\n\t]+/).map((term) => term.trim().toLowerCase()).filter(Boolean)
+  ), [search])
+  /** 보드 탭을 보는 중에 전체 보드를 검색하는 상태. */
+  const crossBoard = searchTerms.length > 0 && searchScope === "all"
+    && activeBoard !== ALL_BOARDS && activeBoard !== ARCHIVE_VIEW
+  const readOnly = activeBoard === ALL_BOARDS || activeBoard === ARCHIVE_VIEW || crossBoard
   const [boardDialog, setBoardDialog] = useState<"create" | "edit" | null>(null)
   /** 분석 화면에서 넘어온 가져오기 대상(R352). 비어 있으면 팝업이 닫힌다. */
   const [analysisImport, setAnalysisImport] = useState<AnalysisRequest[]>([])
@@ -962,7 +996,6 @@ export function FabricRequest() {
   const [rowHeights, setRowHeights] = useState<Record<string, number>>(() => loadViewNumbers(ROW_HEIGHTS_KEY, 0, MAX_ROW_HEIGHT))
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(loadOpenGroups)
   const [hiddenColumns, setHiddenColumns] = useState<Record<string, boolean>>(() => loadViewGroups(HIDDEN_COLS_KEY, DEFAULT_HIDDEN))
-  const [hiddenMenuOpen, setHiddenMenuOpen] = useState(false)
   const resizeCleanupRef = useRef<(() => void) | null>(null)
   const [notice, setNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(null)
   const [optionPlan, setOptionPlan] = useState<OptionPlan | null>(null)
@@ -978,6 +1011,15 @@ export function FabricRequest() {
   useEffect(() => { if (requestBoards.length > 0 && activeBoard !== ALL_BOARDS && activeBoard !== ARCHIVE_VIEW && !activeBoardInfo) setActiveBoard(ALL_BOARDS) }, [activeBoard, activeBoardInfo, requestBoards.length])
   useEffect(() => { try { window.localStorage.setItem("fabric.request.activeBoard", activeBoard) } catch { /* 현재 세션만 유지한다. */ } }, [activeBoard])
   const scoped = useMemo(() => activeBoard === ALL_BOARDS ? requests : requests.filter((item) => item.boardId === activeBoard), [activeBoard, requests])
+  const boardNameById = useMemo(
+    () => new Map(requestBoards.map((board) => [board.boardId, board.name])),
+    [requestBoards],
+  )
+  const menuColumns = useMemo(
+    () => [...ALL_COLUMNS, BOARD_COLUMN].filter((column) => column.id !== "image"),
+    [],
+  )
+  const searchBase = crossBoard ? requests : scoped
   const deleteStats = useMemo(() => {
     if (!activeBoardInfo) return { styles: 0, options: 0, linked: 0 }
     const styles = requests.filter((style) => style.boardId === activeBoardInfo.boardId)
@@ -995,18 +1037,88 @@ export function FabricRequest() {
     return [...new Set([...MEMBERS.map((member) => member.name), ...fromData])]
   }, [requests])
 
+  /** 스타일 한 건의 검색 건초더미. 숨긴 열과 접은 그룹까지 전부 넣는다. */
+  const haystackOf = useCallback((style: RequestStyle): string => {
+    const parts: string[] = [boardNameById.get(style.boardId ?? "") ?? ""]
+    const styleLine: Line = { kind: "style", style }
+    for (const column of ALL_COLUMNS) {
+      if (column.id === "image") continue
+      if (column.scope === "style") parts.push(rawValue(styleLine, column.id))
+    }
+    parts.push(style.urgent ? "URGENT" : "")
+    for (const option of style.options) {
+      const optionLine: Line = { kind: "option", style, option }
+      for (const column of ALL_COLUMNS) {
+        if (column.scope === "option") parts.push(rawValue(optionLine, column.id))
+      }
+    }
+    return parts.join("\u0001").toLowerCase()
+  }, [boardNameById, rawValue])
+
+  /** 정렬에 쓰는 대표값. 옵션 열은 첫 옵션 값을 쓴다. */
+  const sortValueOf = useCallback((style: RequestStyle, column: RequestColumn): string => {
+    if (column.id === "boardName") return boardNameById.get(style.boardId ?? "") ?? ""
+    if (column.scope === "style") return rawValue({ kind: "style", style }, column.id)
+    const option = style.options[0]
+    return option ? rawValue({ kind: "option", style, option }, column.id) : ""
+  }, [boardNameById, rawValue])
+
+  /** 필터 후보. 옵션 열은 그 스타일의 옵션 값을 전부 돌려준다. */
+  const filterValuesOf = useCallback((style: RequestStyle, column: RequestColumn): string[] => {
+    if (column.id === "boardName") return [(boardNameById.get(style.boardId ?? "") ?? "").trim()]
+    if (column.scope === "style") return [rawValue({ kind: "style", style }, column.id).trim()]
+    if (!style.options.length) return [""]
+    return style.options.map((option) => rawValue({ kind: "option", style, option }, column.id).trim())
+  }, [boardNameById, rawValue])
+
+  const passesColumnFilters = useCallback((style: RequestStyle, exceptColumnId?: string): boolean =>
+    Object.entries(columnFilters).every(([columnId, selected]) => {
+      if (columnId === exceptColumnId) return true
+      const column = menuColumns.find((candidate) => candidate.id === columnId)
+      if (!column) return true
+      return filterValuesOf(style, column).some((value) => selected.includes(value))
+    }), [columnFilters, filterValuesOf, menuColumns])
+
+  const loadColumnOptions = (column: RequestColumn) => {
+    const keys = new Set<string>()
+    for (const style of searchBase) {
+      if (stage !== "전체" && style.stage !== stage) continue
+      if (urgentOnly && !style.urgent) continue
+      if (searchTerms.length && !searchTerms.some((term) => haystackOf(style).includes(term))) continue
+      if (!passesColumnFilters(style, column.id)) continue
+      for (const value of filterValuesOf(style, column)) keys.add(value)
+    }
+    return [...keys]
+      .sort((left, right) => KO_COLLATOR_NUMERIC.compare(left, right))
+      .map((key) => ({ key, label: key === "" ? "(빈 칸)" : key }))
+  }
+
+  const compareStyles = useCallback((a: RequestStyle, b: RequestStyle): number => {
+    if (sortBy) {
+      const column = menuColumns.find((candidate) => candidate.id === sortBy.col)
+      if (column) {
+        const order = KO_COLLATOR_NUMERIC.compare(sortValueOf(a, column), sortValueOf(b, column))
+        if (order) return sortBy.dir === "asc" ? order : -order
+      }
+    }
+    if (sortKey === "seq") return a.seq - b.seq || a.garmentNo.localeCompare(b.garmentNo, "ko-KR")
+    return (a[sortKey] || "").localeCompare(b[sortKey] || "", "ko-KR") || a.seq - b.seq
+  }, [menuColumns, sortBy, sortKey, sortValueOf])
+
   const visible = useMemo(() => {
-    const filtered = scoped.filter((item) => {
+    const filtered = searchBase.filter((item) => {
       if (stage !== "전체" && item.stage !== stage) return false
       if (urgentOnly && !item.urgent) return false
+      if (searchTerms.length) {
+        const hay = haystackOf(item)
+        if (!searchTerms.some((term) => hay.includes(term))) return false
+      }
+      if (!passesColumnFilters(item)) return false
       return true
     })
     // 정렬은 스타일 단위다. 옵션 라인은 부모에 붙어 함께 움직인다.
-    return [...filtered].sort((a, b) => {
-      if (sortKey === "seq") return a.seq - b.seq || a.garmentNo.localeCompare(b.garmentNo, "ko-KR")
-      return (a[sortKey] || "").localeCompare(b[sortKey] || "", "ko-KR") || a.seq - b.seq
-    })
-  }, [scoped, stage, urgentOnly, sortKey])
+    return [...filtered].sort(compareStyles)
+  }, [compareStyles, haystackOf, passesColumnFilters, searchBase, searchTerms, stage, urgentOnly])
 
   const optionCount = visible.reduce((sum, style) => sum + style.options.length, 0)
 
@@ -1239,8 +1351,7 @@ export function FabricRequest() {
     .filter((group) => openGroups[group.key])
     .map((group) => ({ ...group, columns: group.columns.filter((column) => !hiddenColumns[column.id]) }))
     .filter((group) => group.columns.length > 0)
-  const boardColumn: RequestColumn = { id: "boardName", label: "보드", width: 120, scope: "style" }
-  const visibleColumns = readOnly ? [...FIXED_COLUMNS, boardColumn, ...visibleGroups.flatMap((group) => group.columns)] : [...FIXED_COLUMNS, ...visibleGroups.flatMap((group) => group.columns)]
+  const visibleColumns = readOnly ? [...FIXED_COLUMNS, BOARD_COLUMN, ...visibleGroups.flatMap((group) => group.columns)] : [...FIXED_COLUMNS, ...visibleGroups.flatMap((group) => group.columns)]
   const tableWidth = visibleColumns.reduce((sum, column) => sum + widthOf(column), 0) + ACTION_WIDTH + ROW_NO_WIDTH
   const slots = visible.flatMap((style) => Array.from({ length: Math.max(1, style.options.length) }, (_, optionIndex) => ({ style, optionIndex, option: style.options[optionIndex] })))
   // 스타일별 시작 슬롯 번호. 렌더당 한 번만 만든다.
@@ -1744,25 +1855,6 @@ export function FabricRequest() {
     saveColumnWidths(defaults)
   }
 
-  /** 편집기에 넣을 원본 문자열. 열 id가 필드명과 같아 그대로 집는다. */
-  const rawValue = (line: Line, columnId: string): string => {
-    // 보기 전용 계산 열. 복사할 때도 DD 행의 현재 값으로 만든다.
-    if (columnId === "ddStage") {
-      if (line.kind !== "option") return ""
-      const stage = requestProcessStage(ddByLine, line.option)
-      return stage.linked ? stage.label : "미연결"
-    }
-    if (columnId === "ddLink") {
-      if (line.kind !== "option") return ""
-      return requestDdStatus(ddByLine, line.option).flNo ?? ""
-    }
-    // 옛 옵션별 REMARK를 합친 값까지 보이게 한다. 그 칸을 고치면 style.remark로 굳는다(R291).
-    if (columnId === "remark") return styleRemarkText(line.style)
-    const source = (line.kind === "style" ? line.style : line.option) as unknown as Record<string, unknown>
-    const value = source[columnId]
-    return value === undefined || value === null || value === "" ? "" : String(value)
-  }
-
   const commitCell = (line: Line, columnId: string, raw: string) => {
     if (line.kind === "style") {
       if (columnId === "origWeight") {
@@ -1961,6 +2053,7 @@ export function FabricRequest() {
     if (mod && key === "z" && event.shiftKey) { event.preventDefault(); redoLast(); return }
     if (mod && key === "z") { event.preventDefault(); undoLast(); return }
     if (mod && key === "y") { event.preventDefault(); redoLast(); return }
+    if (mod && key === "f") { event.preventDefault(); searchRef.current?.focus(); searchRef.current?.select(); return }
     if (event.key === "Escape") { setRange(null); setRowMenu(null); return }
     if (event.key === "Delete" || event.key === "Backspace") { if (rect) { event.preventDefault(); clearRange() }; return }
     if (event.shiftKey && event.code === "Space") { if (range) { event.preventDefault(); selectWholeRow(range.focus.row) }; return }
@@ -2261,7 +2354,35 @@ export function FabricRequest() {
         </div>
         <Button type="button" size="sm" disabled={!currentUserCanEditKey("requestBoards")} onClick={() => setBoardDialog("create")} className="shrink-0 gap-1 rounded-lg shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_2px_6px_color-mix(in_srgb,var(--primary)_35%,transparent)] transition-transform active:translate-y-px"><Plus className="size-4" />새 보드</Button>
         <Button type="button" size="sm" variant={activeBoard === ARCHIVE_VIEW ? "secondary" : "outline"} className="shrink-0 rounded-lg" onClick={() => setActiveBoard(ARCHIVE_VIEW)}><Archive className="size-3.5" />보관함<Badge variant="secondary" className="h-5 px-1.5 tabular-nums">{requestBoards.filter((board) => board.status === "종결").length}</Badge></Button>
-        {activeBoard !== ARCHIVE_VIEW ? <div className="ml-auto flex items-center gap-2">
+        {activeBoard !== ARCHIVE_VIEW ? (
+          <div className="ml-2 flex min-w-0 flex-1 items-center gap-1.5">
+            <Select value={searchScope} onValueChange={(next) => setSearchScope(next as SearchScope)}>
+              <SelectTrigger className="h-8 w-36 shrink-0 text-[11px]"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="board">현재 보드에서 검색</SelectItem>
+                <SelectItem value="all">전체 보드에서 검색</SelectItem>
+              </SelectContent>
+            </Select>
+            <label className="relative block min-w-0 flex-1">
+              <span className="sr-only">의뢰 전체 열 검색</span>
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-[var(--muted-foreground)]" />
+              <Input
+                ref={searchRef}
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="전체 열 검색 (Ctrl+F)"
+                className="h-8 pl-8 pr-8 text-[11px]"
+              />
+              {search ? (
+                <button type="button" aria-label="검색어 지우기" onClick={() => { setSearch(""); searchRef.current?.focus() }}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                  <X className="size-3.5" />
+                </button>
+              ) : null}
+            </label>
+          </div>
+        ) : null}
+        {activeBoard !== ARCHIVE_VIEW ? <div className="flex shrink-0 items-center gap-2">
           <input
             ref={uploadRef}
             type="file"
@@ -2307,7 +2428,9 @@ export function FabricRequest() {
               ))}
             </SelectContent>
           </Select>
-          <Tabs value={stage} onValueChange={(next) => setStage(next as StageFilter)}><TabsList>{(["전체", "분석", "개발"] as StageFilter[]).map((key) => <TabsTrigger key={key} value={key} className="h-6 px-2 text-[10px]">{key} {key === "전체" ? scoped.length : scoped.filter((item) => item.stage === key).length}</TabsTrigger>)}</TabsList></Tabs>
+          {sortBy ? <Button type="button" size="sm" variant="ghost" className="h-7 shrink-0 px-2 text-[11px] text-[var(--muted-foreground)]" onClick={() => setSortBy(null)}><X className="size-3.5" />정렬 해제</Button> : null}
+          {Object.keys(columnFilters).length ? <Button type="button" size="sm" variant="ghost" className="h-7 shrink-0 px-2 text-[11px] text-[var(--muted-foreground)]" onClick={() => setColumnFilters({})}><X className="size-3.5" />필터 해제 {Object.keys(columnFilters).length}</Button> : null}
+          <Tabs value={stage} onValueChange={(next) => setStage(next as StageFilter)}><TabsList>{(["전체", "분석", "개발"] as StageFilter[]).map((key) => <TabsTrigger key={key} value={key} className="h-6 px-2 text-[10px]">{key} {key === "전체" ? searchBase.length : searchBase.filter((item) => item.stage === key).length}</TabsTrigger>)}</TabsList></Tabs>
           <Button type="button" size="sm" variant={urgentOnly ? "default" : "outline"} className="h-7 shrink-0 px-2 text-[11px]" aria-pressed={urgentOnly} onClick={() => setUrgentOnly(!urgentOnly)}>
             <Flame className="size-3.5" />URGENT만
           </Button>
@@ -2338,16 +2461,22 @@ export function FabricRequest() {
             <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-[11px] text-[var(--muted-foreground)]" onClick={resetColumnWidths} title="열 너비를 기본값으로 되돌립니다">
               <RotateCcw className="size-3.5" />너비 초기화
             </Button>
-            {hiddenColumnList.length ? <span className="relative shrink-0">
-              <button type="button" aria-expanded={hiddenMenuOpen} onClick={() => setHiddenMenuOpen((current) => !current)} className="flex items-center gap-1 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--background)] px-1.5 py-0.5 text-[11px] font-normal text-[var(--muted-foreground)] hover:text-[var(--foreground)]">숨긴 열 <span className="tabular-nums">{hiddenColumnList.length}</span></button>
-              {hiddenMenuOpen ? <>
-                <span className="fixed inset-0 z-[80]" onMouseDown={() => setHiddenMenuOpen(false)} />
-                <span className="absolute right-0 top-full z-[81] mt-1 block max-h-64 w-44 overflow-auto rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-1 shadow-lg">
-                  <button type="button" onClick={() => { showAllColumns(); setHiddenMenuOpen(false) }} className="mb-1 block w-full rounded px-2 py-1 text-left text-[11px] font-medium hover:bg-[var(--muted)]">모두 다시 보이기</button>
-                  {hiddenColumnList.map((column) => <button key={column.id} type="button" onClick={() => showColumn(column.id)} className="block w-full truncate rounded px-2 py-1 text-left text-[11px] hover:bg-[var(--muted)]">{column.label}</button>)}
-                </span>
-              </> : null}
-            </span> : null}
+            {hiddenColumnList.length ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button type="button" className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--background)] px-1.5 py-0.5 text-[11px] font-normal text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                    숨긴 열 <span className="tabular-nums">{hiddenColumnList.length}</span>
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" sideOffset={4} collisionPadding={8} className="z-[80] max-h-64 w-44 overflow-auto">
+                  <DropdownMenuItem onSelect={() => showAllColumns()} className="text-[11px] font-medium">모두 다시 보이기</DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  {hiddenColumnList.map((column) => (
+                    <DropdownMenuItem key={column.id} onSelect={() => showColumn(column.id)} className="truncate text-[11px]">{column.label}</DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
             <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-[11px] text-[var(--muted-foreground)]" onClick={resetRowHeights} title="행 높이를 기본값으로 되돌립니다">
               <RotateCcw className="size-3.5" />높이 초기화
             </Button>
@@ -2359,7 +2488,16 @@ export function FabricRequest() {
             <button type="button" className="ml-2 underline underline-offset-2" onClick={() => setNotice(null)}>닫기</button>
           </div>
         ) : null}
-        {scoped.length === 0 ? (
+        {/* 원장 자체가 빈 것과 검색·필터에 아무것도 안 걸린 것은 다른 상태다. 섞으면 "자료가 사라졌다"로 읽힌다. */}
+        {searchBase.length > 0 && visible.length === 0 ? (
+          <div className="flex flex-1 items-center justify-center p-10">
+            <p className="text-center text-sm text-[var(--muted-foreground)]">
+              조건에 맞는 의뢰가 없습니다.
+              <br />
+              {searchTerms.length && searchScope === "board" ? "다른 보드에 있을 수 있습니다. 검색 범위를 전체 보드로 바꿔 보십시오." : "검색어나 머리글 필터를 지우면 다시 보입니다."}
+            </p>
+          </div>
+        ) : searchBase.length === 0 ? (
           <div onContextMenu={(event) => { if (readOnly) return; event.preventDefault(); setRowMenu(null); setBottomMenu({ x: event.clientX, y: event.clientY }) }} className="flex flex-1 items-center justify-center p-10">
           <p className="text-center text-sm text-[var(--muted-foreground)]">
             {readOnly ? "아직 등록된 의뢰가 없습니다. 보드 탭에서 추가하세요." : "이 보드에 아직 스타일이 없습니다. 신규 의뢰나 빈 곳 우클릭으로 추가하세요."}
@@ -2369,7 +2507,9 @@ export function FabricRequest() {
           </div>
       ) : (
         <>
-        {readOnly ? <ReadOnlyBanner reason="보기 전용" hint={activeBoard === ARCHIVE_VIEW ? "종결된 보드의 기록입니다. 고칠 수 없습니다." : "고치려면 위에서 보드 탭을 고르십시오."} /> : null}
+        {readOnly ? <ReadOnlyBanner reason="보기 전용" hint={crossBoard
+          ? "전체 보드 검색 결과입니다. 고치려면 검색 범위를 현재 보드로 바꾸십시오."
+          : activeBoard === ARCHIVE_VIEW ? "종결된 보드의 기록입니다. 고칠 수 없습니다." : "고치려면 위에서 보드 탭을 고르십시오."} /> : null}
         <div ref={scrollRef} onContextMenu={(event) => { if (readOnly || (event.target as HTMLElement).closest("table")) return; event.preventDefault(); setRowMenu(null); setBottomMenu({ x: event.clientX, y: event.clientY }) }} className="min-h-0 flex-1 overflow-auto">
           <table
             className="table-fixed border-separate border-spacing-0 text-xs"
@@ -2397,7 +2537,21 @@ export function FabricRequest() {
                     className="relative sticky top-0 z-40 border-b border-r border-[var(--border)] bg-[var(--muted)] px-2 text-center text-xs font-normal text-[var(--muted-foreground)]"
                     style={{ left: fixedLeft(column.id), width: widthOf(column) }}
                   >
-                    {column.label}
+                    <span className="block truncate px-3">{column.label}</span>
+                    {column.id !== "image" ? <ColumnFilterMenu
+                      label={column.label}
+                      active={Boolean(columnFilters[column.id])}
+                      sortDir={sortBy?.col === column.id ? sortBy.dir : null}
+                      loadOptions={() => loadColumnOptions(column)}
+                      selected={columnFilters[column.id] ?? null}
+                      onSort={(dir) => setSortBy({ col: column.id, dir })}
+                      onApply={(next) => setColumnFilters((current) => {
+                        const copy = { ...current }
+                        if (next) copy[column.id] = next
+                        else delete copy[column.id]
+                        return copy
+                      })}
+                    /> : null}
                     <span
                       aria-hidden="true"
                       title={`${column.label} 너비 조절`}
@@ -2406,6 +2560,29 @@ export function FabricRequest() {
                     />
                   </TableHead>
                 ))}
+                {readOnly ? (
+                  <TableHead
+                    rowSpan={2}
+                    className="relative sticky top-0 z-30 border-b border-r border-[var(--border)] bg-[var(--muted)] px-2 text-center text-xs font-normal text-[var(--muted-foreground)]"
+                    style={{ width: widthOf(BOARD_COLUMN) }}
+                  >
+                    <span className="block truncate px-3">보드</span>
+                    <ColumnFilterMenu
+                      label={BOARD_COLUMN.label}
+                      active={Boolean(columnFilters[BOARD_COLUMN.id])}
+                      sortDir={sortBy?.col === BOARD_COLUMN.id ? sortBy.dir : null}
+                      loadOptions={() => loadColumnOptions(BOARD_COLUMN)}
+                      selected={columnFilters[BOARD_COLUMN.id] ?? null}
+                      onSort={(dir) => setSortBy({ col: BOARD_COLUMN.id, dir })}
+                      onApply={(next) => setColumnFilters((current) => {
+                        const copy = { ...current }
+                        if (next) copy[BOARD_COLUMN.id] = next
+                        else delete copy[BOARD_COLUMN.id]
+                        return copy
+                      })}
+                    />
+                  </TableHead>
+                ) : null}
                 {visibleGroups.map((group) => (
                   <TableHead
                     key={group.key}
@@ -2446,7 +2623,7 @@ export function FabricRequest() {
                     style={{ width: widthOf(column) }}
                     title={column.label}
                   >
-                    {column.label}
+                    <span className="block truncate px-3">{column.label}</span>
                     <button
                       type="button"
                       aria-label={`${column.label} 열 숨기기`}
@@ -2457,6 +2634,20 @@ export function FabricRequest() {
                     >
                       −
                     </button>
+                    <ColumnFilterMenu
+                      label={column.label}
+                      active={Boolean(columnFilters[column.id])}
+                      sortDir={sortBy?.col === column.id ? sortBy.dir : null}
+                      loadOptions={() => loadColumnOptions(column)}
+                      selected={columnFilters[column.id] ?? null}
+                      onSort={(dir) => setSortBy({ col: column.id, dir })}
+                      onApply={(next) => setColumnFilters((current) => {
+                        const copy = { ...current }
+                        if (next) copy[column.id] = next
+                        else delete copy[column.id]
+                        return copy
+                      })}
+                    />
                     <span
                       aria-hidden="true"
                       title={`${column.label} 너비 조절`}
