@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-08T06:57:59+00:00",
+ "generated_at": "2026-12-08T07:12:54+00:00",
  "sources": [
   {
    "name": "Knitting Industry",
@@ -350,16 +350,6 @@
  "archive_relevant": 3730,
  "runs": [
   {
-   "at": "2026-11-26T03:15:04+00:00",
-   "kind": "collect",
-   "ok": 36,
-   "fail": 2,
-   "new": 174,
-   "kept": 42,
-   "hits": 8,
-   "translated": 68
-  },
-  {
    "at": "2026-11-27T03:19:15+00:00",
    "kind": "collect",
    "ok": 34,
@@ -483,6 +473,11 @@
    "kept": 50,
    "hits": 7,
    "translated": 61
+  },
+  {
+   "at": "2026-12-08T07:12:54+00:00",
+   "kind": "kpi",
+   "points": 360
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-08T06:57:59+00:00",
+"generated_at": "2026-12-08T07:12:54+00:00",
 "window_days": 120,
 "total": 1500,
 "translated": 1500,
@@ -775,27 +775,6 @@
 ]
 },
 {
-"tag": "PFAS",
-"label_en": "pfas",
-"recent": 11,
-"prior": 4,
-"delta": 7,
-"weeks": [
-0,
-0,
-0,
-0,
-0,
-3,
-1,
-2,
-3,
-3,
-3,
-0
-]
-},
-{
 "tag": "환편",
 "label_en": "circular knit",
 "recent": 11,
@@ -814,6 +793,27 @@
 4,
 3,
 1
+]
+},
+{
+"tag": "PFAS",
+"label_en": "pfas",
+"recent": 11,
+"prior": 4,
+"delta": 7,
+"weeks": [
+0,
+0,
+0,
+0,
+0,
+3,
+1,
+2,
+3,
+3,
+3,
+0
 ]
 },
 {
