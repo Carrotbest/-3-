@@ -10,8 +10,10 @@ export interface CostYarnLine {
   ratio: number
   price: number
   priceUnit: YarnPriceUnit
-  /** 이 원사가 선염사인가. true 면 yarnDye 그룹 loss 를 먹는다. */
+  /** 이 원사가 선염사인가. true 면 선염 공정 loss 를 먹는다. */
   yarnDyed?: boolean
+  /** 이 원사가 연사·인팅을 거치는가. true 면 연사·인팅 공정 loss 를 먹는다. */
+  twisted?: boolean
   spec?: YarnSpec
 }
 
@@ -47,6 +49,8 @@ export interface CostResult {
   grPerYd: number
   /** 선염으로 표시된 원사의 투입 중량비 합(%). 이 비중의 원사에만 원사 그룹 loss 가 걸린다. 공정료는 전체 중량 기준이다. */
   dyedSharePct: number
+  /** 연사/인팅으로 표시된 원사의 투입 중량비 합(%). */
+  twistedSharePct: number
   yarnPerKg: number
   feePerKg: number
   netPerKg: number
@@ -99,6 +103,18 @@ function feeRatePerKg(rate: number, unit: FeeUnit, fxRate: number, grPerYd: numb
   }
 }
 
+/**
+ * 원사 그룹 공정이 어느 체크박스를 보는지 공정명으로 가른다.
+ * 선염이 들어 있으면 선염이다. 아니면서 연사나 인팅이 들어 있을 때만 연사/인팅이다.
+ * 둘 다 아니면 선염으로 본다. 공정명을 비워 둔 기존 저장분이 그대로 돌아야 한다.
+ */
+export function yarnFeeBasis(fee: CostFee): "dye" | "twist" {
+  const label = fee.label ?? ""
+  if (label.includes("선염")) return "dye"
+  if (label.includes("연사") || label.includes("인팅")) return "twist"
+  return "dye"
+}
+
 export function computeFabricCost(input: CostInput): CostResult {
   const warnings: string[] = []
   const validSize = input.gsm > 0 && input.widthInch > 0
@@ -112,10 +128,14 @@ export function computeFabricCost(input: CostInput): CostResult {
   }
   const ratioTotal = input.yarns.reduce((sum, yarn) => sum + yarn.ratio, 0)
   const dyedSharePct = input.yarns.reduce((sum, yarn) => sum + (yarn.yarnDyed ? yarn.ratio : 0), 0)
-  const hasYarnDyeRate = input.fees.some((fee) => fee.group === "yarnDye" && fee.rate > 0)
+  const twistedSharePct = input.yarns.reduce((sum, yarn) => sum + (yarn.twisted ? yarn.ratio : 0), 0)
+  const hasDyeRate = input.fees.some((fee) => fee.group === "yarnDye" && yarnFeeBasis(fee) === "dye" && fee.rate > 0)
+  const hasTwistRate = input.fees.some((fee) => fee.group === "yarnDye" && yarnFeeBasis(fee) === "twist" && fee.rate > 0)
   if (Math.abs(ratioTotal - 100) > 1e-9) warnings.push("원사 투입 중량비 합이 100이 아닙니다.")
-  if (hasYarnDyeRate && dyedSharePct <= 0) warnings.push("원사 공정 단가가 있는데 선염 체크된 원사가 없습니다. loss가 아무 원사에도 걸리지 않습니다.")
-  if (dyedSharePct > 0 && !hasYarnDyeRate) warnings.push("선염 체크된 원사가 있는데 원사 공정 단가가 비어 있습니다.")
+  if (hasDyeRate && dyedSharePct <= 0) warnings.push("선염 공정 단가가 있는데 선염 체크된 원사가 없습니다. loss가 아무 원사에도 걸리지 않습니다.")
+  if (dyedSharePct > 0 && !hasDyeRate) warnings.push("선염 체크된 원사가 있는데 선염 공정 단가가 비어 있습니다.")
+  if (hasTwistRate && twistedSharePct <= 0) warnings.push("연사·인팅 공정 단가가 있는데 연사/인팅 체크된 원사가 없습니다. loss가 아무 원사에도 걸리지 않습니다.")
+  if (twistedSharePct > 0 && !hasTwistRate) warnings.push("연사/인팅 체크된 원사가 있는데 연사·인팅 공정 단가가 비어 있습니다.")
   for (const fee of input.fees) {
     if (fee.loss < 0 || fee.loss > 50) warnings.push(`${fee.label}의 loss는 0~50 범위여야 합니다.`)
   }
@@ -123,7 +143,11 @@ export function computeFabricCost(input: CostInput): CostResult {
   const yarnValues = input.yarns.map((yarn) => {
     let downstream = 1
     for (const fee of input.fees) {
-      if (fee.group !== "yarnDye" || yarn.yarnDyed) downstream *= 1 + fee.loss / 100
+      if (fee.group === "yarnDye") {
+        const flagged = yarnFeeBasis(fee) === "twist" ? yarn.twisted : yarn.yarnDyed
+        if (!flagged) continue
+      }
+      downstream *= 1 + fee.loss / 100
     }
     return yarnPricePerKg(yarn.price, yarn.priceUnit, input.fxRate) * yarn.ratio / 100 * downstream
   })
@@ -160,6 +184,7 @@ export function computeFabricCost(input: CostInput): CostResult {
   return {
     grPerYd,
     dyedSharePct,
+    twistedSharePct,
     yarnPerKg,
     feePerKg,
     netPerKg,

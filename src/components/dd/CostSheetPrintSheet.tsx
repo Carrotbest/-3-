@@ -46,8 +46,8 @@ export function CostSheetBody({ doc }: { doc: CostSheetDoc }) {
     </Block>
 
     <Block title="원사">
-      <table className="cs-print-table"><thead><tr><th>표기</th><th>성분</th><th>투입%</th><th>단가</th><th>단위</th><th>선염</th><th>$/kg</th><th>비중%</th></tr></thead><tbody>
-        {input.yarns.map((yarn, index) => { const line = result.lines[index]; return <tr key={`${yarn.name}-${index}`}><td>{value(yarn.name)}</td><td>{describeSpec(yarn.spec)}</td><td>{number(yarn.ratio, 1)}</td><td>{number(yarn.price, 2)}</td><td>{yarn.priceUnit}</td><td>{yarn.yarnDyed ? "Y" : ""}</td><td>{number(line?.perKg ?? 0, 2)}</td><td>{number(line?.sharePct ?? 0, 1)}</td></tr> })}
+      <table className="cs-print-table"><thead><tr><th>표기</th><th>성분</th><th>투입%</th><th>단가</th><th>단위</th><th>선염</th><th>연사</th><th>$/kg</th><th>비중%</th></tr></thead><tbody>
+        {input.yarns.map((yarn, index) => { const line = result.lines[index]; return <tr key={`${yarn.name}-${index}`}><td>{value(yarn.name)}</td><td>{describeSpec(yarn.spec)}</td><td>{number(yarn.ratio, 1)}</td><td>{number(yarn.price, 2)}</td><td>{yarn.priceUnit}</td><td>{yarn.yarnDyed ? "Y" : ""}</td><td>{yarn.twisted ? "Y" : ""}</td><td>{number(line?.perKg ?? 0, 2)}</td><td>{number(line?.sharePct ?? 0, 1)}</td></tr> })}
       </tbody></table>
     </Block>
 

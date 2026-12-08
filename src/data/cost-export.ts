@@ -156,7 +156,7 @@ export async function exportCostSheetWorkbook(doc: CostSheetDoc): Promise<Blob> 
     put(`I${row}`, line?.perKg != null && yarn.ratio ? line.perKg / (yarn.ratio / 100) : null)
     put(`J${row}`, yarn.ratio)
     put(`K${row}`, line?.perKg ?? 0)
-    put(`L${row}`, yarn.yarnDyed ? "선염" : "")
+    put(`L${row}`, [yarn.yarnDyed ? "선염" : "", yarn.twisted ? "연사" : ""].filter(Boolean).join("·"))
   })
   put("J15", yarns.reduce((sum, yarn) => sum + yarn.ratio, 0))
   put("K15", yarns.reduce((sum, _yarn, index) => sum + (lines[index]?.perKg ?? 0), 0))
