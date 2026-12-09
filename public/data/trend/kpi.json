@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-08T07:12:54+00:00",
+"generated_at": "2026-12-09T05:13:12+00:00",
 "cards": [
 {
 "metric": "buyer_revenue_anf",
@@ -3419,7 +3419,7 @@
 "period_end": "2026-07-31",
 "prev": 5.9,
 "yoy": 5.9,
-"stale": false
+"stale": true
 },
 {
 "metric": "buyer_operating_walmart",
@@ -3505,7 +3505,7 @@
 "period_end": "2026-07-31",
 "prev": 25.2,
 "yoy": 28.8,
-"stale": false
+"stale": true
 },
 {
 "metric": "buyer_inventory_walmart",
@@ -3591,7 +3591,7 @@
 "period_end": "2026-07-31",
 "prev": -1.6,
 "yoy": 6.7,
-"stale": false
+"stale": true
 },
 {
 "metric": "usdkrw",
@@ -4083,6 +4083,41 @@
 "news": {
 "costco": [
 {
+"d": "2026-12-08",
+"t": "Costco Wholesale의 1분기 회계연도 수익은 제한된 상승 잠재력을 가지고 있다고 Oppenheimer는 말합니다.",
+"o": "Costco Wholesale's Fiscal Q1 Earnings Have Limited Upside Potential, Oppenheimer Says",
+"u": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxQMGE0MldhSG5kVVhKNDFoOS02elNzUTJDc1IyMDFOVXZrUXF1djhaZkxTNlVmSFhSU2hSMHRVak90RjlrbEp4anowY2N3ZmYzaEtrNE01SE9ZMHpsa0wyM0JEenlsSHIxS0dYRmtYeFdWaUg3cmJUeUVHWk5lSHY4cHB1QlpoX1E4TkY1N2g3RmFQN0hkd2tTOGFGMmVMWmVyTHN3NUUyT0lpUndDSjVSUThRZjBVMWY0bkVOZERJODVLeDAyVXRrby1vREZ4NUJTX2RR?oc=5",
+"m": "바이어 · Costco"
+},
+{
+"d": "2026-12-08",
+"t": "Costco Wholesale(NASDAQ:COST), Adobe(NASDAQ:ADBE), Ciena(NYSE:CIEN) 또는 SailPoint(NASDAQ:SAIL) 중 이번 주 상위 4개 수익 보고서 중 투자자에게 가장 높은 기준을 제시하는 것은 무엇입니까?",
+"o": "Which of the Top 4 Earnings Reports This Week Carries the Highest Bar for Investors: Costco Wholesale (NASDAQ:COST), Adobe (NASDAQ:ADBE), Ciena (NYSE:CIEN) or SailPoint (NASDAQ:SAIL)?",
+"u": "https://news.google.com/rss/articles/CBMiqAJBVV95cUxQejNHWnhfaWlGdUdIODMtLW8wdDNOODJnaXlZZFJoZWhLb3pFX2tnX2hfVDJUNU12QVM3cURuU3AwS3hYSEN0MGphYmxjOV9SVDctS1d6X0ZweHBHa2JKUEpHN3Bkbk80V1VJYnJHU2ZzZC1kVVdod0Q0cVNPOFBWM2pRYktQbzFlY0cyZUFGcjJTYTN3a2NkR3ptdTBFVmlXLXFacWdfMWY4U2tYSlJGSG90Mi1sQ1NhWExaWHp3UDBHZjZxbVEyMnM4cXZydW5fZ1J5eXFVekM2VDZjV3Q2MXd0b2tTMVBHU1cwUHF0RjVmZlpWM3BQYVl5b25ral9TZEpHTnJ2OXUxbS01N1VtOGRxVUVoZF95RTQtLXRTRnJYZVFGTkpEcw?oc=5",
+"m": "바이어 · Costco"
+},
+{
+"d": "2026-12-08",
+"t": "Costco Wholesale(NASDAQ:COST), Adobe(NASDAQ:ADBE), Ciena(NYSE:CIEN) 또는 SailPoint(NASDAQ:SAIL) 중 이번 주 상위 4개 수익 발표 중 투자자의 기대치가 가장 높은 것은 무엇입니까?",
+"o": "Which of the Top 4 Earnings Releases This Week Sets the Steepest Expectations for Investors: Costco Wholesale (NASDAQ:COST), Adobe (NASDAQ:ADBE), Ciena (NYSE:CIEN) or SailPoint (NASDAQ:SAIL)?",
+"u": "https://news.google.com/rss/articles/CBMirwJBVV95cUxOM2QxemY2VlUyYWVJMU5pZGFSdGZ2NDVCdnRRZWtfSGtDb0d4c3BqSE9GOFRuN0RaZmcwY3VMRXpsRkVjNTVFNUFtWVdjRlctR1Q0UGpIVzI1R2NsSHg5SUpoSnVWZ0tFVmRBdE5LVmlrZW1ZaDNDWlRUM2dRVnhRWGtQZTFMTkZYc1JqMl94YVBESWsxa0xOd3A1YkpEaDN3clNnRDA4NFMxQlJmcWlab2J0eU1xaDdCSDJvOWNWSWdSOU5MSWI5N3ZJVXBlZEtuVGlRd01CVlFfbUpsRVlPOTVoVGV4MVg4QnRIZEZSdVRELUktR09Wb2tOT0FudzFtak5HcXV1Tm9KdEtMZmJiOUljQlJZZmhWdnk5a0RCZUwzTWh6TTF0WlZuRzVpX3M?oc=5",
+"m": "바이어 · Costco"
+},
+{
+"d": "2026-12-08",
+"t": "Costco 주식은 12월 10일 수익을 앞두고 기록에 가까운 거래를 기록했습니다.",
+"o": "Costco Shares Trade Near Records Ahead of December 10 Earnings",
+"u": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1TZ3dvaVZsRDZaYTl6V0UwV29nMFhWMmVsT3FCQVBKelRDTFhtenM2RVhPYTFfUnI2eXFlTFNCaThXTkN4Tl8zMFI2XzBlVTVPeE1XdFBjYzVGcF9KaXFsVnNrcnItY0dsRkRYRTBWQ3JWY2xXaTJZ?oc=5",
+"m": "바이어 · Costco"
+},
+{
+"d": "2026-12-08",
+"t": "Broadcom(NASDAQ:AVGO), Adobe(NASDAQ:ADBE) 또는 Costco(NASDAQ:COST) 중 시장에 가장 큰 비중을 차지하는 상위 3개 Fed 주간 수익 보고서는 무엇입니까?",
+"o": "Which of the Top 3 Fed Week Earnings Reports Carries the Most Weight for Markets: Broadcom (NASDAQ:AVGO), Adobe (NASDAQ:ADBE) or Costco (NASDAQ:COST)?",
+"u": "https://news.google.com/rss/articles/CBMiggJBVV95cUxPeHRPS21tZTNVbS1OX212bjNtb1ZaTmNmS25JeTRieVFjY01kRWFBTTVmMnpkQmJpSkpDdllkLWY1MUMxb2lxQWJzdDFzR0Z2cG5nZzJjcU5hYUFFRzVUdmlnSXhGUFBTWlA4VmZoTmlqX1dUWGtfWG1wVG9iWWs0WnJkd0llZm9BVS0zOGo1Tmx0OHZVRWx3bGhqY3Jqa0JnZUFsLVR6Q2JDV1ZqbjF5OU1aTVgxSVY5cnBpVHAyczNDUkRoQmZCVG1TWS1RbFJnR2JyUjFQdllHU25yNzFUXzBsTklSd1JzeHdWaW1ONFprS2NBT2NuTVRmUnpIYzUxekE?oc=5",
+"m": "바이어 · Costco"
+},
+{
 "d": "2026-12-07",
 "t": "Costco(COST) 1분기 실적에 대한 단서를 찾고 계신가요? 주요 지표에 대한 월스트리트 전망 살펴보기",
 "o": "Seeking Clues to Costco (COST) Q1 Earnings? A Peek Into Wall Street Projections for Key Metrics",
@@ -4101,41 +4136,6 @@
 "t": "Costco의 1분기 동점포 매출이 수요 증가에 힘입어 11% 증가",
 "o": "Costco's Q1 Comparable Sales Improve 11% as Demand Gains Strength",
 "u": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOLUNXZkF2N0ZVbkg4RjIzOG03SnRwclo0TkpoZ3dTNjUtUkVFZ1NzOG9CY1c5aVFyRllrem5DazVDd0JjdnUzdnlVeGtldUY4TEhMckVZRFk4clZycExMYmVQNVZSOEE4TlRDSkp3a2RzN05uU1JYdGtLVktkRkNVUTlTbXVTRjJfelRnQjBoUjZtTzFYWWlRVVc2R0pUSVhWeUhfbVk1SDR0YWVVUHV1THkxc0N3aU5tTXQ0Zg?oc=5",
-"m": "바이어 · Costco"
-},
-{
-"d": "2026-12-07",
-"t": "Broadcom 및 Costco보다 더 큰 실적 변동을 예상하는 7가지 주식",
-"o": "7 Stocks Priced For Bigger Earnings Swings Than Broadcom And Costco",
-"u": "https://news.google.com/rss/articles/CBMiO0FVX3lxTE92TFg3alpZdDUwZGt0b2pncmc5WEp0QmplWFQzYU5oY2xqOGVBMU1ab196ZmlBUGVGV0lN?oc=5",
-"m": "바이어 · Costco"
-},
-{
-"d": "2026-12-07",
-"t": "Costco 소매업체가 1분기 실적을 발표할 예정인 가운데, 코스트코(COST) 주가가 가치 평가 테스트에 직면하다",
-"o": "Costco Stock (COST) Faces Valuation Test as Retailer Heads into Q1 Earnings",
-"u": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPdEMtaVd6ZllEWkZFN2JkT2ZKbGE2OVdlc2lGMnRDWVRHQVdDNzFQTmJ6WHozVFZQUW9CM1R3S3pRbW1FMnE2VTg3YU40TjRzajlVTkNTbG52VUVfV29lallUSGV0elFmVndqeHdrcFpfUWl6eHlQUWc0bWp2cXl6NDg4RGt2U0NlTUtjS2RVSzVHM1pNUHlHdXpwM1A3aDB6aXZXdmp3?oc=5",
-"m": "바이어 · Costco"
-},
-{
-"d": "2026-12-07",
-"t": "Costco 주가가 53배의 수익으로 사상 최고치에 근접했습니다. 목요일 전에 차익을 실현할 때가 되었나요?",
-"o": "Costco Stock Is Near a Record at 53 Times Earnings. Time to Take Profits Before Thursday?",
-"u": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQbmNZQ3JzVlBKbS1fWWp5RkIwZ0hHNXpHZjYwbU50Z1RDaWZIOTFkNGVIc3VBNE9qSW5QMXlWLTY4ay1JSmZBLUxkc2JYN1I1SXVDOGN2NzhTQlFIeDB5bnltcmV4ZEE1NE5vQkdQdFVmdmFkVUNGUUJOYmtpemp1ZUlsSjJ0Zm5kYjNJQWZWZm9FbDhBZUNpYm83WHZfWWhYSnU5c3RNeWJ4Wm9icTNLV2hxZDdpczNJT190V0lTS09QNEtIbUtWcjFudw?oc=5",
-"m": "바이어 · Costco"
-},
-{
-"d": "2026-12-07",
-"t": "Costco 주식, 실적 발표를 앞두고 월스트리트에서 중대한 시험대에 오르다",
-"o": "Costco stock faces a major Wall Street test ahead of earnings",
-"u": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQQlFnOXdPS3hzMFdsUDZQWXhzQW1sdDJiVGMwQlU2UFplWVVpTGVRd1BvXzExSVNaSjFKY3YxZ3k1SjVLbTV0THQ0RmFQaVhvTExQdjhwTldkQnVGbTkwLVQ2Ul9NWWRsdW83bmxWRU1wMFFjWUZvcmZzS1FWOFAzbmRiYU9wOUYyaDM3a1NXUTBYLWJvSXJOak5aUGl2NU1xdWc?oc=5",
-"m": "바이어 · Costco"
-},
-{
-"d": "2026-12-07",
-"t": "실적 전망: 2026년 말을 앞두고 Broadcom, Costco 실적 발표 예정",
-"o": "EARNINGS PREVIEW: Broadcom, Costco to report as 2026 nears end",
-"u": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOU0dGRzg0aVhydGdXQllaVU8wdGNZQzlqNy1lUGc2NVFja3hDZmF5cGxlNDhacXA4MjRtMER5dUVybTFmdFNHOEFVaEp2MnR6cnBmWVJKVEJ4R3JZOFV4VUdyMTA3azFLZlRFMElMQnJTQWREVUV6d3V3SHBmRTQ2eVJudjExYjhzQlVNZkpfT3NEZnJ3VkRPNFFMOW9pSVhibmJ3WWFkQnZ3Zw?oc=5",
 "m": "바이어 · Costco"
 }
 ],
@@ -4160,6 +4160,13 @@
 "o": "Black Friday PS5 and PS5 Pro deals: Check inventory at Amazon, Walmart, Target, and Best Buy",
 "u": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOUDhsSFlHdlFVQmV0bk9lQWYyOWxOTlNQMENaczZzcWRMQ1ZLaW9hdm8zUXpqd3JlVWlvMkpmQ25XZVBMSlY5cHU4cWZiWXdkdlowZEJPZFNQLUhwSWJ1dXJseXBjNVVzazNianI3d01lNUMtd3lMalotamVKbmJ0SjV3cFVEaHQzUmltcQ?oc=5",
 "m": "바이어 · Walmart"
+},
+{
+"d": "2026-11-27",
+"t": "쇼핑객들은 트럼프의 관세 지불을 도왔습니다. 현재 Target, Best Buy 및 Kohl's는 3억 8,700만 달러의 환불을 예약하고 있습니다.",
+"o": "Shoppers helped pay Trump's tariffs. Now Target, Best Buy, and Kohl's are booking $387 million in refunds",
+"u": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPMkFaVUNOZUJVOTNOMG5SUlZub2JGWVVhX3ZORnRZT2dYZzgxSUxjMXN0eDA3OHhHWG5lVWxpeWJESUt3czd3RzloMmVfOGtJMzA3bnZ4SUp5OTBCSnJXZnU0NklQcnRUQ1dGaTJIUFdkcEpWMEt6c3FRZVo0ODdOMHBHcw?oc=5",
+"m": "바이어 · Kohl's"
 },
 {
 "d": "2026-11-27",
@@ -4188,16 +4195,16 @@
 "o": "Target Reports Q3 2026 Earnings Surge to $1.211 Billion Amid Strong Sales Growth",
 "u": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxObXdrWHJtUWV2ZzBIZmZFcXJNNzVOUjlaNGdUeHBUM2dLNW4wSU1qQmMwMl96cmQ2dlVONXpseFZ2NkRLQVRXV2VJLTVvUkdFVmNMaEpfTVVLcEJLd3FBbXlnNHN0cmZsUnlLN1l5ZHZFMmJ2WkxSZTdzV1VWN2tsNElGMDhlNVAxMFFYS0xFcjdtbVF1WlR0eDhKV2tyT1MyWmJNbHRBNmFaNkZDR1JfVTlUZVMzcTl6MnV2TGJoX1hQclE?oc=5",
 "m": "바이어 · Target"
-},
-{
-"d": "2026-11-22",
-"t": "Target 빛나고 Walmart는 괜찮음: 두 소매 거대 기업이 3분기 실적에 대해 분할 - TalkMarkets",
-"o": "Target Shines, Walmart Merely Fine: Two Retail Giants Split On Q3 Results - TalkMarkets",
-"u": "https://news.google.com/rss/articles/CBMiO0FVX3lxTE54MGE4dzFValZIbkJtQlFpN05NcFhyM0gzNjRCMEh5eWM3SUZ3Y0RCeExsbmJHUW01TS1J?oc=5",
-"m": "바이어 · Walmart"
 }
 ],
 "amazon": [
+{
+"d": "2026-12-08",
+"t": "아모레퍼시픽, 美 아마존서 일리윤·미쟝센 매출 약 6배",
+"o": "아모레퍼시픽, 美 아마존서 일리윤·미쟝센 매출 약 6배",
+"u": "http://www.ktnews.com/news/articleView.html?idxno=150768",
+"m": "한국섬유신문"
+},
 {
 "d": "2026-12-07",
 "t": "누니, 美 아마존 블프 매출 3배로…판매량 2.4배↑",
@@ -4246,13 +4253,6 @@
 "o": "Amazon India’s Online Export Sales Hit $27 Billion, Eyes $80 Billion by 2030",
 "u": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOVnNVbldQdlh4NTNKTFgxZTdIb01UdFBodnVZbjBPbk1vQUNQQmRhekRTeE80MEFlR0ltQ2ZzQnI4RzlYQ3RLUy1VTG9qNzlwSEVFbU5rYmtJeFowMV9hU2ZLVkhKN3hEbmdoOVhrNjN3S0MyTVE2czF0QmNsT3ZOd29WRk5oWDZrcjhRTHpaNy1DaHBjT1lvRVpDbHVVRnN6eTdHLWllQTREWlZSUzVWTw?oc=5",
 "m": "바이어 · Amazon"
-},
-{
-"d": "2026-11-19",
-"t": "인디뷰티 서울, K뷰티 해외 진출 웨비나 개최",
-"o": "인디뷰티 서울, K뷰티 해외 진출 웨비나 개최",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=150310",
-"m": "한국섬유신문"
 }
 ],
 "pvh": [
@@ -4373,6 +4373,20 @@
 ],
 "nike": [
 {
+"d": "2026-12-08",
+"t": "투자자의 날, Nike 주식은 2분기 실적에 앞서 장기 매수세임을 보여줍니다(NYSE:NKE)",
+"o": "Investor Day Shows Nike Stock Is A Long-Term Buy Ahead Of Q2 Earnings (NYSE:NKE)",
+"u": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNejRHRE9Ia1E4ZEoxdGdFSWNsNl9HaEtCc0JQeE9mNmRwNUZEZ2dvVTd3TWhEaHNRM2Q0MzFoOUk0VmhwdDNTMU52WXdUMEQ0X3BzX0o1aTRjbDlGMnNNcUdNeGhxOUt4eHdWZHpRdnUxdXg3cDBFaGg1YlZVd21IOTlvWWxZVFVfU1dITFNNdnZWSGFUbTdpVDlxLTlsZmVlaXRFV1BhSUV2YWY3TF9r?oc=5",
+"m": "바이어 · Nike"
+},
+{
+"d": "2026-12-08",
+"t": "Nike 2분기 실적 미리보기: 중국 판매 부진이 EPS에 부담이 될 것으로 예상",
+"o": "Nike Q2 Earnings Preview: Weak China Sales Expected to Weigh on EPS",
+"u": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNSVFqLUlJU2FrNHhjVDNFMmdxc0I2ZzJrZUVCRnZtN0pKWHd1ZXFMTm1lSDd1RklRZ0ZuN2MyVGVpenFpTkM0Uzl3T1NQTVBZY0ZaQzVVV2YwRk1RczE2Q21VcGhjOXN3aVZKY2psVEVDX2dhRWh0aFg0TzlZR1EtVlhwRXZtVnBpQmpwZWI0bF9SampIWW4zdmN3ZzhTeTMyb3V2TmVlUkFfVUd5c2o2NFcxS2hFSjJsanNLdW9BZXVhNkxZWmc?oc=5",
+"m": "바이어 · Nike"
+},
+{
 "d": "2026-12-07",
 "t": "Nike, 2036년까지 카타르 대표팀 의류 계약 체결",
 "o": "Nike signs Team Qatar apparel deal through 2036",
@@ -4412,20 +4426,6 @@
 "t": "철권 x Nike 의류 컬렉션 12월 18일 출시",
 "o": "Tekken x Nike Apparel Collection Drops December 18",
 "u": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQWHFPZF9ILWVpWlQ1SU1MdVRCTlFQSVdPSmlobkJ1WExQYWNsZ1A2b2hsaEV3amhHR1pQQlZ1VlhNUEtpb3g3RzExeDdKRVRCUXFialM5RlZxemlsTjN4NkFiNmd6eF9vbVA1YkI4R0ZKaF9FOTZQQTZuZmhxNWZuQS1TVQ?oc=5",
-"m": "바이어 · Nike"
-},
-{
-"d": "2026-12-02",
-"t": "Nike 2분기 실적 미리보기 및 기술적 분석",
-"o": "Nike Q2 earnings preview and technical analysis",
-"u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOeGNncXg0MU83c05rTmpzS0g1OXZ3dzhGX3QxVmhBRUpOQ2RveXRTU25rbHMtTXdIN0YzOERHNWZ3cGV5VHVBSXVWV2UxcEd0dlhFNzE5MTBQellRVjhtVzNmVmdWUUhxa29tNE5jYXRBenVpdWxoLU5pUDc3c25Dd2ExRGNsNW1xd1RlbVFDRmVCUWR4VDY3eXh0WTRyWmU2bW1jNWU3ODlZdWpW?oc=5",
-"m": "바이어 · Nike"
-},
-{
-"d": "2026-12-02",
-"t": "Nike, Tekken King 의류 컬렉션 출시",
-"o": "Nike Drops Tekken King Apparel Collection",
-"u": "https://news.google.com/rss/articles/CBMifkFVX3lxTE5PZUJoZEdfdW1RSG1BS3dlRFlSNmlRN01MUWFsVWlSRXlkZy1Pa3ZlMF9oZjZHZHg0dHlhWlhJeGlwelExN3V3Q0dSLU5tbHlxTThrWUVTQXZoOEZuUXpkYlJFdFB4TUZrbUhUREthRkZPa3ZrSFRSMkVLZzhqUQ?oc=5",
 "m": "바이어 · Nike"
 }
 ],
@@ -4489,6 +4489,13 @@
 ],
 "aeo": [
 {
+"d": "2026-12-07",
+"t": "American Eagle (AEO) 2026년 3분기 실적 통화 기록",
+"o": "American Eagle (AEO) Q3 2026 Earnings Call Transcript",
+"u": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPWlFYZkp6NS1fak10UlUyUHB6TmhqVlFZUzhHZ1h4cVgyLWFUTzJ2OTNnX3FBbHE2UnBCejBUV0xyQ0wtc3NUbkdlZWt2b3FIREpOQzVnMXlwNGc5bW5TNl85Zy01dENGbVpSYWQ3U0pQM2pfODdQWnVFUWdMMnJwR050ZmhjeE5NSGZadEQ4amh6YmotS3FSVlFxY2FTM1JJMkVPc1NLVzBJUGVUWS1V?oc=5",
+"m": "바이어 · American Eagle"
+},
+{
 "d": "2026-12-04",
 "t": "American Eagle Earnings Call은 성장과 과제를 강조합니다.",
 "o": "American Eagle Earnings Call Highlights Growth and Challenges",
@@ -4525,23 +4532,16 @@
 },
 {
 "d": "2026-12-03",
+"t": "American Eagle Outfitters, Aerie 급증으로 3분기 매출 5% 성장 보고",
+"o": "American Eagle Outfitters reports 5% Q3 sales growth as Aerie surges",
+"u": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOOUVhYXpjT3NUOHl1SGFhSzVSaDNoZzRycktydUNvTElZY2FiU1FudGxhR1I0b2lWVDZxRWNsalpJVkNIS3dQbnlFQnpiTktyTFFEYlZwc1lheXhMMmpRWnlqMUFRX3pZczZ3NzU4eDhKczVKRE1sRGc5cllHS3k2UUJUWjhQTjhDcjJkR3FHSzFZQVdiTHk3NHhELUFRaHVBelYwRUs1V1ZfMGhjZFF5Qk9sbkhoZw?oc=5",
+"m": "바이어 · American Eagle"
+},
+{
+"d": "2026-12-03",
 "t": "American Eagle Outfitters, Aerie Comps 18% 상승으로 3분기 매출 5% 증가",
 "o": "American Eagle Outfitters Posts 5% Q3 Revenue Growth as Aerie Comps Climb 18%",
 "u": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNTVBiZWlHYmxsd0hST0Radl85cnRLZU1wOThiMl9YSkU1RHFYM0hVY0ctbjM3SElJdkxwTkRfUG41a2VkSW9YcVpYejBrTWQ1b1BWNURJRjNKblpBVmlUb2liYUlwY3FqQ2sxRzRnRS1RZ2hzbExsVHl5NUJGUExaaVZn?oc=5",
-"m": "바이어 · American Eagle"
-},
-{
-"d": "2026-12-03",
-"t": "American Eagle Outfitters 회계연도 3분기 실적 감소, 수익 증가; Shares Drop After Hours",
-"o": "American Eagle Outfitters Fiscal Q3 Earnings Fall, Revenue Rises; Shares Drop After Hours",
-"u": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPQVVPUlNaWnFDazViNnRmWGhNYWRoU2N2RzdMcjBMTWNoLXVmTGtxZHBGMWpDcmNEZ19Ya1cyQXhoNGFPMmp0cXM3WFdSQWE2ZVA5N2Z4d0hfRklzTjlGMnBSZVZnRkczLXhNYmhEZWVDUVpRN0doSzdMTzVaVzFMMnZ3ZVhsTGxQWVpTTUpUTmlVcHRYVkZ0MEFxTVNjdU5aVEZPQWs5TVl4cDFUUlliT3pKODQ?oc=5",
-"m": "바이어 · American Eagle"
-},
-{
-"d": "2026-12-03",
-"t": "American Eagle Outfitters, Inc. 2026년 3분기 - 결과 - 수익 보고 프레젠테이션(NYSE:AEO) 2026-12-02",
-"o": "American Eagle Outfitters, Inc. 2026 Q3 - Results - Earnings Call Presentation (NYSE:AEO) 2026-12-02",
-"u": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQNC1PaTJqdDFScklWWF9Ma1BvWFQxX3NLMHlJYjZabmNYVkxJM2pYbG5fM1NXVWpfN0J6RGQtUkprN1ZoazZnYk10c2xJVkJoQkZBei02aWxWb1oza0FSdUNDd0hpNGx6MFgzUkI1bVVNeXFXZjFmWHNwNk4wQ0F2ODB4OXpyb2dxNkF6UmotNXpMajVXZl9Lb0ZGSzgxMWk2ZldNaEJDT2xaTzFCQzhNSUVYSQ?oc=5",
 "m": "바이어 · American Eagle"
 }
 ],
@@ -4663,6 +4663,13 @@
 ],
 "kohls": [
 {
+"d": "2026-12-08",
+"t": "Kohl's Corporation Shs 무후원 브라질 예탁 영수증 Repr 1의 수익 대비 가격",
+"o": "Price to earnings forward of Kohl's Corporation Shs Unsponsored Brazilian Depositary Receipt Repr 1",
+"u": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNWkNCLXFvTXpFTWxWTThFaVY2VmsyR0N3X0lvWmFwQXBXdGVscmFFbkFFS1lfNmRUNW1uelpIMVdobHdGN0pmTlYxZXlLX21DdUJQdzlpVVRYZlRMSmlhbk9oZ2k3ZWx4aWs3d0lXOXZiMFhLallwVng2b3VIdm9LZU55SnFvQnFnNm1fTVlKODJQN0hYTjdhczJSS2U0SjBBdUJkcWlMdjdOZw?oc=5",
+"m": "바이어 · Kohl's"
+},
+{
 "d": "2026-12-03",
 "t": "Kohl's 2026년 4분기: 매출 $36.4억, EPS $2.15 — 10-Q 요약",
 "o": "Kohl's 4Q 2026: Revenue $3.64B, EPS $2.15 — 10-Q Summary",
@@ -4691,6 +4698,13 @@
 "m": "바이어 · Kohl's"
 },
 {
+"d": "2026-11-27",
+"t": "쇼핑객들은 트럼프의 관세 지불을 도왔습니다. 현재 Target, Best Buy 및 Kohl's는 3억 8,700만 달러의 환불을 예약하고 있습니다.",
+"o": "Shoppers helped pay Trump's tariffs. Now Target, Best Buy, and Kohl's are booking $387 million in refunds",
+"u": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPMkFaVUNOZUJVOTNOMG5SUlZub2JGWVVhX3ZORnRZT2dYZzgxSUxjMXN0eDA3OHhHWG5lVWxpeWJESUt3czd3RzloMmVfOGtJMzA3bnZ4SUp5OTBCSnJXZnU0NklQcnRUQ1dGaTJIUFdkcEpWMEt6c3FRZVo0ODdOMHBHcw?oc=5",
+"m": "바이어 · Kohl's"
+},
+{
 "d": "2026-11-26",
 "t": "Kohl's Corporation 2026 Q3 - 결과 - 실적 발표 프레젠테이션(NYSE:KSS) 2026-11-26",
 "o": "Kohl's Corporation 2026 Q3 - Results - Earnings Call Presentation (NYSE:KSS) 2026-11-26",
@@ -4703,23 +4717,23 @@
 "o": "Kohl's Returns to Sales Growth After Four-Year Slump",
 "u": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9zVlUwcUxvZnllc3hIYm9kLVNPRS00SDFQLXZLcXNxaTNOODBSYVV6RkRrOFp2ZGxfZzM1c1NGOUczSXNqaTRaWHIyQ1RXd05ncVNFdmxObHJBNF8tbEtlLU93MlRTN3c?oc=5",
 "m": "바이어 · Kohl's"
-},
-{
-"d": "2026-11-25",
-"t": "Kohl's 비교 매출은 ​​지난 분기 0.9% 하락 후 1.2% 상승했습니다. 변경된 사항은 다음과 같습니다.",
-"o": "Kohl's Comparable Sales Rose 1.2% After Falling 0.9% Last Quarter. Here's What Changed.",
-"u": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxPYmJBVkVFT09rYzhVZnllZ2tLaUVhTDdoUWVyTC1OaGFnV2xsU0lzYU1BREZhMmRnOGo1OHdGZU5TMXJIbTdxalduallwLTExckxNWTM5T19JZEw3SkpqZF9tLWJsbGFZSGtfZUl6THBXZFZ3NU9XaWh2a25vTDJtUFM5bDBlQXYzQi1oSG9EZHFpSk82aUNXT3dvYzRDX2d5YUJDa0dtS2F0c0oyRy1NOXI0cGJrSXIySXE1X1o4Q1J2NU5ubnA4ZzBDZkc2Z3k3aXFxM0hBVk1NclQ3T2hkSndVdGNQSDl0WFNFNVJON0ZXVGFBcEE?oc=5",
-"m": "바이어 · Kohl's"
-},
-{
-"d": "2026-11-25",
-"t": "Kohl's는 3분기 이익이 2억 5400만 달러에 도달하면서 매출 성장으로 돌아섰습니다.",
-"o": "Kohl's Returns to Sales Growth as Q3 Profit Reaches $254 Million",
-"u": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1EUy1OUGZMcWF2bWFGeWMzQ2lpMkkyb3ZLc01PckdveV9jTVMzNmVtNXhRU01kTGhuR3FYclNqNllNb3RIaVRqOEwzWVl1X0trenFnTWF5c1Jyd3NnM1Ewbzkxdw?oc=5",
-"m": "바이어 · Kohl's"
 }
 ],
 "walmart": [
+{
+"d": "2026-12-08",
+"t": "Walmart 매장 내 매출이 다시 하락했습니다. 그렇다면 어떻게 매장이 온라인 판매를 17% 증가시켰을까요?",
+"o": "Walmart's In-Store Sales Fell Again. So How Did Its Stores Power a 17% Jump in Online Sales?",
+"u": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNT3lCSzZxczFnb1JyMzhheEg3VWptdlJjT1NCMmVFbHY5Ry1jcGIxLWxfQ0FKZkJqZENxTmRzV2Izb2YtQjNWMU93ZFBsMG9ONFZvSUdXSUdxc1loX0NMSjhPcU5LSnFkNzBmdUEyQ1VuTWY3TzhKQ2dnTmxWYXJoMVhyX1JLeTlncTJvUHFZNHFFcXpwdllDc3F2Yk8?oc=5",
+"m": "바이어 · Walmart"
+},
+{
+"d": "2026-12-08",
+"t": "Walmart Inc Shs Cert Deposito Arg Repr 0.0555555 Sh – BCBA:WMT의 앞으로 수익 대비 가격",
+"o": "Price to earnings forward of Walmart Inc Shs Cert Deposito Arg Repr 0.0555555 Sh – BCBA:WMT",
+"u": "https://news.google.com/rss/articles/CBMingFBVV95cUxNYWRzdENBU2VwbU8zdU1Rd01ORlBzT2NiczJhV3VCRF9Ob05IUHYyalNXVmI0d1RKU0szNVdlU2x5ZzE0dmc4Ujd1dy12bU0wLWZoMmMwLTU2YVRoeVctNFZpV0RnUy1oV01jakxZUkdfWFFsTTRISUlVb1poTG5aZll6aFNxTUFSX21acnZRVENqUE1uTHZxdGEzT21YQQ?oc=5",
+"m": "바이어 · Walmart"
+},
 {
 "d": "2026-12-04",
 "t": "Walmart 가격 인하, TJX 자금 지원 보너스: 19개 기업이 트럼프 관세 환급금을 지출하는 방법",
@@ -4760,20 +4774,6 @@
 "t": "Walmart 사후 수익: 시장 혼란으로 인한 주가 상승",
 "o": "Walmart Post-Earnings: Stock Helped By Market Turmoil",
 "u": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPTXNRQmhROU9yY0tzTzVKUlVhWHRWUTNKQzF5cVBhRUUzSjdOSWN2WkI5NllLVU1MWmpoRDZlWnI4MWdGMkZLQ3QwNnBQLXpjQWJNYXp3ODdZaTRjZFZXQ2FnSlFUb2hONm9vZTA5djg3clpQb3ZyN0tvWnV5Vm9oRENsb29HdG5vOU1RRzNjX2VlVDhmbWlvSQ?oc=5",
-"m": "바이어 · Walmart"
-},
-{
-"d": "2026-11-30",
-"t": "Walmart(WMT)는 분기별 매출이 5.2% 증가했지만 희석주당순이익은 감소했습니다.",
-"o": "Walmart (WMT) grew quarterly revenue 5.2%, but diluted earnings per share fell.",
-"u": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPSXRLamFoa1prTWVWeVlqZWxNSUZMWjlqWG4yZGFNYnlyeGpuZnpSSHB4TzlZMzlKU2RKbnhjOExDWjdBeXRHQTFkS0g5MW5QTGdIOGtveXhPMF9maUluaVhobUZoSHY0VkxhQ21LcDFDVmI5ZFhMcDRBX0l5LWM1dExCYUpmbDNYcGtzMFROS0JDWl9zWk9naXBFTkdMaENGa1RwUzZR?oc=5",
-"m": "바이어 · Walmart"
-},
-{
-"d": "2026-11-30",
-"t": "Walmart 2026년 4분기: 수익 $1,888.4B, EPS $0.62 — 10분기 요약",
-"o": "Walmart 4Q 2026: Revenue $188.84B, EPS $0.62 — 10-Q Summary",
-"u": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPNnpBRWZqcy1HelZmRTZpUlhrRENhbFhvRW54Uk9GVlUwbHRNS2hQanp6MXFJTXQ0Wkx4U2cxYy1RZlRjZnVEWGluamRHc2xJdy0tSncta1FRZzg4V0QyQk1qZjdKbmVnLTkzY1V0ZkowQ0p3Rzc5N1N3bk9hRXA5RlJ1ZGotSU80cURaUWYzanc4M29ITjdtWkQxcWd2S3BQR1UtcFB4dzNQSFdqZ3NSYTdibjR5dw?oc=5",
 "m": "바이어 · Walmart"
 }
 ],

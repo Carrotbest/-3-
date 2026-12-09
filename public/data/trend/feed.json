@@ -1,23 +1,23 @@
 {
-"generated_at": "2026-12-08T07:12:54+00:00",
+"generated_at": "2026-12-09T05:13:12+00:00",
 "window_days": 120,
 "total": 1500,
 "translated": 1500,
-"filtered_out": 8091,
+"filtered_out": 8165,
 "intake": {
 "source_total": 24,
 "days": {
 "7": {
 "sources": 21,
-"scanned": 682,
-"kept": 284,
-"material": 207
+"scanned": 636,
+"kept": 282,
+"material": 201
 },
 "30": {
 "sources": 23,
-"scanned": 2667,
-"kept": 1024,
-"material": 742
+"scanned": 2729,
+"kept": 1055,
+"material": 762
 }
 }
 },
@@ -25,15 +25,15 @@
 "categories": [
 {
 "key": "MATERIAL",
-"n": 418
+"n": 412
 },
 {
 "key": "RETAIL",
-"n": 398
+"n": 403
 },
 {
 "key": "FABRIC",
-"n": 260
+"n": 259
 },
 {
 "key": "ETC",
@@ -41,49 +41,49 @@
 },
 {
 "key": "CHEMICAL",
-"n": 140
+"n": 145
 },
 {
 "key": "YARN",
-"n": 90
+"n": 87
 }
 ],
 "sources": [
 {
 "key": "한국섬유신문",
-"n": 425
+"n": 431
 },
 {
 "key": "Fibre2Fashion",
-"n": 238
+"n": 240
 },
 {
 "key": "Textile Focus",
-"n": 117
+"n": 119
 },
 {
 "key": "국제섬유신문",
-"n": 112
+"n": 111
 },
 {
 "key": "Ecotextile News",
-"n": 100
+"n": 102
 },
 {
 "key": "Textile Today",
-"n": 100
+"n": 97
 },
 {
 "key": "Innovation in Textiles",
-"n": 89
-},
-{
-"key": "주제검색 · 국내소재",
-"n": 58
+"n": 93
 },
 {
 "key": "Indian Textile Magazine",
-"n": 55
+"n": 53
+},
+{
+"key": "주제검색 · 국내소재",
+"n": 47
 },
 {
 "key": "Knitting Industry",
@@ -91,7 +91,7 @@
 },
 {
 "key": "주제검색 · 신소재",
-"n": 41
+"n": 43
 },
 {
 "key": "Textile World",
@@ -103,7 +103,7 @@
 },
 {
 "key": "Apparel Insider",
-"n": 22
+"n": 21
 },
 {
 "key": "주제검색 · 염색가공",
@@ -128,32 +128,32 @@
 ],
 "tags": [
 {
-"key": "방글라데시",
-"n": 90
+"key": "전시회",
+"n": 89
 },
 {
-"key": "전시회",
-"n": 88
+"key": "방글라데시",
+"n": 86
 },
 {
 "key": "리사이클",
-"n": 58
+"n": 59
 },
 {
 "key": "제직",
-"n": 49
+"n": 50
 },
 {
 "key": "데님",
-"n": 44
+"n": 43
 },
 {
 "key": "바이오소재",
-"n": 33
+"n": 30
 },
 {
 "key": "부직포",
-"n": 30
+"n": 29
 },
 {
 "key": "보온",
@@ -161,19 +161,19 @@
 },
 {
 "key": "나일론",
-"n": 27
-},
-{
-"key": "베트남",
-"n": 22
+"n": 28
 },
 {
 "key": "탄소",
 "n": 22
 },
 {
+"key": "베트남",
+"n": 21
+},
+{
 "key": "스판덱스",
-"n": 18
+"n": 19
 },
 {
 "key": "울",
@@ -184,11 +184,11 @@
 "n": 17
 },
 {
-"key": "환편",
-"n": 15
+"key": "PFAS",
+"n": 16
 },
 {
-"key": "PFAS",
+"key": "환편",
 "n": 15
 },
 {
@@ -216,10 +216,6 @@
 "n": 10
 },
 {
-"key": "효성",
-"n": 10
-},
-{
 "key": "원사가격",
 "n": 9
 },
@@ -228,12 +224,24 @@
 "n": 9
 },
 {
+"key": "효성",
+"n": 9
+},
+{
 "key": "r-PET",
 "n": 9
 },
 {
+"key": "코팅라미",
+"n": 7
+},
+{
 "key": "인도네시아",
 "n": 7
+},
+{
+"key": "리오셀",
+"n": 6
 },
 {
 "key": "DWR",
@@ -244,12 +252,12 @@
 "n": 6
 },
 {
-"key": "리오셀",
-"n": 6
+"key": "난연",
+"n": 5
 },
 {
-"key": "코팅라미",
-"n": 6
+"key": "BCI코튼",
+"n": 5
 },
 {
 "key": "ZDHC",
@@ -260,20 +268,16 @@
 "n": 5
 },
 {
-"key": "BCI코튼",
-"n": 4
-},
-{
 "key": "폐수",
-"n": 4
-},
-{
-"key": "난연",
 "n": 4
 },
 {
 "key": "DPP",
 "n": 4
+},
+{
+"key": "생분해",
+"n": 3
 },
 {
 "key": "케미컬리사이클",
@@ -282,16 +286,12 @@
 {
 "key": "스트레치",
 "n": 3
-},
-{
-"key": "디지털프린트",
-"n": 3
 }
 ],
 "entities": [
 {
 "key": "amazon",
-"n": 10,
+"n": 11,
 "label": "Amazon"
 },
 {
@@ -327,18 +327,6 @@
 ]
 },
 "daily": [
-{
-"date": "2026-11-09",
-"total": 34,
-"by": {
-"RETAIL": 13,
-"YARN": 2,
-"MATERIAL": 5,
-"FABRIC": 7,
-"ETC": 3,
-"CHEMICAL": 4
-}
-},
 {
 "date": "2026-11-10",
 "total": 42,
@@ -647,11 +635,11 @@
 },
 {
 "date": "2026-12-07",
-"total": 45,
+"total": 47,
 "by": {
+"MATERIAL": 13,
 "RETAIL": 11,
 "FABRIC": 9,
-"MATERIAL": 11,
 "ETC": 6,
 "YARN": 3,
 "CHEMICAL": 5
@@ -659,12 +647,23 @@
 },
 {
 "date": "2026-12-08",
-"total": 9,
+"total": 41,
 "by": {
-"RETAIL": 6,
-"FABRIC": 1,
-"MATERIAL": 1,
-"ETC": 1
+"YARN": 2,
+"RETAIL": 15,
+"MATERIAL": 7,
+"FABRIC": 6,
+"CHEMICAL": 4,
+"ETC": 7
+}
+},
+{
+"date": "2026-12-09",
+"total": 7,
+"by": {
+"CHEMICAL": 3,
+"RETAIL": 3,
+"YARN": 1
 }
 }
 ],
@@ -672,63 +671,42 @@
 {
 "tag": "방글라데시",
 "label_en": "bangladesh",
-"recent": 53,
-"prior": 37,
-"delta": 16,
+"recent": 56,
+"prior": 30,
+"delta": 26,
 "weeks": [
 0,
 0,
 0,
 0,
-6,
-15,
+0,
+14,
 11,
 13,
 19,
 11,
 15,
-0
+3
 ]
 },
 {
 "tag": "데님",
 "label_en": "denim",
 "recent": 30,
-"prior": 14,
-"delta": 16,
+"prior": 13,
+"delta": 17,
 "weeks": [
 0,
 0,
 0,
 0,
-2,
+0,
 5,
 7,
 5,
 10,
 10,
 4,
-1
-]
-},
-{
-"tag": "전시회",
-"label_en": "performance days",
-"recent": 50,
-"prior": 38,
-"delta": 12,
-"weeks": [
-0,
-0,
-0,
-0,
-0,
-6,
-26,
-15,
-18,
-12,
-9,
 2
 ]
 },
@@ -736,8 +714,8 @@
 "tag": "제직",
 "label_en": "woven fabric",
 "recent": 30,
-"prior": 19,
-"delta": 11,
+"prior": 20,
+"delta": 10,
 "weeks": [
 0,
 0,
@@ -750,14 +728,14 @@
 8,
 8,
 11,
-2
+3
 ]
 },
 {
-"tag": "추적성",
-"label_en": "traceability",
-"recent": 10,
-"prior": 2,
+"tag": "PFAS",
+"label_en": "pfas",
+"recent": 12,
+"prior": 4,
 "delta": 8,
 "weeks": [
 0,
@@ -765,12 +743,33 @@
 0,
 0,
 0,
+3,
 1,
+2,
+3,
+3,
+3,
+1
+]
+},
+{
+"tag": "베트남",
+"label_en": "vietnam",
+"recent": 14,
+"prior": 7,
+"delta": 7,
+"weeks": [
+0,
+0,
+0,
+0,
 0,
 4,
 3,
-0,
 2,
+3,
+3,
+4,
 2
 ]
 },
@@ -796,27 +795,6 @@
 ]
 },
 {
-"tag": "PFAS",
-"label_en": "pfas",
-"recent": 11,
-"prior": 4,
-"delta": 7,
-"weeks": [
-0,
-0,
-0,
-0,
-0,
-3,
-1,
-2,
-3,
-3,
-3,
-0
-]
-},
-{
 "tag": "렌징",
 "label_en": "lenzing",
 "recent": 10,
@@ -827,35 +805,56 @@
 0,
 0,
 0,
-1,
+0,
 1,
 1,
 3,
 2,
 3,
 1,
-1
+2
 ]
 },
 {
-"tag": "바이오소재",
-"label_en": "bio-based",
-"recent": 15,
-"prior": 18,
-"delta": -3,
+"tag": "캐시미어",
+"label_en": "cashmere",
+"recent": 9,
+"prior": 2,
+"delta": 7,
 "weeks": [
 0,
 0,
 0,
 0,
-3,
-9,
-6,
-2,
+0,
 1,
-6,
-5,
+0,
+2,
+4,
+1,
+2,
 1
+]
+},
+{
+"tag": "탄소",
+"label_en": "carbon footprint",
+"recent": 10,
+"prior": 12,
+"delta": -2,
+"weeks": [
+0,
+0,
+0,
+0,
+0,
+2,
+5,
+6,
+6,
+1,
+2,
+0
 ]
 },
 {
@@ -880,29 +879,29 @@
 ]
 },
 {
-"tag": "효성",
-"label_en": "hyosung",
-"recent": 4,
-"prior": 6,
-"delta": -2,
+"tag": "리사이클",
+"label_en": "recycled",
+"recent": 29,
+"prior": 30,
+"delta": -1,
 "weeks": [
 0,
 0,
 0,
 0,
-1,
-1,
-4,
 0,
-2,
-1,
-1,
-0
+13,
+10,
+9,
+10,
+9,
+5,
+3
 ]
 },
 {
-"tag": "r-PET",
-"label_en": "recycled polyester",
+"tag": "효성",
+"label_en": "hyosung",
 "recent": 4,
 "prior": 5,
 "delta": -1,
@@ -913,9 +912,9 @@
 0,
 0,
 1,
+4,
+0,
 2,
-3,
-1,
 1,
 1,
 0
@@ -926,26 +925,26 @@
 {
 "tag": "BCI코튼",
 "label_en": "better cotton",
-"n": 4,
+"n": 5,
 "first": "2026-11-18"
 },
 {
-"tag": "폐수",
-"label_en": "wastewater",
-"n": 4,
-"first": "2026-11-11"
+"tag": "초임계염색",
+"label_en": "supercritical",
+"n": 2,
+"first": "2026-11-16"
+},
+{
+"tag": "OEKO-TEX",
+"label_en": "oeko-tex",
+"n": 2,
+"first": "2026-11-24"
 },
 {
 "tag": "ESPR",
 "label_en": "espr",
 "n": 2,
 "first": "2026-11-19"
-},
-{
-"tag": "중미",
-"label_en": "honduras",
-"n": 2,
-"first": "2026-11-11"
 },
 {
 "tag": "UV차단",
@@ -990,18 +989,6 @@
 "first": "2026-11-27"
 },
 {
-"tag": "OEKO-TEX",
-"label_en": "oeko-tex",
-"n": 1,
-"first": "2026-11-24"
-},
-{
-"tag": "초임계염색",
-"label_en": "supercritical",
-"n": 1,
-"first": "2026-11-16"
-},
-{
 "tag": "저욕비염색",
 "label_en": "low liquor ratio",
 "n": 1,
@@ -1016,6 +1003,183 @@
 ],
 "articles": [
 {
+"id": "f64865f05b125dd3",
+"d": "2026-12-09",
+"t": "퍼포먼스데이즈, 바이오 기반 염색·가공기술 집중 조명",
+"o": "퍼포먼스데이즈, 바이오 기반 염색·가공기술 집중 조명",
+"u": "https://www.itnk.co.kr/news/articleView.html?idxno=82423",
+"s": "글로벌 기능성 섬유 전시회 퍼포먼스데이즈(Performance Days)가 바이오 기반 염색·가공기술을 내년 3월 전시회의 핵심 주제로 선정했다. 지난 10월 바이오 기반 섬유와 대체 원료를 조명한 데 이어 염색·가공 및 기능성 부여 기술로 주제를 확대하며 섬유산업의 탈석유화 가능성을 모색한다.2027년 3월 17~18일 독일 메세 뮌헨에서 열리는 이번 전시회의 특별 주제는 ‘바이오 기반 성분–원단에서 기능까지(Bio-Based Ingredients–From Fabric to Function)’다. 식물성 자원과 생물 유래 원료,",
+"c": "CHEMICAL",
+"x": "글로벌 기능성 섬유 전시회 퍼포먼스데이즈(Performance Days)가 바이오 기반 염색·가공기술을 내년 3월 전시회의 핵심 주제로 선정했다. 지난 10월 바이오 기반 섬유와 대체 원료를 조명한 데 이어 염색·가공 및 기능성 부여 기술로 주제를 확대하며 섬유산업의 탈석유화 가능성을 모색한다.2027년 3월 17~18일 독일 메세 뮌헨에서 열리는 이번 전시회의 특별 주제는 ‘바이오 기반 성분–원단에서 기능까지(Bio-Based Ingredients–From Fabric to Function)’다. 식물성 자원과 생물 유래 원료,",
+"i": "https://cdn.itnk.co.kr/news/photo/202612/82423_54644_4712.png",
+"g": [
+"바이오소재",
+"전시회"
+],
+"m": "국제섬유신문",
+"r": "국내",
+"v": 13,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"국제섬유신문"
+]
+},
+{
+"id": "a105782c962f9a36",
+"d": "2026-12-09",
+"t": "WEST GLOBAL: 3세대 염색기가 일상 생산을 변화시키는 방법",
+"o": "WEST GLOBAL: How Third-Generation Dyeing Machines Transform Daily Production",
+"u": "https://textilefocus.com/west-global-how-third-generation-dyeing-machines-transform-daily-production/",
+"s": "WEST GLOBAL is a technology-driven manufacturer of textile dyeing and finishing machinery, combining decades of industry expertise with advanced engineering and modern manufacturing capabilities. The company specializes in delivering high-performance, energy-efficient, and process-oriented solutions",
+"c": "CHEMICAL",
+"x": "WEST GLOBAL is a technology-driven manufacturer of textile dyeing and finishing machinery, combining decades of industry expertise with advanced engineering and modern manufacturing capabilities. The company specializes in delivering high-performance, energy-efficient, and process-oriented solutions tailored to the evolving needs of modern dyehouses. Backed by strong engineering expertise and a customer-centric approach, WEST GLOBAL provides comprehensive support to its partners, from initial project planning to full-scale production. In Conversation With Zafer Demirel , International Sales Manager, WEST GLOBAL, Fabric Dyeing & Finishing Machinery Figure: Zafer Demirel , International Sales Manager, WEST GLOBAL, Fabric Dyeing & Finishing Machinery Read the Full Conversation Textile Focus: How do you assess the current state of the global textile machinery market? Zafer Demirel : The global textile machinery market is going through a difficult period. Economic uncertainty and financing conditions are making textile manufacturers more cautious about new investments. During this period, WEST GLOBAL has commissioned more than 50 machines in Bangladesh, and today more than 500 WEST GLOBAL machines are in operation worldwide. Our priority is to help customers keep their initial investment costs down while offering technology that reduces water and energy consumption. In Egypt, we supplied and commissioned all the dyeing machines, dryers and stenters for the first phase of one of the largest Turkish textile investments in the country. We are now working on the second phase. Experience has shown us that sizeable orders can come through at short notice even in a slow market. Our engineering and production teams need to be ready to meet the customer’s schedule when that happens. ",
+"i": "https://textilefocus.com/wp-content/uploads/2026/12/23d8d027-2808-40eb-ad2f-6f74ea3bae86-scaled.jpg",
+"g": [],
+"m": "Textile Focus",
+"r": "해외",
+"v": 14,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Focus"
+]
+},
+{
+"id": "740e8755100d90f4",
+"d": "2026-12-09",
+"t": "제47회 정헌섬유산업상, 이병수·이승구 교수 선정",
+"o": "제47회 정헌섬유산업상, 이병수·이승구 교수 선정",
+"u": "http://www.ktnews.com/news/articleView.html?idxno=150785",
+"s": "섬유산업 발전에 기여한 인물들의 업적을 기리는 제47회 정헌섬유산업상 수상자로 이병수 ㈜부성TFC 부사장과 이승구 충남대학교 유기재료공학과 명예교수가 선정됐다.재단법인 정헌재단(이사장 서민석)은 지난 8일 시상식을 열고 기술부문 이병수 부사장과 학술부문 이승구 명예교수에게 정헌섬유산업상을 수여했다. 기술부문 수상자인 이병수 부사장은 섬유 염색·가공 및 코팅 현장에서 공정 혁신과 신기술 개발을 이끌어 왔다. 복합사와 나일론 스판덱스 원단의 염색 불량을 개선해 품질 안정화에 기여했으며, 투습·방수 습식코팅 기술을 개발하고 양산화에 성공",
+"c": "CHEMICAL",
+"x": "섬유산업 발전에 기여한 인물들의 업적을 기리는 제47회 정헌섬유산업상 수상자로 이병수 ㈜부성TFC 부사장과 이승구 충남대학교 유기재료공학과 명예교수가 선정됐다.재단법인 정헌재단(이사장 서민석)은 지난 8일 시상식을 열고 기술부문 이병수 부사장과 학술부문 이승구 명예교수에게 정헌섬유산업상을 수여했다. 기술부문 수상자인 이병수 부사장은 섬유 염색·가공 및 코팅 현장에서 공정 혁신과 신기술 개발을 이끌어 왔다. 복합사와 나일론 스판덱스 원단의 염색 불량을 개선해 품질 안정화에 기여했으며, 투습·방수 습식코팅 기술을 개발하고 양산화에 성공",
+"i": "http://www.ktnews.com/news/thumbnail/202612/150785_134777_5538_v150.jpg",
+"g": [
+"나일론",
+"스판덱스",
+"코팅라미"
+],
+"m": "한국섬유신문",
+"r": "국내",
+"v": 17,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"한국섬유신문"
+]
+},
+{
+"id": "68643d60e5ade79f",
+"d": "2026-12-09",
+"t": "TBH글로벌, ‘타임아웃’ 파일럿 론칭",
+"o": "TBH글로벌, ‘타임아웃’ 파일럿 론칭",
+"u": "http://www.ktnews.com/news/articleView.html?idxno=150779",
+"s": "TBH글로벌의 신규 글로벌 라이프스타일 브랜드 ‘타임아웃(Time Out)’이 파일럿 론칭 단계에 돌입했다.K-패션 전문기업 TBH글로벌은 타임아웃 공식 홈페이지에 ‘타임아웃 샵(Time Out Shop)’을 오픈했다고 9일 밝혔다.타임아웃 샵은 TBH글로벌과 타임아웃이 협업해 개발한 온라인 판매 플랫폼이다.이번 파일럿 론칭은 내년 2월 글로벌 정식 론칭에 앞서 국가별 소비자 반응과 상품 경쟁력을 사전 검증하기 위한 것이다. 파일럿 기간에는 50여종의 제품을 한정적으로 선보인다. 주요 상품군은 △드롭스(DROPS) 컬렉션 △타임아웃",
+"c": "RETAIL",
+"x": "TBH글로벌의 신규 글로벌 라이프스타일 브랜드 ‘타임아웃(Time Out)’이 파일럿 론칭 단계에 돌입했다.K-패션 전문기업 TBH글로벌은 타임아웃 공식 홈페이지에 ‘타임아웃 샵(Time Out Shop)’을 오픈했다고 9일 밝혔다.타임아웃 샵은 TBH글로벌과 타임아웃이 협업해 개발한 온라인 판매 플랫폼이다.이번 파일럿 론칭은 내년 2월 글로벌 정식 론칭에 앞서 국가별 소비자 반응과 상품 경쟁력을 사전 검증하기 위한 것이다. 파일럿 기간에는 50여종의 제품을 한정적으로 선보인다. 주요 상품군은 △드롭스(DROPS) 컬렉션 △타임아웃",
+"i": "http://www.ktnews.com/news/thumbnail/202612/150779_134766_4147_v150.jpg",
+"g": [],
+"m": "한국섬유신문",
+"r": "국내",
+"v": 10,
+"h": 1,
+"w": "retail",
+"e": [],
+"ms": [
+"한국섬유신문"
+]
+},
+{
+"id": "4f240f046d4b8baf",
+"d": "2026-12-09",
+"t": "무신사, K패션 중국 판로 넓혔다…상하이 팝업 3.5만명 방문",
+"o": "무신사, K패션 중국 판로 넓혔다…상하이 팝업 3.5만명 방문",
+"u": "http://www.ktnews.com/news/articleView.html?idxno=150781",
+"s": "무신사가 산업통상부·대한무역투자진흥공사(코트라)와 협력해 중국 상하이에서 연 팝업스토어에 약 3만5000명이 방문했다. 참여한 국내 패션 브랜드 15개 가운데 7개는 이번 행사를 통해 중국 오프라인 시장에 처음 진출했다.무신사는 지난 8월 21일부터 11월 30일까지 상하이 난징시루의 ‘징안 캐리 센터’에서 운영한 ‘무신사 상하이 팝업 스토어 2026’을 성황리에 마쳤다고 9일 밝혔다.이번 행사는 산업통상부와 코트라의 ‘유통기업 해외진출 지원사업’의 하나로 열렸다. 무신사는 올해 해당 사업에 참여해 해외 팝업스토어를 총 4차례 열었",
+"c": "YARN",
+"x": "무신사가 산업통상부·대한무역투자진흥공사(코트라)와 협력해 중국 상하이에서 연 팝업스토어에 약 3만5000명이 방문했다. 참여한 국내 패션 브랜드 15개 가운데 7개는 이번 행사를 통해 중국 오프라인 시장에 처음 진출했다.무신사는 지난 8월 21일부터 11월 30일까지 상하이 난징시루의 ‘징안 캐리 센터’에서 운영한 ‘무신사 상하이 팝업 스토어 2026’을 성황리에 마쳤다고 9일 밝혔다.이번 행사는 산업통상부와 코트라의 ‘유통기업 해외진출 지원사업’의 하나로 열렸다. 무신사는 올해 해당 사업에 참여해 해외 팝업스토어를 총 4차례 열었",
+"i": "http://www.ktnews.com/news/thumbnail/202612/150781_134769_453_v150.jpg",
+"g": [],
+"m": "한국섬유신문",
+"r": "국내",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"한국섬유신문"
+]
+},
+{
+"id": "26591a1904aa8e92",
+"d": "2026-12-09",
+"t": "고요웨어, 하반기 매출 10% 성장…일본·대만 판로 넓힌다",
+"o": "고요웨어, 하반기 매출 10% 성장…일본·대만 판로 넓힌다",
+"u": "http://www.ktnews.com/news/articleView.html?idxno=150786",
+"s": "국내 아웃도어 브랜드 ‘고요웨어(GOYOWEAR·대표 이경일)’는 지난 11월 아우터류 판매량이 늘면서 올해 하반기 매출이 전년 동기 대비 10% 신장세를 보이고 있다.다운 재킷과 팬츠가 매출을 견인하고 있으며 티셔츠는 스테디셀러 제품을 중심으로 꾸준히 판매되고 있다.고요웨어는 산과 도시의 경계를 넘나들며 자연과 아웃도어 환경에서 영감을 얻은 실용적인 디자인을 추구한다. 올해 FW 시즌 퍼포먼스 액티브웨어 라인 ‘시넥틱스 프릭션(SYNECTIX FRICTION)’의 상품군을 확대했다. 지난 10월 6일 2차, 12일 3차 컬렉션을",
+"c": "RETAIL",
+"x": "국내 아웃도어 브랜드 ‘고요웨어(GOYOWEAR·대표 이경일)’는 지난 11월 아우터류 판매량이 늘면서 올해 하반기 매출이 전년 동기 대비 10% 신장세를 보이고 있다.다운 재킷과 팬츠가 매출을 견인하고 있으며 티셔츠는 스테디셀러 제품을 중심으로 꾸준히 판매되고 있다.고요웨어는 산과 도시의 경계를 넘나들며 자연과 아웃도어 환경에서 영감을 얻은 실용적인 디자인을 추구한다. 올해 FW 시즌 퍼포먼스 액티브웨어 라인 ‘시넥틱스 프릭션(SYNECTIX FRICTION)’의 상품군을 확대했다. 지난 10월 6일 2차, 12일 3차 컬렉션을",
+"i": "http://www.ktnews.com/news/thumbnail/202612/150786_134778_5546_v150.jpg",
+"g": [],
+"m": "한국섬유신문",
+"r": "국내",
+"v": 8,
+"h": 1,
+"w": "retail",
+"e": [],
+"ms": [
+"한국섬유신문"
+]
+},
+{
+"id": "25928b1347688cb7",
+"d": "2026-12-09",
+"t": "게스, 현진과 2주간 팝업 매출 5.5억 원 돌파",
+"o": "게스, 현진과 2주간 팝업 매출 5.5억 원 돌파",
+"u": "http://www.ktnews.com/news/articleView.html?idxno=150784",
+"s": "글로벌 데님 헤리티지 브랜드 GUESS(이하 ‘게스’)가 12월 6일까지 롯데월드몰에서 진행한 ‘THE WINTER – GUESS 26 팝업’을 성황리에 마무리했다.2주간 사전예약자 2,600 명, 실 누적 방문객 약 1.5만 명의 방문객을 기록하며 5.5억 원 이상의 매출을 달성했다.글로벌 앰버서더 스트레이 키즈(Stray Kids) 현진과 함께한 WINTER 캠페인을 오프라인으로 확장한 이번 팝업은 SNS를 중심으로 활발하게 확산되며 국내외 팬들은 물론 신규 고객들의 방문을 이끌어냈다.특히 현진이 착용한 일부 아이템과 팝업 한정",
+"c": "RETAIL",
+"x": "글로벌 데님 헤리티지 브랜드 GUESS(이하 ‘게스’)가 12월 6일까지 롯데월드몰에서 진행한 ‘THE WINTER – GUESS 26 팝업’을 성황리에 마무리했다.2주간 사전예약자 2,600 명, 실 누적 방문객 약 1.5만 명의 방문객을 기록하며 5.5억 원 이상의 매출을 달성했다.글로벌 앰버서더 스트레이 키즈(Stray Kids) 현진과 함께한 WINTER 캠페인을 오프라인으로 확장한 이번 팝업은 SNS를 중심으로 활발하게 확산되며 국내외 팬들은 물론 신규 고객들의 방문을 이끌어냈다.특히 현진이 착용한 일부 아이템과 팝업 한정",
+"i": "http://www.ktnews.com/news/thumbnail/202612/150784_134771_4823_v150.jpg",
+"g": [
+"데님"
+],
+"m": "한국섬유신문",
+"r": "국내",
+"v": 8,
+"h": 1,
+"w": "retail",
+"e": [],
+"ms": [
+"한국섬유신문"
+]
+},
+{
+"id": "fc5a6c0fa1399695",
+"d": "2026-12-08",
+"t": "인도의 LMW는 5가지 전략으로 방사 효율을 목표로 하고 있습니다.",
+"o": "India's LMW targets spinning efficiency with five-pronged strategy",
+"u": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxOOUZITnVYR2tVaHVXZ3ZpSFZvSHVpZ0x3Xzh1SENOQ2ZaMTVJeTd3SVdiSk1yOG9HeVdkM1RWM2g1dUt0WHJsSFMtZGdTMVMxTC00OVoyY0VLdi0zanIzWTJQVFFRVXlYV0ZnRzZyellyaWczbnA1ZFljdTZYQ0JQckwxTlJtZkdqMWx3OFBLaDlwZHJXYV81NW5TLUo3dmhuRzRWR1Q2Y0FWSzBFZXZlSG5sS0RTc0RWVVB0OFhoR1lHM2N2MlNVdFFlUmk5bURTd2VXc3FuSHB5czRDLU53?oc=5",
+"s": "India's LMW targets spinning efficiency with five-pronged strategy Fibre2Fashion",
+"c": "YARN",
+"x": "India's LMW targets spinning efficiency with five-pronged strategy Fibre2Fashion",
+"i": "",
+"g": [],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
+]
+},
+{
 "id": "f66e76722228ce72",
 "d": "2026-12-08",
 "t": "아웃도어, 겨울 성수기에 못 웃다…11월 9곳 모두 역신장",
@@ -1029,6 +1193,90 @@
 "m": "한국섬유신문",
 "r": "국내",
 "v": 6,
+"h": 1,
+"w": "retail",
+"e": [],
+"ms": [
+"한국섬유신문"
+]
+},
+{
+"id": "f5cbf34935f2164a",
+"d": "2026-12-08",
+"t": "실리콘투, 수출액 2년 새 2.5배…8억불 수출의 탑",
+"o": "실리콘투, 수출액 2년 새 2.5배…8억불 수출의 탑",
+"u": "http://www.ktnews.com/news/articleView.html?idxno=150765",
+"s": "K뷰티 글로벌 유통기업 실리콘투(대표 김성운)가 지난 4일 서울 코엑스에서 열린 제63회 무역의 날 기념식에서 ‘8억불 수출의 탑’을 수상했다.수출의 탑은 직전 연도 7월부터 당해 연도 6월까지 1년간의 수출액을 기준으로 산업통상부와 한국무역협회가 선정한다. 실리콘투는 이번 심사 기간 미용·화장품 품목에서 8억3832만 달러의 수출 실적을 기록했다. 2024년 ‘2억불 수출의 탑’을 수상한 지 2년 만에 8억불 수출의 탑을 받았다. 수출액은 2년 전(3억3905만 달러)의 약 2.5배로 늘었으며 전년(5억4979만 달러) 대비 약",
+"c": "RETAIL",
+"x": "K뷰티 글로벌 유통기업 실리콘투(대표 김성운)가 지난 4일 서울 코엑스에서 열린 제63회 무역의 날 기념식에서 ‘8억불 수출의 탑’을 수상했다.수출의 탑은 직전 연도 7월부터 당해 연도 6월까지 1년간의 수출액을 기준으로 산업통상부와 한국무역협회가 선정한다. 실리콘투는 이번 심사 기간 미용·화장품 품목에서 8억3832만 달러의 수출 실적을 기록했다. 2024년 ‘2억불 수출의 탑’을 수상한 지 2년 만에 8억불 수출의 탑을 받았다. 수출액은 2년 전(3억3905만 달러)의 약 2.5배로 늘었으며 전년(5억4979만 달러) 대비 약",
+"i": "http://www.ktnews.com/news/thumbnail/202612/150765_134740_937_v150.jpg",
+"g": [],
+"m": "한국섬유신문",
+"r": "국내",
+"v": 6,
+"h": 1,
+"w": "retail",
+"e": [],
+"ms": [
+"한국섬유신문"
+]
+},
+{
+"id": "ec8e69507d21e925",
+"d": "2026-12-08",
+"t": "PTA 3.7% 감소, POY 1.4% 증가: 폴리에스테르 가치 사슬에서 누가 이익을 얻나요?",
+"o": "PTA Down 3.7%, POY Up 1.4%: Who Gains in the Polyester Value Chain?",
+"u": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPbDJFbFE2alNYSl9UTkNtMV9HWWNTc2lPX2REaHhub29NQnJaNm5RaWk1SkpFdzNFUHhsOGRzTW1ZY0VHOTBQUzl3NUVhR3dqNkhKc2xqTkFjVmlNQ0Y4VFAwS01tSGM1dGkyMkR3Rl9aODcxd0JQZm5SNXpCQlZiMXNaeWJyYlJFNUdIOV9WVTFVV0RZUnRrWDZUcW1TMFVSYkVfUERzc3VYUkJ5V0pNc2tsZmY1bVdtQjVOV3BGRXFMc0I2b0RPMllRT3FjQQ?oc=5",
+"s": "PTA Down 3.7%, POY Up 1.4%: Who Gains in the Polyester Value Chain? Fibre2Fashion",
+"c": "MATERIAL",
+"x": "PTA Down 3.7%, POY Up 1.4%: Who Gains in the Polyester Value Chain? Fibre2Fashion",
+"i": "",
+"g": [],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
+]
+},
+{
+"id": "e578cc0e88769874",
+"d": "2026-12-08",
+"t": "Gemell은 디지털 트윈을 위해 130만 유로를 모금했습니다.",
+"o": "Gemell raises €1.3m for digital twins",
+"u": "https://knittingindustry.com/gemell-raises-e1-3m-for-digital-twins/",
+"s": "Irish deep-tech start-up Gemell has raised €1.3 million in total pre-seed funding to scale its textile design and visualisation platform, applying technology rooted in computer gaming and visual effects to the global textiles industry. The funding round was led by Wake Up Capital, with participation",
+"c": "FABRIC",
+"x": "Irish deep-tech start-up Gemell has raised €1.3 million in total pre-seed funding to scale its textile design and visualisation platform, applying technology rooted in computer gaming and visual effects to the global textiles industry. The funding round was led by Wake Up Capital, with participation from Enterprise Ireland and a syndicate of angel investors, including one of Gemell’s earliest customers. The company’s backers also include Dogpatch Labs’ Founders Talent Accelerator programme. Founded in 2023 by Adam Hankin and Rathe Hollingum, Gemell creates photorealistic digital twins of yarns and fabrics directly from manufacturing data. Its technology enables manufacturers and designers to develop materials, visualise them on finished products and make design changes without producing or scanning physical samples. Traditional textile sampling can take between two and four weeks, with each design revision requiring further production and transportation. Textile mills using Gemell’s technology report reductions in sampling waste of up to 70%, alongside faster product development and lower sampling costs. Irish textiles manufacturer Donegal Yarns was an early adopter of the technology and is using it to accelerate and streamline the development of customised yarns for its customers. In one instance, a process traditionally reliant on manually blending fibres, producing physical samples and shipping them overseas was completed digitally in a single afternoon. Designs were shared with an international customer on the same day, resulting in a confirmed order. “Every physical sample represents a cost to the manufacturer, from raw materials and machinery to labour and transportation, not to mention the unnecessary additional greenhouse emissions,” said Adam Hankin, co-founder",
+"i": "https://knittingindustry.com/wp-content/uploads/2026/12/Gemell.jpeg",
+"g": [],
+"m": "Knitting Industry",
+"r": "해외",
+"v": 9,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Knitting Industry"
+]
+},
+{
+"id": "d2eeb898ebe38569",
+"d": "2026-12-08",
+"t": "에이페, 美 틱톡샵 BFCM 매출 직전 행사 대비 160%↑",
+"o": "에이페, 美 틱톡샵 BFCM 매출 직전 행사 대비 160%↑",
+"u": "http://www.ktnews.com/news/articleView.html?idxno=150771",
+"s": "K뷰티 멀티브랜드 기업 어댑트(ADAPT)가 운영하는 고기능 헤어 솔루션 브랜드 에이페(epais)가 미국 틱톡샵의 블랙프라이데이·사이버먼데이(Black Friday Cyber Monday, BFCM) 기간 직전 ‘딜스 포 유 데이즈(Deals for You Days)’ 행사 대비 약 160%의 매출 성장률을 기록했다. 블랙프라이데이 당일에는 이번 BFCM 기간 중 가장 높은 일매출을 달성했다.BFCM은 블랙프라이데이와 사이버먼데이를 중심으로 진행되는 미국의 연말 대규모 쇼핑 행사다. 틱톡샵은 행사 기간 소비자 수요를 집중시키기 위",
+"c": "RETAIL",
+"x": "K뷰티 멀티브랜드 기업 어댑트(ADAPT)가 운영하는 고기능 헤어 솔루션 브랜드 에이페(epais)가 미국 틱톡샵의 블랙프라이데이·사이버먼데이(Black Friday Cyber Monday, BFCM) 기간 직전 ‘딜스 포 유 데이즈(Deals for You Days)’ 행사 대비 약 160%의 매출 성장률을 기록했다. 블랙프라이데이 당일에는 이번 BFCM 기간 중 가장 높은 일매출을 달성했다.BFCM은 블랙프라이데이와 사이버먼데이를 중심으로 진행되는 미국의 연말 대규모 쇼핑 행사다. 틱톡샵은 행사 기간 소비자 수요를 집중시키기 위",
+"i": "http://www.ktnews.com/news/thumbnail/202612/150771_134751_2646_v150.jpg",
+"g": [],
+"m": "한국섬유신문",
+"r": "국내",
+"v": 9,
 "h": 1,
 "w": "retail",
 "e": [],
@@ -1058,6 +1306,27 @@
 ]
 },
 {
+"id": "ce04524bd2a78243",
+"d": "2026-12-08",
+"t": "[현장] 안동에서 만난 천년의 한지…닥나무에서 패션 소재까지",
+"o": "[현장] 안동에서 만난 천년의 한지…닥나무에서 패션 소재까지",
+"u": "http://www.ktnews.com/news/articleView.html?idxno=150758",
+"s": "안동에서 만난 천년의 한지가 닥나무 한 그루에서 시작되어 한지로, 패션 소재로까지 연결가능한 현장을 방문했다지난 12월 5일 찾은 안동시 한지 체험장 마당끝에 한 그루의 닥나무가 서 있었다. 평범해 보이는 나무 한 그루가 오랜 세월 우리 전통 종이를 만들어 온 핵심 원료라는 설명에 한지 제작의 첫 과정부터 관심이 쏠렸다.한지는 닥나무 껍질을 벗기고 삶아 섬유질을 추출한 뒤, 황촉규 점액을 섞어 한 장씩 종이를 떠내는 전통 방식으로 완성된다.지난 12월 2일 유네스코 인류무형문화유산에 등재된 한지는 단순한 종이를 넘어 우리 민족의 생",
+"c": "MATERIAL",
+"x": "안동에서 만난 천년의 한지가 닥나무 한 그루에서 시작되어 한지로, 패션 소재로까지 연결가능한 현장을 방문했다지난 12월 5일 찾은 안동시 한지 체험장 마당끝에 한 그루의 닥나무가 서 있었다. 평범해 보이는 나무 한 그루가 오랜 세월 우리 전통 종이를 만들어 온 핵심 원료라는 설명에 한지 제작의 첫 과정부터 관심이 쏠렸다.한지는 닥나무 껍질을 벗기고 삶아 섬유질을 추출한 뒤, 황촉규 점액을 섞어 한 장씩 종이를 떠내는 전통 방식으로 완성된다.지난 12월 2일 유네스코 인류무형문화유산에 등재된 한지는 단순한 종이를 넘어 우리 민족의 생",
+"i": "http://www.ktnews.com/news/thumbnail/202612/150758_134723_1153_v150.jpg",
+"g": [],
+"m": "한국섬유신문",
+"r": "국내",
+"v": 8,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"한국섬유신문"
+]
+},
+{
 "id": "bf12f2ba19b5be78",
 "d": "2026-12-08",
 "t": "겨울 특수 실종…패션업계 기후 리스크 직격탄 '비상'",
@@ -1076,6 +1345,71 @@
 "e": [],
 "ms": [
 "한국섬유신문"
+]
+},
+{
+"id": "b97ecb7da1f96f92",
+"d": "2026-12-08",
+"t": "UKITMC, ITME 행사를 통해 영국-인도 섬유 관계 발전",
+"o": "UKITMC advances UK-India textile ties through ITME events",
+"u": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNcWptTHByQWJmM29ZMGVKSXc1SnRQcXpKdVZfeWYxQXdYa3U4MnY1eTlIMXI4VnJzOGltcGdsVW8tYXVGVUFsel9LMUhqdTM5TDJvU3BRN2pmblk2al96dlFGY2hNZzlVWjE0TnFMbnA2QkhZNVJMU1NHN2w5QzBkRTdMeF9pRTFDNV9hd1IyZHpjSGExaVZyQUZxVkxaRG55eU1tRVVucVE5bDRsNTNYRjFnRFRyOWxiVUR4bWtKdW5tMTVmaGFv?oc=5",
+"s": "UKITMC advances UK-India textile ties through ITME events Fibre2Fashion",
+"c": "MATERIAL",
+"x": "UKITMC advances UK-India textile ties through ITME events Fibre2Fashion",
+"i": "",
+"g": [],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
+]
+},
+{
+"id": "b5f7d8cd141639dc",
+"d": "2026-12-08",
+"t": "복합재료는 섬유 기계의 새로운 지평을 열었습니다.",
+"o": "Composites Open New Horizons for Textile Machinery",
+"u": "https://textilefocus.com/composites-open-new-horizons-for-textile-machinery/",
+"s": "Composites manufacturers in aerospace, wind energy, automotive and medical applications face a common problem: demand for lightweight structural components is rising faster than their capacity to produce them consistently and economically. That is opening significant opportunities for textile machin",
+"c": "FABRIC",
+"x": "Composites manufacturers in aerospace, wind energy, automotive and medical applications face a common problem: demand for lightweight structural components is rising faster than their capacity to produce them consistently and economically. That is opening significant opportunities for textile machinery manufacturers, whose expertise in fibre handling, weaving, braiding and winding is increasingly central to producing those components. Perhaps the most striking illustration is the use of 3D weaving to manufacture carbon fibre composite fan blades and containment cases for aircraft engines powering thousands of commercial aircraft worldwide. Industrial Scale These components are already being produced at industrial scale, demonstrating how technologies with their origins in conventional textile manufacturing have become integral to some of the most demanding applications in modern engineering. For manufacturers in other sectors, the significance is that near-net-shape textile preforming is a production technology rather than a laboratory one. ITMA 2027, taking place in Hanover, Germany, from 16 to 22 September 2027, brings together technologies relevant to advanced composite manufacturing across its dedicated Composites chapter and other sectors, including fibre processing, weaving, knitting, braiding, nonwovens, testing and automation. Advanced fibres, yarns and fabrics also form part of this wider manufacturing ecosystem. For composites manufacturers, this provides an opportunity to discover and compare technologies across different stages of reinforcement production. For textile machinery suppliers, it opens opportunities to engage manufacturers seeking solutions for advanced composite applications. Aerospace Ambitions With Airbus preparing to increase aircraft product",
+"i": "https://textilefocus.com/wp-content/uploads/2026/12/ITMA.jpg",
+"g": [
+"제직"
+],
+"m": "Textile Focus",
+"r": "해외",
+"v": 11,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Focus"
+]
+},
+{
+"id": "b50ee3880e53ecbf",
+"d": "2026-12-08",
+"t": "면 마이크로파이버는 생각보다 오래 지속됩니다.",
+"o": "Cotton microfibres persist longer than thought",
+"u": "https://www.ecotextile.com/2026120867951/news/environment/cotton-microfibres-persist-longer-than-thought/",
+"s": "Researchers find that dyes and finishing treatments slow the biodegradation of cotton microfibres in freshwater and marine environments LEEDS — […] The post Cotton microfibres persist longer than thought appeared first on Ecotextile News .",
+"c": "CHEMICAL",
+"x": "Researchers find that dyes and finishing treatments slow the biodegradation of cotton microfibres in freshwater and marine environments LEEDS — […] The post Cotton microfibres persist longer than thought appeared first on Ecotextile News .",
+"i": "https://www.ecotextile.com/wp-content/uploads/2026/12/Dyed-cotton.jpg",
+"g": [],
+"m": "Ecotextile News",
+"r": "해외",
+"v": 14,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Ecotextile News"
 ]
 },
 {
@@ -1103,6 +1437,164 @@
 ]
 },
 {
+"id": "a5f0f4a2f501e5d3",
+"d": "2026-12-08",
+"t": "ADB는 Bangladesh의 배전망을 현대화하기 위해 2억 달러를 제공합니다.",
+"o": "ADB Provides $200 Million to Modernize Power Distribution Network in Bangladesh",
+"u": "https://textilefocus.com/adb-provides-200-million-to-modernize-power-distribution-network-in-bangladesh/",
+"s": "The Asian Development Bank (ADB) and the Government of Bangladesh today signed a $200 million loan to improve electricity supply for households and businesses in fast-growing areas around Dhaka. The project will upgrade the power distribution network to make it more reliable, efficient, and resilien",
+"c": "ETC",
+"x": "The Asian Development Bank (ADB) and the Government of Bangladesh today signed a $200 million loan to improve electricity supply for households and businesses in fast-growing areas around Dhaka. The project will upgrade the power distribution network to make it more reliable, efficient, and resilient to natural hazards. Mr. Md. Shahriar Kader Siddiky, Secretary, Economic Relations Division (ERD), and Qingfeng Zhang, Country Director, ADB, signed the loan agreement on behalf of Bangladesh and ADB, respectively. The ceremony took place at ERD in Dhaka. The Power Distribution Network Enhancement Project will support the Bangladesh Rural Electrification Board (BREB) in upgrading electricity distribution infrastructure across 13 Palli Bidyut Samities (PBSs)—or electric cooperatives—serving rapidly growing industrial and urban areas around Dhaka. As part of the ADB-supported Integrated Growth Network Development initiative, the project will help address overloaded substations, aging infrastructure, power losses, and increasing natural hazard risks that constrain electric service delivery. “As Bangladesh advances its vision of becoming a more prosperous, resilient, and globally competitive economy, modern power distribution networks will be essential to sustaining growth, creating more jobs, and attracting investment,” said ADB Country Director for Bangladesh Qingfeng Zhang. “This project will help future-proof the power system in key growth corridors around Dhaka through advanced technologies, stronger infrastructure, and enhanced resilience measures, ensuring that businesses and communities have the reliable electricity they need to thrive.” The project will install 1,150 megavolt-amperes (MVA) of new transformer capacity across 52 substations and increase the capacity of 12",
+"i": "https://textilefocus.com/wp-content/uploads/2026/12/IMG_2406.jpeg",
+"g": [
+"방글라데시"
+],
+"m": "Textile Focus",
+"r": "해외",
+"v": 11,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Focus"
+]
+},
+{
+"id": "a2274e32f008c141",
+"d": "2026-12-08",
+"t": "Jingyi의 Trützschler 자동화 강화",
+"o": "Trützschler automation boost at Jingyi",
+"u": "https://innovationintextiles.com/trutzschler-automation-boost-at-jingyi/",
+"s": "Chinese yarn manufacturer Jiangsu Jingyi Green Energy New Materials Technology (Jingyi) has reduced its labour requirements in spinning preparation by more than 60% following the introduction of Trützschler’s T-Can automated can transport system. The company, which specialises in recycled, biodegrad",
+"c": "YARN",
+"x": "Chinese yarn manufacturer Jiangsu Jingyi Green Energy New Materials Technology (Jingyi) has reduced its labour requirements in spinning preparation by more than 60% following the introduction of Trützschler’s T-Can automated can transport system. The company, which specialises in recycled, biodegradable and functional vortex-spun yarns, has installed approximately 3,600 T-Can units at its manufacturing facility, where the system now handles more than 35,000 can movements every day. Following more than two years of operation, Jingyi has confirmed a further expansion of the installation, with an additional 1,080 T-Can units scheduled to be installed before the end of 2026. T-Can automates the movement of sliver cans between carding and drawing machines, as well as between successive drawing passages, eliminating much of the manual handling traditionally required in spinning preparation. At Jingyi, the system uses automated dispatching and route planning to maintain a continuous flow of material between production stages, operating around the clock. The installation followed an initial pilot project, after which Jingyi decided to extend the technology across its production operations. The resulting improvements in efficiency have enabled individual operators to supervise twice as many cards as previously, with similar productivity gains achieved in draw frame operations. “By eliminating manual can transport, operators can focus on other value-adding activities,” said Kong Guoqing, factory director at Jingyi. “Today, one operator can handle twice as many cards as before. Similar improvements have been achieved in draw frame operations. Overall, this has reduced our labour requirements in spinning preparation by more than 60%.” Trützschler says the Jingyi installation demons",
+"i": "https://innovationintextiles.com/wp-content/uploads/2026/12/Jingyi.jpg",
+"g": [
+"리사이클",
+"생분해"
+],
+"m": "Innovation in Textiles",
+"r": "해외",
+"v": 18,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Innovation in Textiles"
+]
+},
+{
+"id": "a02e241bf4a550fb",
+"d": "2026-12-08",
+"t": "Bangladesh의 니트웨어 부문: 이것이 중요한 이유",
+"o": "Bangladesh’s Knitwear Sector: Why It Matters",
+"u": "https://textilefocus.com/bangladeshs-knitwear-sector-why-it-matters/",
+"s": "Bangladesh’s knitwear sector is one of the country’s export-earning sectors. The sector contributes significantly to employment generation and socio-economic development in the country. However, in recent times, rising production costs, energy shortages and price hikes, and financing constraints wit",
+"c": "ETC",
+"x": "Bangladesh’s knitwear sector is one of the country’s export-earning sectors. The sector contributes significantly to employment generation and socio-economic development in the country. However, in recent times, rising production costs, energy shortages and price hikes, and financing constraints with high borrowing rates are already putting increasing pressure on the sector’s competitiveness and sustainability. Moreover, following the implementation of the new wage structure, labor unrest in the apparel and knitwear sector over a month caused severe production disruptions and losses due to factory closures, vandalism, arson, and the shifting and cancellation of orders to other competitor countries. According to a BGMEA Survey, 317 factories in the apparel sector suffered estimated losses amounting to about US$682 million during the 18 days from 1 to 18 November 2026. Although this figure represents the collective loss across the affected factories, the impact on individual factories has been particularly severe, weakening their financial health and ability to sustain business operations and bringing them closer to the risk of permanent closure. However, the new minimum monthly wage for garment workers has been increased to BDT 17,000 (equivalent to around US$136) from the previous BDT 12,500 on 25 November 2026, a 36% rise. While this adjustment is important for improving workers’ livelihoods, it also creates additional cost pressures for manufacturers, particularly small and medium-sized factories that are already facing financial and operational challenges. Therefore, striking a balance between workers’ legitimate wage expectations and factory owners’ need to maintain financial sustainability and competitiveness remains a major concern for the sector. Simultaneously, ",
+"i": "https://textilefocus.com/wp-content/uploads/2026/12/RMG.jpeg",
+"g": [
+"방글라데시"
+],
+"m": "Textile Focus",
+"r": "해외",
+"v": 13,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Focus"
+]
+},
+{
+"id": "9ddd942d380eca16",
+"d": "2026-12-08",
+"t": "아모레퍼시픽, 美 아마존서 일리윤·미쟝센 매출 약 6배",
+"o": "아모레퍼시픽, 美 아마존서 일리윤·미쟝센 매출 약 6배",
+"u": "http://www.ktnews.com/news/articleView.html?idxno=150768",
+"s": "아모레퍼시픽 그룹이 지난 11월 19일부터 30일까지 진행된 2026년 블랙프라이데이·사이버먼데이(Black Friday & Cyber Monday, BFCM) 기간 미국 아마존에서 역대 행사 최대 매출을 기록했다.미국 아마존 뷰티·퍼스널케어(Beauty & Personal Care) 전체 톱100에는 일리윤, 에스트라, 코스알엑스, 라네즈, 미쟝센 등 그룹 내 5개 브랜드가 동시에 진입했다. 더마 뷰티와 헤어케어 브랜드가 주요 카테고리 상위권에 오른 가운데 기존 글로벌 주력 브랜드도 성장세를 이어갔다.피부과학 기반의 더마 뷰티 브",
+"c": "RETAIL",
+"x": "아모레퍼시픽 그룹이 지난 11월 19일부터 30일까지 진행된 2026년 블랙프라이데이·사이버먼데이(Black Friday & Cyber Monday, BFCM) 기간 미국 아마존에서 역대 행사 최대 매출을 기록했다.미국 아마존 뷰티·퍼스널케어(Beauty & Personal Care) 전체 톱100에는 일리윤, 에스트라, 코스알엑스, 라네즈, 미쟝센 등 그룹 내 5개 브랜드가 동시에 진입했다. 더마 뷰티와 헤어케어 브랜드가 주요 카테고리 상위권에 오른 가운데 기존 글로벌 주력 브랜드도 성장세를 이어갔다.피부과학 기반의 더마 뷰티 브",
+"i": "http://www.ktnews.com/news/thumbnail/202612/150768_134746_1545_v150.jpg",
+"g": [],
+"m": "한국섬유신문",
+"r": "국내",
+"v": 6,
+"h": 1,
+"w": "retail",
+"e": [
+"amazon"
+],
+"ms": [
+"한국섬유신문"
+]
+},
+{
+"id": "9d058f2ae515ef32",
+"d": "2026-12-08",
+"t": "Henri Wartner Group, 수건 접기 자동화",
+"o": "Henri Wartner Group automates towel folding",
+"u": "https://innovationintextiles.com/henri-wartner-group-automates-towel-folding/",
+"s": "Gobano Station, a physical AI robotic system for handling soft materials, has been successfully depolyed at Henri Wartner Group’s commercial laundry in Argenteuil, France and is now autonomously folding and stacking towels 24/7 with limited input, freeing employees to focus on higher-value tasks. Fo",
+"c": "ETC",
+"x": "Gobano Station, a physical AI robotic system for handling soft materials, has been successfully depolyed at Henri Wartner Group’s commercial laundry in Argenteuil, France and is now autonomously folding and stacking towels 24/7 with limited input, freeing employees to focus on higher-value tasks. Folding and stacking towels is an essential part of daily laundry operations but can be repetitive and monotonous work for one person to do continuously. Previously, the Wartner laundry tackled this by splitting the workload across three employees in one shift. However, this was still taking time away from higher-value work, like maintaining service quality and customer satisfaction. So, the laundry explored an autonomous solution for folding towels. The Gobano Station, developed by Gobano Robotics based in Nantes, now automates this task by picking up towels individually, folding them, and stacking them into neat piles for employees to collect and take to the next stage of the laundry process. The station slots into the laundry’s current workflow without any disruption and employees simply oversee the folding process, stepping in only when an issue arises that it cannot resolve independently, which happens in fewer than one in 200 cases. “What surprised us most is how naturally our employees welcomed the Gobano tech as a helpful addition to the team rather than a threat,” says Alexandre Macieira-Coelho, CEO of Henri Wartner Group. “We’re pleased with the progress and want it to become a dependable part of daily operations, at the pace the laundry needs.” Throughput The Gobano Station has now been handling towels for Wartner since summer 2026 as part of the laundry’s daily operations. During an 18-hour operating period, the Gobano Station achieved a 99.5% task success rate and ",
+"i": "https://innovationintextiles.com/wp-content/uploads/2026/12/Gobano.jpg",
+"g": [],
+"m": "Innovation in Textiles",
+"r": "해외",
+"v": 9,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Innovation in Textiles"
+]
+},
+{
+"id": "94a76a14e5418fd1",
+"d": "2026-12-08",
+"t": "초임계 TPU로 인솔 기술 확장",
+"o": "Expanding insole technology with supercritical TPU",
+"u": "https://innovationintextiles.com/expanding-insole-technology-with-supercritical-tpu/",
+"s": "OrthoLite, part of the Coats Footwear Division, is expanding its range of performance footwear materials with a new collection of insoles based on supercritically foamed thermoplastic polyurethane (TPU). The new OrthoLite Lift collection will be introduced at The Running Event in San Antonio, Texas,",
+"c": "CHEMICAL",
+"x": "OrthoLite, part of the Coats Footwear Division, is expanding its range of performance footwear materials with a new collection of insoles based on supercritically foamed thermoplastic polyurethane (TPU). The new OrthoLite Lift collection will be introduced at The Running Event in San Antonio, Texas, from 1st-3rd December, providing footwear manufacturers with an alternative to the company’s established open-cell polyurethane (PU) foam technologies. The collection employs aliphatic TPU processed using supercritical foaming technology to produce a fine, consistent cellular structure designed to combine low weight with high resilience and cushioning performance. Supercritical foaming uses a gas under elevated temperature and pressure to create a cellular structure within a polymer, enabling the production of lightweight foams without relying on conventional chemical blowing agents. OrthoLite is initially introducing two versions of the technology, targeting different performance requirements. OrthoLite Lift ATPU is a low-density, closed-cell foam developed for demanding applications including trail running, hiking and competitive athletics. The company reports resilience of at least 65%, together with abrasion resistance and reduced water absorption. Its hydrophobic construction is designed to maintain cushioning performance and structural integrity in both wet and dry conditions. The second version, OrthoLite Lift DLT (Dual Layer Technology), combines a supercritically foamed ATPU base with a customisable open-cell PU upper layer. This construction is intended to provide the lightweight cushioning and resilience of the TPU foam while retaining the breathability, moisture management and comfort characteristics of OrthoLite’s conventional polyurethane materials. It is being",
+"i": "https://innovationintextiles.com/wp-content/uploads/2026/12/Ortho.jpg",
+"g": [
+"초임계염색"
+],
+"m": "Innovation in Textiles",
+"r": "해외",
+"v": 12,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Innovation in Textiles"
+]
+},
+{
+"id": "8fc017228092a523",
+"d": "2026-12-08",
+"t": "일반, Twill 및 새틴 직물의 직조 구조 및 디자인",
+"o": "Woven Structures and Design of Plain, Twill and Satin Fabrics",
+"u": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOZjZtQlFQRmtKV3VXYkRsVlhqb3I4X0J4eTFZdGprOU9rTk5uT1AxMDNhRVVUTXZfUW41NlNNRW9ONGxELXFOdEpCSjByTWROYU9WQmljN25ZdVhtNlVWS2d2bl9FX0pWTUJrRzhGejhfVGNYZ1M5WFdROFBuN3dUVFVOcmx6ZExMMWpXc1ZFQlNxQnJhQ3kwLTdsSlJqUVBfdEtTMEZxVDM1dVJrNWlnUGRwTQ?oc=5",
+"s": "Woven Structures and Design of Plain, Twill and Satin Fabrics Fibre2Fashion",
+"c": "FABRIC",
+"x": "Woven Structures and Design of Plain, Twill and Satin Fabrics Fibre2Fashion",
+"i": "",
+"g": [],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 10,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
+]
+},
+{
 "id": "8320cb31dd525370",
 "d": "2026-12-08",
 "t": "배럴, 컴포트랩 592억원에 인수…1000억 매출 목표",
@@ -1116,6 +1608,176 @@
 "m": "한국섬유신문",
 "r": "국내",
 "v": 6,
+"h": 1,
+"w": "retail",
+"e": [],
+"ms": [
+"한국섬유신문"
+]
+},
+{
+"id": "8271a8738f8d9169",
+"d": "2026-12-08",
+"t": "달바, 해외 이커머스 상위권 확대…1억불 수출의 탑",
+"o": "달바, 해외 이커머스 상위권 확대…1억불 수출의 탑",
+"u": "http://www.ktnews.com/news/articleView.html?idxno=150770",
+"s": "비건 뷰티 브랜드 달바(d'Alba)를 운영하는 달바글로벌(대표 반성연)이 올해 하반기 일본·아세안·유럽·북미 등 주요 권역의 이커머스 플랫폼에서 제품별 판매 순위 상위권에 오르고 현지 어워드를 수상했다고 7일 밝혔다. 대표 제품 ‘퍼스트 스프레이 세럼’을 비롯해 멀티밤과 톤업 선크림 등 주력 제품이 국가별 카테고리 상위권에 진입했다. 달바글로벌은 특정 국가나 채널에 편중되지 않은 글로벌 성장 구조를 구축하고 있다고 설명했다. 올해 무역의 날에는 ‘1억불 수출의 탑’을 수상했다.일본 26관왕…2027년 오프라인 매장 1만개 목표일본",
+"c": "RETAIL",
+"x": "비건 뷰티 브랜드 달바(d'Alba)를 운영하는 달바글로벌(대표 반성연)이 올해 하반기 일본·아세안·유럽·북미 등 주요 권역의 이커머스 플랫폼에서 제품별 판매 순위 상위권에 오르고 현지 어워드를 수상했다고 7일 밝혔다. 대표 제품 ‘퍼스트 스프레이 세럼’을 비롯해 멀티밤과 톤업 선크림 등 주력 제품이 국가별 카테고리 상위권에 진입했다. 달바글로벌은 특정 국가나 채널에 편중되지 않은 글로벌 성장 구조를 구축하고 있다고 설명했다. 올해 무역의 날에는 ‘1억불 수출의 탑’을 수상했다.일본 26관왕…2027년 오프라인 매장 1만개 목표일본",
+"i": "http://www.ktnews.com/news/thumbnail/202612/150770_134750_2513_v150.jpg",
+"g": [],
+"m": "한국섬유신문",
+"r": "국내",
+"v": 6,
+"h": 1,
+"w": "retail",
+"e": [],
+"ms": [
+"한국섬유신문"
+]
+},
+{
+"id": "79a2adf596c11a86",
+"d": "2026-12-08",
+"t": "어메이징크리, 여성 고객 55%로 역전…상품 혁신 통했다",
+"o": "어메이징크리, 여성 고객 55%로 역전…상품 혁신 통했다",
+"u": "http://www.ktnews.com/news/articleView.html?idxno=150778",
+"s": "프리미엄 골프웨어 시장의 성장 둔화 속에서도 에이엠씨알(대표 인기완)이 전개하는 골프웨어 ‘어메이징크리(Amazing Cre)’가 두 자릿수 신장세를 이어가며 글로벌 브랜드로의 도약을 본격화한다. 국내에서는 여성 고객 확대를 통한 브랜드 체질 개선에 성공한 데 이어 해외에서는 일본을 전략적 거점으로 글로벌 성장의 판을 다시 짜고 있다.어메이징크리는 올해 전년 603억 원 대비 16% 신장한 700억 원(VAT 포함)의 매출을 기록할 전망이다. 내년에는 해외 사업 확대에 힘입어 800억 원 규모로 외형을 키운다는 전략이다. 골프웨어",
+"c": "RETAIL",
+"x": "프리미엄 골프웨어 시장의 성장 둔화 속에서도 에이엠씨알(대표 인기완)이 전개하는 골프웨어 ‘어메이징크리(Amazing Cre)’가 두 자릿수 신장세를 이어가며 글로벌 브랜드로의 도약을 본격화한다. 국내에서는 여성 고객 확대를 통한 브랜드 체질 개선에 성공한 데 이어 해외에서는 일본을 전략적 거점으로 글로벌 성장의 판을 다시 짜고 있다.어메이징크리는 올해 전년 603억 원 대비 16% 신장한 700억 원(VAT 포함)의 매출을 기록할 전망이다. 내년에는 해외 사업 확대에 힘입어 800억 원 규모로 외형을 키운다는 전략이다. 골프웨어",
+"i": "http://www.ktnews.com/news/thumbnail/202612/150778_134759_453_v150.jpg",
+"g": [],
+"m": "한국섬유신문",
+"r": "국내",
+"v": 6,
+"h": 1,
+"w": "retail",
+"e": [],
+"ms": [
+"한국섬유신문"
+]
+},
+{
+"id": "5ca7cdf1e324c94e",
+"d": "2026-12-08",
+"t": "Lenzing는 TreeToTextile 산업용 섬유 확장을 지원합니다",
+"o": "Lenzing Supports TreeToTextile Industrial Fiber Scale-Up",
+"u": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOazNUNkdkUmJWR2ZoZ2ZXQXNPTkN6QmoyNnJ4Mkx3Qm5rdGJ5WlNoY05qOFVab0NONUpYRGZlWF9vSl9pY0JxdWhrQXBtdTNBdXo2ZU9CbDlTX2h6X0pFSk5kUFBZS1FiOVROVTUwNW1CT2RsdTNweFFYVWR6NE5pREliQ0tDRmxDb2s5cVNHVQ?oc=5",
+"s": "Lenzing Supports TreeToTextile Industrial Fiber Scale-Up METissue",
+"c": "MATERIAL",
+"x": "Lenzing Supports TreeToTextile Industrial Fiber Scale-Up METissue",
+"i": "",
+"g": [
+"렌징"
+],
+"m": "주제검색 · 신소재",
+"r": "해외",
+"v": 13,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"주제검색 · 신소재"
+]
+},
+{
+"id": "5b2fcef9985542eb",
+"d": "2026-12-08",
+"t": "D & S Pretty Fashions Ltd., 91/100의 뛰어난 점수로 LEED Platinum 인증 획득",
+"o": "D & S Pretty Fashions Ltd. Achieves LEED Platinum Certification with an Outstanding Score of 91/100",
+"u": "https://textilefocus.com/d-s-pretty-fashions-ltd-achieves-leed-platinum-certification-with-an-outstanding-score-of-91-100/",
+"s": "D & S Pretty Fashions Ltd. a concern of Pretty Group, has achieved the prestigious LEED Platinum Certification with an impressive score of 91 out of 100 under LEED v4.1 O+M (Existing Buildings), marking another significant milestone in sustainable industrialization. The certificate handover ceremony",
+"c": "ETC",
+"x": "D & S Pretty Fashions Ltd. a concern of Pretty Group, has achieved the prestigious LEED Platinum Certification with an impressive score of 91 out of 100 under LEED v4.1 O+M (Existing Buildings), marking another significant milestone in sustainable industrialization. The certificate handover ceremony was held on 7 December 2026 at the company’s factory premises in Toke Nagar, Kapasia, Gazipur The event was attended by Pretty Group Directors Fahema Talukder Pretty and Shahima Talukder Keka, Brig. General Md. Mohiuddin Siddique, Director–A&L, Monir Hossain-GM (HCS), Md. Zulfiker Haider -GM (Audit), Md.Sohel Rana-GM(MNT) Md.Atikur Rahman Tipu-DGM (Engineering) Engr. Subrota Roy, Consultant–ecoRAY, and other distinguished guests. Md. Ershad Mondal, DGM–Operations, delivered the opening remarks. The programme was moderated by Md. Faisal Kabir Sabuj, AGM–Operations. The LEED certification recognizes the company’s outstanding commitment to energy efficiency, water conservation, waste management, environmental protection and a healthy working environment. Established in 2001, Pretty Group operates 14 garment factories, employing approximately 20,000 people. This achievement further strengthens the group’s legacy of green manufacturing, following its previous LEED Gold and Platinum certifications in 2016 and 2024. The celebration concluded with a certificate presentation and cake-cutting ceremony, joined by management, employees and workers. A score of 91/100 is not just a certification; it is a reflection of our collective commitment to a greener, healthier and more sustainable industrial future. The post D & S Pretty Fashions Ltd. Achieves LEED Platinum Certification with an Outstanding Score of 91/100 appeared first on Textile Focus .",
+"i": "https://textilefocus.com/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-08-at-7.20.07-PM.jpeg",
+"g": [],
+"m": "Textile Focus",
+"r": "해외",
+"v": 8,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Focus"
+]
+},
+{
+"id": "552bc4061fdfdec8",
+"d": "2026-12-08",
+"t": "AAFA는 소포에 대한 위조 방지 조치를 요구합니다.",
+"o": "AAFA calls for counterfeit safeguards on parcels",
+"u": "https://www.ecotextile.com/2026120867971/radar/aafa-calls-for-counterfeit-safeguards-on-parcels/",
+"s": "The American Apparel & Footwear Association (AAFA) has urged US customs to protect counterfeit enforcement as it rewrites rules for […] The post AAFA calls for counterfeit safeguards on parcels appeared first on Ecotextile News .",
+"c": "ETC",
+"x": "The American Apparel & Footwear Association (AAFA) has urged US customs to protect counterfeit enforcement as it rewrites rules for […] The post AAFA calls for counterfeit safeguards on parcels appeared first on Ecotextile News .",
+"i": "",
+"g": [],
+"m": "Ecotextile News",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Ecotextile News"
+]
+},
+{
+"id": "54bb9326eb689d30",
+"d": "2026-12-08",
+"t": "졸스, 中 알리바바·VIP 판매용 상품 80만달러 수주",
+"o": "졸스, 中 알리바바·VIP 판매용 상품 80만달러 수주",
+"u": "http://www.ktnews.com/news/articleView.html?idxno=150773",
+"s": "글로벌 K뷰티 유통 전문기업 졸스(대표 배정현·종목코드 018700)가 중국 유통 파트너를 통해 알리바바(Alibaba)와 VIP(Vipshop)에서 판매할 상품의 공급 사업을 이달부터 순차적으로 추진한다고 7일 밝혔다.졸스는 이번 사업과 관련해 약 80만달러 규모의 초도 수주를 확보했으며 현재 상품 조달 및 납품 절차를 진행하고 있다. 해당 물량은 알리바바와 VIP에서 판매될 예정으로, 이를 계기로 공급 브랜드와 취급 품목을 단계적으로 확대할 계획이다.최근 한·중 관계 개선과 한한령 완화에 대한 기대감이 높아지면서 중국 소비시장이",
+"c": "RETAIL",
+"x": "글로벌 K뷰티 유통 전문기업 졸스(대표 배정현·종목코드 018700)가 중국 유통 파트너를 통해 알리바바(Alibaba)와 VIP(Vipshop)에서 판매할 상품의 공급 사업을 이달부터 순차적으로 추진한다고 7일 밝혔다.졸스는 이번 사업과 관련해 약 80만달러 규모의 초도 수주를 확보했으며 현재 상품 조달 및 납품 절차를 진행하고 있다. 해당 물량은 알리바바와 VIP에서 판매될 예정으로, 이를 계기로 공급 브랜드와 취급 품목을 단계적으로 확대할 계획이다.최근 한·중 관계 개선과 한한령 완화에 대한 기대감이 높아지면서 중국 소비시장이",
+"i": "http://www.ktnews.com/news/thumbnail/202612/150773_134753_2926_v150.jpg",
+"g": [],
+"m": "한국섬유신문",
+"r": "국내",
+"v": 6,
+"h": 1,
+"w": "retail",
+"e": [],
+"ms": [
+"한국섬유신문"
+]
+},
+{
+"id": "5149e00a0c3a33ea",
+"d": "2026-12-08",
+"t": "몇 달이 아닌 몇 분: 품질 저하 없이 제품 개발 일정을 단축하는 방법",
+"o": "Minutes not Months: How to shorten the product development timeline without sacrificing quality",
+"u": "https://textilefocus.com/minutes-not-months-how-to-shorten-the-product-development-timeline-without-sacrificing-quality/",
+"s": "For many years brands and their suppliers have pushed to shorten the product development calendars. For about 20 years, the industry has focused on 3D as the solution. While there has been some improvement, it has been minor. Most brand calendars have not changed more than 10%. With the advent of AI",
+"c": "ETC",
+"x": "For many years brands and their suppliers have pushed to shorten the product development calendars. For about 20 years, the industry has focused on 3D as the solution. While there has been some improvement, it has been minor. Most brand calendars have not changed more than 10%. With the advent of AI the early stages of ideation, detecting fashion trends, and product visualization are being revolutionized. For the rest of the product development process, not much has changed. Technical design, pattern making, marker making, merchandizing, industrial-engineering, costing, sample making (virtual or physical) remain largely manual expert driven processes. To slow things even further, these process steps are usually done one at a time where one expert waits on another to complete their work. Fashionr® was created to speed up all the steps after product ideation. We allow the merchandizer or technical designer to quickly define all the garment components needed along with their properties for the product. From this product definition we automatically in seconds generate: The Tech Pack The production ready pattern meeting all points of measure The 3D virtual sample The markers needed to cut the required order quantity The SAM calculation and all the manufacturing operations Many reports like thread consumption, fabric consumption, operation bulletin, costing reports plus more Most garments can be created in Fashionr in under 10 minutes. This means going from idea to production ready in minutes instead of the usual months. Fashionr also helps with iterations and simplifies change management. If a brand decides to make changes to points of measure after reviewing the sample, or they want to remove or add to the garment components due to costs to meet a certain budget. The mercha",
+"i": "https://textilefocus.com/wp-content/uploads/2026/12/ERP.png",
+"g": [],
+"m": "Textile Focus",
+"r": "해외",
+"v": 11,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Focus"
+]
+},
+{
+"id": "484086df484b0a77",
+"d": "2026-12-08",
+"t": "루이까또즈, ‘홀리데이 모먼츠’로 연말 수요 공략",
+"o": "루이까또즈, ‘홀리데이 모먼츠’로 연말 수요 공략",
+"u": "http://www.ktnews.com/news/articleView.html?idxno=150763",
+"s": "크리에이션엘의 프렌치 헤리티지 브랜드 루이까또즈(LOUIS QUATORZE)가 크리스마스와 연말연시를 맞아 ‘홀리데이 모먼츠(HOLIDAY MOMENTS)’ 캠페인을 전개한다.이번 캠페인은 선물을 주고받는 순간부터 한 해를 마무리하는 모임까지 연말연시의 다양한 상황을 반영해 기획됐다. 2026 가을·겨울(FW) 신상품을 중심으로 디자인과 실용성을 고려한 가방과 소품을 구성했다.가방은 브랜드의 스테디셀러인 르퐁 컬렉션의 신규 시즌 아이템과 부드러운 소재 및 세련된 실루엣을 적용한 소프트 알자스백 등으로 구성했다. 여기에 몬트와 플레아",
+"c": "RETAIL",
+"x": "크리에이션엘의 프렌치 헤리티지 브랜드 루이까또즈(LOUIS QUATORZE)가 크리스마스와 연말연시를 맞아 ‘홀리데이 모먼츠(HOLIDAY MOMENTS)’ 캠페인을 전개한다.이번 캠페인은 선물을 주고받는 순간부터 한 해를 마무리하는 모임까지 연말연시의 다양한 상황을 반영해 기획됐다. 2026 가을·겨울(FW) 신상품을 중심으로 디자인과 실용성을 고려한 가방과 소품을 구성했다.가방은 브랜드의 스테디셀러인 르퐁 컬렉션의 신규 시즌 아이템과 부드러운 소재 및 세련된 실루엣을 적용한 소프트 알자스백 등으로 구성했다. 여기에 몬트와 플레아",
+"i": "http://www.ktnews.com/news/thumbnail/202612/150763_134736_639_v150.jpg",
+"g": [],
+"m": "한국섬유신문",
+"r": "국내",
+"v": 7,
 "h": 1,
 "w": "retail",
 "e": [],
@@ -1142,6 +1804,94 @@
 "e": [],
 "ms": [
 "한국섬유신문"
+]
+},
+{
+"id": "34dc405d2b68ac71",
+"d": "2026-12-08",
+"t": "Bangladesh RMG 수출은 2026~2027년 7월~11월에 4.61% 증가한 168억 7천만 달러를 기록했습니다.",
+"o": "Bangladesh RMG exports grow 4.61% to $16.87 billion in July–November FY2026-27",
+"u": "https://textilefocus.com/bangladesh-rmg-exports-grow-4-61-to-16-87-billion-in-july-november-fy2026-27/",
+"s": "Bangladesh’s ready-made garment (RMG) exports reached $16.87 billion in July–November FY2026-27. That is $743.6 million more than the $16.13 billion earned in the same period last year, according to Export Promotion Bureau (EPB) data compiled by Bangladesh Apparel Voice (BAV). Knitwear rose 5.69% to",
+"c": "FABRIC",
+"x": "Bangladesh’s ready-made garment (RMG) exports reached $16.87 billion in July–November FY2026-27. That is $743.6 million more than the $16.13 billion earned in the same period last year, according to Export Promotion Bureau (EPB) data compiled by Bangladesh Apparel Voice (BAV). Knitwear rose 5.69% to $9.36 billion and woven garments 3.29% to $7.51 billion. November exports held steady at $3.13 billion, only 0.40% lower than in November 2025. Markets USA: $3.50 billion (+8.59%). The US supplied 37% of the total increase, and its share rose to 20.74%. EU: $7.96 billion (+1.65%), still the largest destination. Spain grew 11.92% to $1.70 billion, the Netherlands 7.46% and Romania 49.83%. Germany remained the top EU market at $1.77 billion. UK: $1.94 billion (+5.07%), with knit exports up 9.46%. Canada: $558.62 million (+0.75%) Non-traditional markets: $2.91 billion (+8.97%), the fastest-growing group. Turkey jumped 85.66% to $254.74 million, Brazil rose 38.33%, the UAE 17.53%, Mexico 13.20%, and Japan grew 4.67% to $524.46 million. Non-traditional markets are growing fast, and their share of total RMG exports rose from 16.55% to 17.24%, helping Bangladesh widen its export base. Source: EPB; compiled by BAV. The post Bangladesh RMG exports grow 4.61% to $16.87 billion in July–November FY2026-27 appeared first on Textile Focus .",
+"i": "https://textilefocus.com/wp-content/uploads/2026/12/BAV.jpeg",
+"g": [
+"방글라데시"
+],
+"m": "Textile Focus",
+"r": "해외",
+"v": 8,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Focus"
+]
+},
+{
+"id": "3213f9c6d1835a65",
+"d": "2026-12-08",
+"t": "코트디부아르, 서아프리카 면화 시장 선도할 것",
+"o": "Côte d’Ivoire to lead West African cotton",
+"u": "https://www.ecotextile.com/2026120867944/uncategorized/cote-divoire-to-lead-west-african-cotton/",
+"s": "Côte d’Ivoire is forecast to overtake Burkina Faso as West Africa’s largest cotton producer in 2026/2027 ABIDJAN – Côte d’Ivoire […] The post Côte d’Ivoire to lead West African cotton appeared first on Ecotextile News .",
+"c": "MATERIAL",
+"x": "Côte d’Ivoire is forecast to overtake Burkina Faso as West Africa’s largest cotton producer in 2026/2027 ABIDJAN – Côte d’Ivoire […] The post Côte d’Ivoire to lead West African cotton appeared first on Ecotextile News .",
+"i": "https://www.ecotextile.com/wp-content/uploads/2026/03/Cotton-1.jpg",
+"g": [],
+"m": "Ecotextile News",
+"r": "해외",
+"v": 8,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Ecotextile News"
+]
+},
+{
+"id": "2c411ddfe9566ac8",
+"d": "2026-12-08",
+"t": "LMW, 인도 ITME 2026에서 세 가지 미래 지향적 방적 기술 공개",
+"o": "LMW unveils three future-ready spinning technologies at India ITME 2026",
+"u": "https://textiletoday.com.bd/lmw-unveils-three-future-ready-spinning-technologies-at-india-itme-2026",
+"s": "Customer-led innovation and intelligent automation take center stage at LMW's stall Lakshmi Machine Works (LMW), the Indian textile machinery maker, launched three new spinning technologies on the op...",
+"c": "FABRIC",
+"x": "Customer-led innovation and intelligent automation take center stage at LMW's stall Lakshmi Machine Works (LMW), the Indian textile machinery maker, launched three new spinning technologies on the opening day of India ITME 2026. Leaders from three major Indian textile companies inaugurated the machines at LMW's exhibition stall. LMW developed all three launches with its customers. Two of them automate steps in spinning mills that are still done by hand, and one is designed for recycled fiber. Draw frame for recycled fiber Neeraj Jain, Managing Director of Vardhman Textiles, inaugurated the LDF6 Recyclo-Ready Draw Frame. The machine uses a 5/4 drafting configuration, which LMW calls a first, and its drafting rollers can be set as close as 31 mm. LMW developed it to meet Vardhman's requirements for processing recycled fiber. Recycled fibers tend to be shorter and less uniform than virgin fibers, so drafting precision matters more when spinning them. More spinners are investing in this area as brands set targets for recycled content. Automated combing Rajinder Gupta, Chairman Emeritus of Trident Group, inaugurated the LK93S LP Comber with ALPS. The system pieces and transports laps automatically, which reduces the manual work needed in the combing section. Automated can handling Munish Avasthi, Chairman and Managing Director of Sportking India Limited, inaugurated the Can Transportation Automation Solution. It moves sliver cans between machines automatically, with the aim of making spinning mills more efficient and better prepared for future operations. Built around customers LMW said the launches support its commitment to \"Crafting Future-Ready Mills Through Innovation and Engineering,\" based on working closely with customers and advancing its technology. The launches als",
+"i": "/storage/uploads/2026/12/lmwunveilsthreefu_17967261339076.jpg",
+"g": [],
+"m": "Textile Today",
+"r": "해외",
+"v": 14,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Today"
+]
+},
+{
+"id": "291fafbed6be7cf1",
+"d": "2026-12-08",
+"t": "UN, 직물 PFAS 단계적 폐지 촉구",
+"o": "UN urges textile PFAS phase-out",
+"u": "https://www.ecotextile.com/2026120867947/news/dyes-chemicals/un-urges-textile-pfas-phase-out/",
+"s": "UNEP calls for chemical transparency, wider ecolabels and safer finishing as hormone-disrupting chemicals threaten workers and consumers GENEVA — The […] The post UN urges textile PFAS phase-out appeared first on Ecotextile News .",
+"c": "CHEMICAL",
+"x": "UNEP calls for chemical transparency, wider ecolabels and safer finishing as hormone-disrupting chemicals threaten workers and consumers GENEVA — The […] The post UN urges textile PFAS phase-out appeared first on Ecotextile News .",
+"i": "https://www.ecotextile.com/wp-content/uploads/2026/12/Waterproof.jpg",
+"g": [
+"PFAS"
+],
+"m": "Ecotextile News",
+"r": "해외",
+"v": 8,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Ecotextile News"
 ]
 },
 {
@@ -1191,6 +1941,30 @@
 ]
 },
 {
+"id": "1f9b30c4bb5645fc",
+"d": "2026-12-08",
+"t": "Gulec 난연제는 Oeko-Tex 승인을 얻습니다.",
+"o": "Gulec flame retardants gain Oeko-Tex acceptance",
+"u": "https://innovationintextiles.com/gulec-flame-retardants-gain-oeko-tex-acceptance/",
+"s": "Three halogen-free flame retardants developed by Gulec Chemicals, based in Nuremberg, Germany, have been added to the Oeko-Tex list of accepted active chemical products (ACPs), widening the options available to technical textile manufacturers seeking Standard 100 certification. The use of active che",
+"c": "CHEMICAL",
+"x": "Three halogen-free flame retardants developed by Gulec Chemicals, based in Nuremberg, Germany, have been added to the Oeko-Tex list of accepted active chemical products (ACPs), widening the options available to technical textile manufacturers seeking Standard 100 certification. The use of active chemical products in Oeko-Tex certified textiles is generally restricted, with exceptions made for flame retardants that have undergone independent toxicological assessment and been included on the ACP list. The three Gulec products – Gerphos 8815-10, 8815-16 and 8815-199 – have been accepted for use across all four Oeko-Tex product classes, ranging from articles for babies and young children to furnishing and decorative materials. Textiles treated with these flame retardants are now eligible for Standard 100 certification, provided the finished articles meet all other applicable requirements. The three inorganic flame retardants are free from both halogens and antimony and are compatible with PVC, polyurethane, acrylic and unsaturated polyester resin systems. They have been developed primarily for textile coating and polymer processing applications where manufacturers are required to meet stringent fire performance standards alongside requirements relating to potentially harmful substances. www.gulec.com The post Gulec flame retardants gain Oeko-Tex acceptance appeared first on Innovation in Textiles .",
+"i": "https://innovationintextiles.com/wp-content/uploads/2026/12/Gerphos.jpg",
+"g": [
+"난연",
+"OEKO-TEX"
+],
+"m": "Innovation in Textiles",
+"r": "해외",
+"v": 15,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Innovation in Textiles"
+]
+},
+{
 "id": "1238ce55ee12663f",
 "d": "2026-12-08",
 "t": "섬유공학과 - NUB, 47기 학생들을 위한 초르카 텍스타일(Chorka Textile Ltd.) 현장 방문 실시",
@@ -1209,6 +1983,93 @@
 "e": [],
 "ms": [
 "Textile Focus"
+]
+},
+{
+"id": "0eee8d23f38f5d46",
+"d": "2026-12-08",
+"t": "남성복, 겨울 특수 무색…지오송지오·트루젠만 성장",
+"o": "남성복, 겨울 특수 무색…지오송지오·트루젠만 성장",
+"u": "http://www.ktnews.com/news/articleView.html?idxno=150775",
+"s": "패션업계 최대 성수기인 겨울철임에도 시장은 얼어붙었다. 추동 시즌이 본격화된 10월 두 자릿수 신장률을 기록했던 남성복 시장이 11월 역신장으로 돌아서면서 올해 상대적으로 선전했던 남성캐릭터 시장의 성장세에도 제동이 걸렸다.업계 자료에 따르면 주요 남성복 10개 브랜드의 11월 합산 매출은 430억5700만원으로 전년 동기 대비 4.1% 감소했다. 10월 1~18일 매출 신장률과 비교하면 15.3%p 낮아졌다. 조사 대상 10개 브랜드 중 8개 브랜드가 역신장했으며 이 가운데 5개 브랜드는 두 자릿수 감소율을 기록했다.얼어붙은 시장",
+"c": "RETAIL",
+"x": "패션업계 최대 성수기인 겨울철임에도 시장은 얼어붙었다. 추동 시즌이 본격화된 10월 두 자릿수 신장률을 기록했던 남성복 시장이 11월 역신장으로 돌아서면서 올해 상대적으로 선전했던 남성캐릭터 시장의 성장세에도 제동이 걸렸다.업계 자료에 따르면 주요 남성복 10개 브랜드의 11월 합산 매출은 430억5700만원으로 전년 동기 대비 4.1% 감소했다. 10월 1~18일 매출 신장률과 비교하면 15.3%p 낮아졌다. 조사 대상 10개 브랜드 중 8개 브랜드가 역신장했으며 이 가운데 5개 브랜드는 두 자릿수 감소율을 기록했다.얼어붙은 시장",
+"i": "http://www.ktnews.com/news/thumbnail/202612/150775_134756_443_v150.jpg",
+"g": [],
+"m": "한국섬유신문",
+"r": "국내",
+"v": 6,
+"h": 1,
+"w": "retail",
+"e": [],
+"ms": [
+"한국섬유신문"
+]
+},
+{
+"id": "0945793f7b1042ae",
+"d": "2026-12-08",
+"t": "부스터스, 5000만불 수출의 탑…이퀄베리 성장 견인",
+"o": "부스터스, 5000만불 수출의 탑…이퀄베리 성장 견인",
+"u": "http://www.ktnews.com/news/articleView.html?idxno=150764",
+"s": "브랜드 커머스 기업 부스터스(대표 최윤호)가 지난 4일 서울 강남구 코엑스에서 열린 제63회 무역의 날 기념식에서 ‘5000만불 수출의 탑’을 수상했다고 7일 밝혔다.수출의 탑은 산업통상부와 한국무역협회가 해외시장 개척과 수출 확대에 기여한 기업에 수여하는 상이다. 올해는 2025년 7월 1일부터 2026년 6월 30일까지의 수출 실적을 기준으로 심사했으며 부스터스는 이 기간 5000만 달러 이상의 수출 실적을 기록했다.수출 성장은 스킨케어 브랜드 이퀄베리(EQQUALBERRY)가 이끌었다. 이퀄베리는 2024년 미국 아마존에 진출",
+"c": "RETAIL",
+"x": "브랜드 커머스 기업 부스터스(대표 최윤호)가 지난 4일 서울 강남구 코엑스에서 열린 제63회 무역의 날 기념식에서 ‘5000만불 수출의 탑’을 수상했다고 7일 밝혔다.수출의 탑은 산업통상부와 한국무역협회가 해외시장 개척과 수출 확대에 기여한 기업에 수여하는 상이다. 올해는 2025년 7월 1일부터 2026년 6월 30일까지의 수출 실적을 기준으로 심사했으며 부스터스는 이 기간 5000만 달러 이상의 수출 실적을 기록했다.수출 성장은 스킨케어 브랜드 이퀄베리(EQQUALBERRY)가 이끌었다. 이퀄베리는 2024년 미국 아마존에 진출",
+"i": "http://www.ktnews.com/news/thumbnail/202612/150764_134739_89_v150.jpg",
+"g": [],
+"m": "한국섬유신문",
+"r": "국내",
+"v": 6,
+"h": 1,
+"w": "retail",
+"e": [],
+"ms": [
+"한국섬유신문"
+]
+},
+{
+"id": "0258562142f75dab",
+"d": "2026-12-08",
+"t": "이탈리아의 Mesdan, 인도에 예측 섬유 테스트 솔루션 제공",
+"o": "Italy's Mesdan brings predictive textile testing solutions to India",
+"u": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNNjlET3JFRm9hWlZsdnpOZ2RucEpHcElhakFjLS00V2xvM0dyRzFrS1JOOVlIOW1zTmZFRW5pZUFSaWQza2JxcjdWNVlPaHlUV1R2aXBBbTVKbjF1MjlwV1A1TWlBMkxPUnQ2Z21DeG5laDBwaVFhMFJFTmVHd015YmhFTWNxLVFMZ2lLVzl5bEw2NU0zZWxMbHdmYm8waUo4MzhaaVBwZzY0WVVMLXB6S1RGYWtNNm84OW01WWJ4WTZnOFdtZm43Rl80MjdfYmg3aWFCRUVTdHk5UE90WFp5dXFNVFEtQQ?oc=5",
+"s": "Italy's Mesdan brings predictive textile testing solutions to India Fibre2Fashion",
+"c": "MATERIAL",
+"x": "Italy's Mesdan brings predictive textile testing solutions to India Fibre2Fashion",
+"i": "",
+"g": [],
+"m": "주제검색 · 신소재",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"주제검색 · 신소재"
+]
+},
+{
+"id": "fa2db8d6901adfbd",
+"d": "2026-12-07",
+"t": "Lyocell, BCI 면화 17.6% 감소: 중국의 섬유 수요가 변화할 수 있습니까?",
+"o": "Lyocell Undercuts BCI Cotton by 17.6%: Can China's Fibre Demand Shift?",
+"u": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPUmRwVVlrdVJ3MDk3ZGFWNHZlTFkteUxyZjRzUl9hUkpqQThOcTVWRi1zMldsXzVVQjlqellyVXdTNWQ5TXFzYVdRMmVlOGQ1Mk9YbTlubU9LelNOZXkxVFNNal9Ycm5sYzNjMVpYWWMtQlhJTFVoMHlubWdDLU9tbDB6X2dTZl9wVUhOSE5zRWp6T2gzN3ZidU1MVjM1MTJzMU4xbHltRTlCZURtRnhxaTN4bVAzTmR2LXc5aXV1ME5hZ2pwbklFQ2Y2RjhDd01hb2NSbnZIc3AzSXc?oc=5",
+"s": "Lyocell Undercuts BCI Cotton by 17.6%: Can China's Fibre Demand Shift? Fibre2Fashion",
+"c": "MATERIAL",
+"x": "Lyocell Undercuts BCI Cotton by 17.6%: Can China's Fibre Demand Shift? Fibre2Fashion",
+"i": "",
+"g": [
+"BCI코튼",
+"리오셀"
+],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 10,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
 ]
 },
 {
@@ -1934,6 +2795,27 @@
 "e": [],
 "ms": [
 "Innovation in Textiles"
+]
+},
+{
+"id": "3ee0b57e16dc0ed7",
+"d": "2026-12-07",
+"t": "한컴라이프케어, 안전ㆍ보호용 신소재 개발 나서:FPN Daily",
+"o": "한컴라이프케어, 안전ㆍ보호용 신소재 개발 나서:FPN Daily",
+"u": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQR29ENjlhbUNJZE44cnZtNVF6bkU3aHkyYU1RMW00cGRqelhkcVFGNzlnSi1teHhMTUt6Q0dYbHAwVVg0b0NZWmRnTVlUR1FqbW5WZWoxQl9ZQmpqdGJpMG9rSnJ3WUxNdWNZZkRmVTY3dHRIOFpQYThOMW41WDNCOUtrSUlhNFo4TGpWMWJ4czkzelBBSktyS1JxVk1HVEhJT3Q2THZ0a3ZZYTd5V1htU184bURjQ00tTXo4QzY5d3pwNXNJX0k5OWgycFQ?oc=5",
+"s": "한컴라이프케어, 안전ㆍ보호용 신소재 개발 나서:FPN Daily FPN-소방방재신문",
+"c": "MATERIAL",
+"x": "한컴라이프케어, 안전ㆍ보호용 신소재 개발 나서:FPN Daily FPN-소방방재신문",
+"i": "",
+"g": [],
+"m": "주제검색 · 국내소재",
+"r": "국내",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"주제검색 · 국내소재"
 ]
 },
 {
@@ -26383,11 +27265,12 @@
 "m": "Fibre2Fashion",
 "r": "해외",
 "v": 7,
-"h": 1,
+"h": 2,
 "w": "material",
 "e": [],
 "ms": [
-"Fibre2Fashion"
+"Fibre2Fashion",
+"바이어 · PVH"
 ]
 },
 {
@@ -33103,901 +33986,6 @@
 "e": [],
 "ms": [
 "주제검색 · 국내소재"
-]
-},
-{
-"id": "2f378ac5bf2357d0",
-"d": "2026-10-26",
-"t": "실 공급의 활력 징후",
-"o": "The vital signs of yarn feeding",
-"u": "https://knittingindustry.com/the-vital-signs-of-yarn-feeding/",
-"s": "Memminger-IRO, a Vandewiele company, highlighted the importance of precision yarn feeding and tension control in modern knitting technology, at the recent The Loop – Chapter One: Medical Textiles (7-8 October 2026, at Groz-Beckert in Albstadt, Germany), demonstrating how advanced electronic systems ",
-"c": "FABRIC",
-"x": "Memminger-IRO, a Vandewiele company, highlighted the importance of precision yarn feeding and tension control in modern knitting technology, at the recent The Loop – Chapter One: Medical Textiles (7-8 October 2026, at Groz-Beckert in Albstadt, Germany ) , demonstrating how advanced electronic systems can improve fabric quality, production consistency and process reliability. In a technical presentation entitled The Vital Signs of Yarn Feeding – Precision in Tension Control , the German company’s Bennet Weisbach outlined developments in its EFS electronic yarn feeding technology, focusing on accurate tension regulation, high-speed responsiveness and integration with knitting machine control systems. The presentation explored four essential functions of yarn feeding systems: measuring, calibrating, controlling and stabilising yarn tension. Together, these functions provide the foundation for consistent yarn delivery, particularly as knitting machines operate at increasingly high speeds and process a wider variety of yarn types. At the heart of the technology is a continuous millisecond-based control loop, which regulates yarn tension through a relationship between measured tension and motor speed. Individual settings allow manufacturers to establish working tension, relaxation tension and recuperation tension according to the requirements of the knitting process. Calibration is another important element, with temperature-based calibration during the power-on sequence and time-based calibration during operation helping to maintain measurement accuracy. Memminger also emphasised the importance of adapting tension control to different yarn characteristics. Its EFS sensor technology can accommodate variations in yarn surface properties, elasticity and hardness, with settings ",
-"i": "https://knittingindustry.com/wp-content/uploads/2026/10/TheLoop_Chapter1_Press_08.jpg",
-"g": [],
-"m": "Knitting Industry",
-"r": "해외",
-"v": 15,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Knitting Industry"
-]
-},
-{
-"id": "2d31ffbf79208a01",
-"d": "2026-10-26",
-"t": "Brightfibre Textiles, 암스테르담 생산 중단",
-"o": "Brightfiber Textiles halts Amsterdam production",
-"u": "https://apparelinsider.com/brightfiber-halts-amsterdam-fibre-production/",
-"s": "AMSTERDAM – Brightfiber Textiles has stopped fibre production at its Amsterdam facility, saying the operation is not financially viable without new investment. The post Brightfiber Textiles halts Amsterdam production appeared first on Apparel Insider .",
-"c": "MATERIAL",
-"x": "AMSTERDAM – Brightfiber Textiles has stopped fibre production at its Amsterdam facility, saying the operation is not financially viable without new investment. This is Premium Content Only users with Online and Print subscription can access this. If you are a Free Subscriber, click here to upgrade. If you already have Online or Print subscription Login To Unlock The Content! Remember Me Lost your password? Don't have an account? Register The post Brightfiber Textiles halts Amsterdam production appeared first on Apparel Insider .",
-"i": "https://apparelinsider.com/wp-content/uploads/2024/09/shutterstock_2282512163-1-1-scaled.jpg",
-"g": [],
-"m": "Apparel Insider",
-"r": "해외",
-"v": 10,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Apparel Insider"
-]
-},
-{
-"id": "2923c786ceef1835",
-"d": "2026-10-26",
-"t": "[FashionKODE}차별화 넘어 실질 수주 성과",
-"o": "[FashionKODE}차별화 넘어 실질 수주 성과",
-"u": "https://www.itnk.co.kr/news/articleView.html?idxno=82118",
-"s": "문화체육관광부(장관 최휘영)가 주최하고 한국콘텐츠진흥원(원장 김윤지)과 (사)한국패션디자이너연합회(회장 이상봉)가 공동 주관한 국내 대표 패션문화 비즈니스 행사 ‘Fashion KODE 2027 S/S(이하 패션코드)’가 서울 강남구 소재 ‘섬유센터 Tex+FA’에서 성료했다.패션코드는 국내 신인과 중견 디자이너 브랜드의 성장과 글로벌 시장 진출을 확대해 온 패션문화 비즈니스 행사다. 이번에 섬유센터 2,3,17층으로 행사 테마별 장소를 구성한 뒤 테마별 집중도를 높였다는 호평이 이어졌다.특히 새롭게 신설된 프레젠테이션은 미니 패션",
-"c": "MATERIAL",
-"x": "문화체육관광부(장관 최휘영)가 주최하고 한국콘텐츠진흥원(원장 김윤지)과 (사)한국패션디자이너연합회(회장 이상봉)가 공동 주관한 국내 대표 패션문화 비즈니스 행사 ‘Fashion KODE 2027 S/S(이하 패션코드)’가 서울 강남구 소재 ‘섬유센터 Tex+FA’에서 성료했다.패션코드는 국내 신인과 중견 디자이너 브랜드의 성장과 글로벌 시장 진출을 확대해 온 패션문화 비즈니스 행사다. 이번에 섬유센터 2,3,17층으로 행사 테마별 장소를 구성한 뒤 테마별 집중도를 높였다는 호평이 이어졌다.특히 새롭게 신설된 프레젠테이션은 미니 패션",
-"i": "https://cdn.itnk.co.kr/news/photo/202610/82118_53991_3745.png",
-"g": [],
-"m": "국제섬유신문",
-"r": "국내",
-"v": 7,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"국제섬유신문"
-]
-},
-{
-"id": "1a55bde7fe4dd8f0",
-"d": "2026-10-26",
-"t": "Vêtir, AI 스타일링 플랫폼 특허 획득",
-"o": "Vêtir patents AI styling platform",
-"u": "https://www.ecotextile.com/2026102666729/radar/vetir-patents-ai-styling-platform/",
-"s": "Luxury fashion technology company Vêtir has been awarded a patent covering its digital closet, AI conversational styling model and wardrobe […] The post Vêtir patents AI styling platform appeared first on Ecotextile News .",
-"c": "ETC",
-"x": "Luxury fashion technology company Vêtir has been awarded a patent covering its digital closet, AI conversational styling model and wardrobe […] The post Vêtir patents AI styling platform appeared first on Ecotextile News .",
-"i": "",
-"g": [],
-"m": "Ecotextile News",
-"r": "해외",
-"v": 11,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Ecotextile News"
-]
-},
-{
-"id": "19794ff545693783",
-"d": "2026-10-26",
-"t": "대통령, 세계적 수준의 섬유 엔지니어들에게 외국 전문가에 대한 reliance 감소 촉구",
-"o": "President calls for world-class textile engineers to reduce reliance on foreign experts",
-"u": "https://textiletoday.com.bd/president-calls-for-world-class-textile-engineers-to-reduce-reliance-on-foreign-experts",
-"s": "President Mirza Fakhrul Islam Alamgir has emphasized the need to strengthen textile education and research at Bangladesh University of Textiles (BUTEX). He noted that developing world-class engineers...",
-"c": "ETC",
-"x": "President Mirza Fakhrul Islam Alamgir has emphasized the need to strengthen textile education and research at Bangladesh University of Textiles (BUTEX). He noted that developing world-class engineers is essential to reduce reliance on foreign experts and build long-term industrial capability. Courtesy: Collected He made the remarks on October 25 during a meeting at Bangabhaban with a seven-member delegation. BUTEX Vice-Chancellor Prof. Md. Julhas Uddin led the team, accompanied by lawmaker and alumna Sanjida Islam. The President highlighted the need to create suitable employment opportunities for textile graduates domestically and internationally. Efficient use of skilled human resources can generate foreign exchange while strengthening national industrial output. BUTEX outlines strategic demands for campus expansion During the meeting, the delegation presented BUTEX's academic progress and outlined several key demands to transform the institution into a regional center of excellence: During the meeting, the delegation presented BUTEX's academic progress and outlined several key demands to transform the institution into a regional center of excellence: Purbachal second campus: Allocation of land in Purbachal, Dhaka, to expand campus infrastructure and student capacity. Modern testing laboratories: Upgraded facilities for material testing, product development, and solving complex manufacturing issues. Dedicated BCS cadre: Establishment of a separate Bangladesh Civil Service (BCS) Textile Cadre to provide specialized leadership in policy and administration. Budget and staffing support: Increased annual budget allocations and recruitment of qualified academic and technical staff. BUTEX already operates its Textile Testing and Consultation Services (TTCS) laboratory. Howeve",
-"i": "/storage/uploads/2026/10/presidentcallsfor_17929838246492.png",
-"g": [
-"방글라데시"
-],
-"m": "Textile Today",
-"r": "해외",
-"v": 11,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Textile Today"
-]
-},
-{
-"id": "181358d4fc02a808",
-"d": "2026-10-26",
-"t": "서울패션허브, 브랜드데이·위크 연속 팝업 개최",
-"o": "서울패션허브, 브랜드데이·위크 연속 팝업 개최",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149645",
-"s": "서울패션허브가 오는 10월 29일부터 11월 1일까지 나흘간 ‘서울패션허브 브랜드데이’와 ‘2026 서울패션허브 브랜드위크’를 연이어 개최한다. 실내 쇼룸형 팝업과 야외 판매형 마켓을 통해 동대문 기반 패션 브랜드의 상품을 소개하고 소비자 접점을 확대한다.",
-"c": "RETAIL",
-"x": "서울패션허브가 오는 10월 29일부터 11월 1일까지 나흘간 ‘서울패션허브 브랜드데이’와 ‘2026 서울패션허브 브랜드위크’를 연이어 개최한다. 실내 쇼룸형 팝업과 야외 판매형 마켓을 통해 동대문 기반 패션 브랜드의 상품을 소개하고 소비자 접점을 확대한다.",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149645_132552_5650_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 6,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "180ee5d36e54c054",
-"d": "2026-10-26",
-"t": "모이몰른, 전국 10개 매장서 '몽글다운' 체험 행사",
-"o": "모이몰른, 전국 10개 매장서 '몽글다운' 체험 행사",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149664",
-"s": "한세엠케이(각자대표 김지원·임동환)의 베이비웨어 브랜드 모이몰른(moimoln)이 10월 26일부터 11월 15일까지 전국 10개 매장에서 '몽글다운 셀피 이벤트'와 겨울 아우터 구매 고객 대상 '아우터 페스타'를 진행한다.이번 행사는 부모가 성인용으로 제작된 '몽글후드덕다운점퍼'를 직접 착용해 보는 체험 프로그램과 겨울 아우터 구매 혜택으로 구성됐다.몽글후드덕다운점퍼는 솜털 90% 충전재와 발열 안감을 적용한 겨울 아우터다. 뾰족한 형태의 후드와 내부 네임택, 지퍼와 스냅 버튼을 결합한 이중 여밈 구조가 특징이다.셀피 이벤트는 행",
-"c": "RETAIL",
-"x": "한세엠케이(각자대표 김지원·임동환)의 베이비웨어 브랜드 모이몰른(moimoln)이 10월 26일부터 11월 15일까지 전국 10개 매장에서 '몽글다운 셀피 이벤트'와 겨울 아우터 구매 고객 대상 '아우터 페스타'를 진행한다.이번 행사는 부모가 성인용으로 제작된 '몽글후드덕다운점퍼'를 직접 착용해 보는 체험 프로그램과 겨울 아우터 구매 혜택으로 구성됐다.몽글후드덕다운점퍼는 솜털 90% 충전재와 발열 안감을 적용한 겨울 아우터다. 뾰족한 형태의 후드와 내부 네임택, 지퍼와 스냅 버튼을 결합한 이중 여밈 구조가 특징이다.셀피 이벤트는 행",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149664_132585_4452_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 6,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "176176a740221ab4",
-"d": "2026-10-26",
-"t": "태광산업·대한화섬, '에이스포라 에코' 앞세워 친환경 소재 경쟁력 강화",
-"o": "태광산업·대한화섬, '에이스포라 에코' 앞세워 친환경 소재 경쟁력 강화",
-"u": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE10cmY2UmVJQWxaTEJwWkEwUXlJNF9wbUk1OVhOcjVZSmw5Xy1STkxhdlFIY0tERmtzTVhoS085aGFmeHJ3NVIyZ2Z4Z2tNdndkS2RmaVlRQUxRYzNsajlHUkNmTlk?oc=5",
-"s": "태광산업·대한화섬, '에이스포라 에코' 앞세워 친환경 소재 경쟁력 강화 뉴스1",
-"c": "MATERIAL",
-"x": "태광산업·대한화섬, '에이스포라 에코' 앞세워 친환경 소재 경쟁력 강화 뉴스1",
-"i": "",
-"g": [],
-"m": "주제검색 · 국내소재",
-"r": "국내",
-"v": 7,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"주제검색 · 국내소재"
-]
-},
-{
-"id": "16a57c4c9435e46f",
-"d": "2026-10-26",
-"t": "오브제, 대만·홍콩 오프라인 취급 매장 1014곳 확보",
-"o": "오브제, 대만·홍콩 오프라인 취급 매장 1014곳 확보",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149671",
-"s": "어댑트(ADAPT)의 뷰티 브랜드 오브제(OBgE)가 대만과 홍콩에서 오프라인 유통망을 확대하고 있다. 회사 측에 따르면 10월 기준 두 지역의 오프라인 취급 점포는 총 1014곳이다.지역별로는 대만 819곳, 홍콩 195곳이다. 대만과 홍콩의 왓슨스(Watsons) 전 매장을 비롯해 현지 주요 유통 채널에 제품을 공급하고 있다.대만에서는 코스메드(COSMED), 포야(POYA), 세븐일레븐(7-Eleven), 돈돈돈키(DON DON DONKI) 등을 통해 제품을 취급한다. 홍콩에서는 사사(Sa Sa), 컬러믹스(Colourmix)",
-"c": "RETAIL",
-"x": "어댑트(ADAPT)의 뷰티 브랜드 오브제(OBgE)가 대만과 홍콩에서 오프라인 유통망을 확대하고 있다. 회사 측에 따르면 10월 기준 두 지역의 오프라인 취급 점포는 총 1014곳이다.지역별로는 대만 819곳, 홍콩 195곳이다. 대만과 홍콩의 왓슨스(Watsons) 전 매장을 비롯해 현지 주요 유통 채널에 제품을 공급하고 있다.대만에서는 코스메드(COSMED), 포야(POYA), 세븐일레븐(7-Eleven), 돈돈돈키(DON DON DONKI) 등을 통해 제품을 취급한다. 홍콩에서는 사사(Sa Sa), 컬러믹스(Colourmix)",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149671_132595_5430_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 9,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "140b1a9347eb6654",
-"d": "2026-10-26",
-"t": "레이시올로지, 브랜드 전개 6개월 만에 전국 한의원 600곳 입점",
-"o": "레이시올로지, 브랜드 전개 6개월 만에 전국 한의원 600곳 입점",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149657",
-"s": "한의학 기반 더마 코스메틱 브랜드 레이시올로지(RATIOLOGY)가 브랜드 전개 6개월 만에 전국 600개 한의원에 입점했다고 26일 밝혔다.올해 4월 브랜드를 선보인 레이시올로지는 한의원을 중심으로 유통망을 확대하고 있다. 회사 측에 따르면 브랜드 전개 2개월 만에 전국 한의원 400곳에 입점했으며, 이후 약 4개월 동안 취급 한의원이 200곳 추가됐다. 공식 자사몰을 통해 일반 소비자를 대상으로 한 온라인 유통도 병행하고 있다.레이시올로지는 한의사 출신 정희범 대표가 설립한 브랜드로, 본초 유래 성분과 현대 화장품 성분 기술을",
-"c": "RETAIL",
-"x": "한의학 기반 더마 코스메틱 브랜드 레이시올로지(RATIOLOGY)가 브랜드 전개 6개월 만에 전국 600개 한의원에 입점했다고 26일 밝혔다.올해 4월 브랜드를 선보인 레이시올로지는 한의원을 중심으로 유통망을 확대하고 있다. 회사 측에 따르면 브랜드 전개 2개월 만에 전국 한의원 400곳에 입점했으며, 이후 약 4개월 동안 취급 한의원이 200곳 추가됐다. 공식 자사몰을 통해 일반 소비자를 대상으로 한 온라인 유통도 병행하고 있다.레이시올로지는 한의사 출신 정희범 대표가 설립한 브랜드로, 본초 유래 성분과 현대 화장품 성분 기술을",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149657_132575_3831_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 9,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "135e66e823c0be8d",
-"d": "2026-10-26",
-"t": "알레르망, 싱가포르 거점으로 동남아 시장 공략 본격화",
-"o": "알레르망, 싱가포르 거점으로 동남아 시장 공략 본격화",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149641",
-"s": "알레르망이 싱가포르를 거점으로 동남아시아 시장 진출을 본격화하고 나섰다. 현지 유통기업과의 업무협약(MOU)에 이어 싱가포르 주요 백화점에 매장을 정식 오픈하며 글로벌 프리미엄 침구 시장 공략에 속도를 내고 있다. 지난 8일 싱가포르 메트로(Metro) 백화점 파라곤점 4층에 매장을 정식 오픈하고 공식 론칭 행사를 개최했다. 이는 지난 7월 14일 사전 오픈을 통해 현지 소비자들에게 제품을 선보인 데 이어 정식 매장을 운영하면서 싱가포르 시장 내 브랜드 입지를 확대하기 위한 본격적인 행보에 나선 것이다.이날 행사에는 김종운 알레르망",
-"c": "RETAIL",
-"x": "알레르망이 싱가포르를 거점으로 동남아시아 시장 진출을 본격화하고 나섰다. 현지 유통기업과의 업무협약(MOU)에 이어 싱가포르 주요 백화점에 매장을 정식 오픈하며 글로벌 프리미엄 침구 시장 공략에 속도를 내고 있다. 지난 8일 싱가포르 메트로(Metro) 백화점 파라곤점 4층에 매장을 정식 오픈하고 공식 론칭 행사를 개최했다. 이는 지난 7월 14일 사전 오픈을 통해 현지 소비자들에게 제품을 선보인 데 이어 정식 매장을 운영하면서 싱가포르 시장 내 브랜드 입지를 확대하기 위한 본격적인 행보에 나선 것이다.이날 행사에는 김종운 알레르망",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149641_132545_432_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 9,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "1236a25eca605d38",
-"d": "2026-10-26",
-"t": "태광산업·대한화섬, 친환경 원사 개발 확대…바이오 소재도 추진",
-"o": "태광산업·대한화섬, 친환경 원사 개발 확대…바이오 소재도 추진",
-"u": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE9GMTlwT3h5cmlndGxZTTZpU2k3RHpYUTNiWUVFUUhjRzhZa3NRNjlxcTVyY0QtR21Zc01wUXloT2lHZE1RaHZ1ZGdTZkN3c2o5bE1KOTl4bkhSa1pTUHZSSC1jTEc?oc=5",
-"s": "태광산업·대한화섬, 친환경 원사 개발 확대…바이오 소재도 추진 매일일보",
-"c": "YARN",
-"x": "태광산업·대한화섬, 친환경 원사 개발 확대…바이오 소재도 추진 매일일보",
-"i": "",
-"g": [
-"바이오소재"
-],
-"m": "주제검색 · 국내소재",
-"r": "국내",
-"v": 13,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"주제검색 · 국내소재"
-]
-},
-{
-"id": "100d600e3e7a0641",
-"d": "2026-10-26",
-"t": "르셉템버, 김민하 효과에 신규 고객 확대…내년 유통망 확장",
-"o": "르셉템버, 김민하 효과에 신규 고객 확대…내년 유통망 확장",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149663",
-"s": "하고하우스가 전개하는 여성 컨템포러리 브랜드 르셉템버(LE17SEPTEMBRE)가 배우 김민하와 함께한 두 번째 캠페인 '김민하의 겨울(MINHA'S WINTER)'을 선보인다.이번 캠페인은 지난 9월 진행한 첫 협업에 이어 김민하의 일상과 취향을 겨울 시즌 의류에 담았다. 클래식과 미니멀리즘을 바탕으로 구조적인 실루엣과 절제된 디자인을 강조한 것이 특징이다.캠페인 화보에서 김민하는 퍼 아우터와 코트, 니트 등 르셉템버의 2026 겨울 컬렉션 주요 제품을 착용했다. 소재와 실루엣을 활용한 다양한 겨울 스타일링을 소개하는 데 초점을",
-"c": "RETAIL",
-"x": "하고하우스가 전개하는 여성 컨템포러리 브랜드 르셉템버(LE17SEPTEMBRE)가 배우 김민하와 함께한 두 번째 캠페인 '김민하의 겨울(MINHA'S WINTER)'을 선보인다.이번 캠페인은 지난 9월 진행한 첫 협업에 이어 김민하의 일상과 취향을 겨울 시즌 의류에 담았다. 클래식과 미니멀리즘을 바탕으로 구조적인 실루엣과 절제된 디자인을 강조한 것이 특징이다.캠페인 화보에서 김민하는 퍼 아우터와 코트, 니트 등 르셉템버의 2026 겨울 컬렉션 주요 제품을 착용했다. 소재와 실루엣을 활용한 다양한 겨울 스타일링을 소개하는 데 초점을",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149663_132582_4336_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 10,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "0ce2499fdbaf148b",
-"d": "2026-10-26",
-"t": "미스토홀딩스, 이화여대 ECON과 산학협력",
-"o": "미스토홀딩스, 이화여대 ECON과 산학협력",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149665",
-"s": "미스토홀딩스(대표 윤근창)가 이화여자대학교 경영전략컨설팅학회 ECON과 산학협력 프로젝트를 진행하고 신규 브랜드 관련 전략 및 사업 방향을 논의했다.이번 프로젝트는 지난 9월 4일부터 10월 8일까지 약 한 달간 진행됐다. 미스토홀딩스의 실제 전략적 관심 과제를 바탕으로 시장과 소비자 동향을 분석하고, 신규 브랜드와 관련한 다양한 접근 방안을 검토하기 위해 마련됐다.프로젝트에는 ECON 소속 학생 12명이 참여했다. 학생들은 2개 팀으로 나뉘어 시장과 소비자 동향, 관련 산업의 특성을 분석하고 이를 토대로 신규 브랜드 관련 전략과",
-"c": "RETAIL",
-"x": "미스토홀딩스(대표 윤근창)가 이화여자대학교 경영전략컨설팅학회 ECON과 산학협력 프로젝트를 진행하고 신규 브랜드 관련 전략 및 사업 방향을 논의했다.이번 프로젝트는 지난 9월 4일부터 10월 8일까지 약 한 달간 진행됐다. 미스토홀딩스의 실제 전략적 관심 과제를 바탕으로 시장과 소비자 동향을 분석하고, 신규 브랜드와 관련한 다양한 접근 방안을 검토하기 위해 마련됐다.프로젝트에는 ECON 소속 학생 12명이 참여했다. 학생들은 2개 팀으로 나뉘어 시장과 소비자 동향, 관련 산업의 특성을 분석하고 이를 토대로 신규 브랜드 관련 전략과",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149665_132586_4555_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 6,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "0c7127391645bc43",
-"d": "2026-10-26",
-"t": "태광산업, '에이스포라 에코'로 친환경 소재 개발 속도",
-"o": "태광산업, '에이스포라 에코'로 친환경 소재 개발 속도",
-"u": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5rMl9Sc2p3b0E3cERnWjZzdkJDNnQtVXRDWFBEeWljczRHYXo4N0ZoMnEyekhIcko2OEpad1V0RF9TRzdYTkVEcnNYMllvSW44N0NWbnhkQTJzTXhDSVNwbGlJT3JKOV9oc3fSAW5BVV95cUxNR29GMXZCeDYzakI4SHhTSU91Mk1neDFXSkU3X2p1WFFfT0ZtQkR5b3BNOS1XX1lVNTlBbXRpV2x3Zk8tNkZ5RGNOdDBiZXJSaDN3bjJKQUJJWk1vaUo0TGVGSVhIX01oYlJPb1FxQQ?oc=5",
-"s": "태광산업, '에이스포라 에코'로 친환경 소재 개발 속도 아시아에이",
-"c": "ETC",
-"x": "태광산업, '에이스포라 에코'로 친환경 소재 개발 속도 아시아에이",
-"i": "",
-"g": [],
-"m": "주제검색 · 국내소재",
-"r": "국내",
-"v": 7,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"주제검색 · 국내소재"
-]
-},
-{
-"id": "0952527503aad088",
-"d": "2026-10-26",
-"t": "태광산업·대한화섬, 재생 원료 넘어 바이오 섬유로 친환경 소재 확장",
-"o": "태광산업·대한화섬, 재생 원료 넘어 바이오 섬유로 친환경 소재 확장",
-"u": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5pOHVlWVpyLW1nN05WWUhMMWlKYWtHRDY0RmM1NWdXQ3NIa0IxZEhKRVdYdEhBV2prRFdLNW5OWGJtVGtsTVN1WGtUN25pMWJxc1FGNEhJNlVMMUpPanhzMHc2LXRoc18wLURObFJ6Y0ZKWXNZN1Jv0gF3QVVfeXFMTmk4dWVZWnItbWc3TlZZSEwxaUpha0dENjRGYzU1Z1dDc0hrQjFkSEpFV1h0SEFXamtEV0s1bk5YYm1Ua2xNU3VYa1Q3bmkxYnFzUUY0SEk2VUwxSk9qeHMwdzYtdGhzXzAtRE5sUnpjRkpZc1k3Um8?oc=5",
-"s": "태광산업·대한화섬, 재생 원료 넘어 바이오 섬유로 친환경 소재 확장 스트레이트뉴스",
-"c": "MATERIAL",
-"x": "태광산업·대한화섬, 재생 원료 넘어 바이오 섬유로 친환경 소재 확장 스트레이트뉴스",
-"i": "",
-"g": [],
-"m": "주제검색 · 국내소재",
-"r": "국내",
-"v": 10,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"주제검색 · 국내소재"
-]
-},
-{
-"id": "070d76583b1c0b7a",
-"d": "2026-10-26",
-"t": "EU 위조품 적발 건수 사상 최대 기록",
-"o": "EU counterfeit seizures hit record high",
-"u": "https://www.ecotextile.com/2026102666731/radar/eu-counterfeit-seizures-hit-record-high/",
-"s": "EU authorities detained more than 196 million counterfeit articles in 2025, worth an estimated €6.3 billion ($7.1bn), according to a […] The post EU counterfeit seizures hit record high appeared first on Ecotextile News .",
-"c": "ETC",
-"x": "EU authorities detained more than 196 million counterfeit articles in 2025, worth an estimated €6.3 billion ($7.1bn), according to a […] The post EU counterfeit seizures hit record high appeared first on Ecotextile News .",
-"i": "https://www.ecotextile.com/wp-content/uploads/2026/10/EU_Counterfeit_Seizures_Hit_Record-1024x572.png",
-"g": [],
-"m": "Ecotextile News",
-"r": "해외",
-"v": 7,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Ecotextile News"
-]
-},
-{
-"id": "04542cc24a50e788",
-"d": "2026-10-26",
-"t": "지댄, 제주 귤껍질로 만든 비건 가방 앞세워 시장 공략",
-"o": "지댄, 제주 귤껍질로 만든 비건 가방 앞세워 시장 공략",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149679",
-"s": "버려지는 제주 귤껍질이 프리미엄 가방 소재로 재탄생했다. 미쥬(대표 황승주)가 식물성 비건 소재와 자체 특허 기술을 결합한 프리미엄 비건 가방 브랜드 ‘지댄(GTHEN)’을 공식 론칭하고 지속 가능한 패션 시장 공략에 나섰다.지댄은 친환경을 뜻하는 ‘Green’과 미래를 의미하는 ‘Then’을 결합한 브랜드로, 자연과 인간의 공존을 바탕으로 한 지속 가능한 패션 가치를 지향한다. ‘The New Premium, Crafted with Nature’를 슬로건으로 절제된 어반 미니멀리즘 디자인과 소재 완성도를 앞세워 가치 소비를 중시하",
-"c": "ETC",
-"x": "버려지는 제주 귤껍질이 프리미엄 가방 소재로 재탄생했다. 미쥬(대표 황승주)가 식물성 비건 소재와 자체 특허 기술을 결합한 프리미엄 비건 가방 브랜드 ‘지댄(GTHEN)’을 공식 론칭하고 지속 가능한 패션 시장 공략에 나섰다.지댄은 친환경을 뜻하는 ‘Green’과 미래를 의미하는 ‘Then’을 결합한 브랜드로, 자연과 인간의 공존을 바탕으로 한 지속 가능한 패션 가치를 지향한다. ‘The New Premium, Crafted with Nature’를 슬로건으로 절제된 어반 미니멀리즘 디자인과 소재 완성도를 앞세워 가치 소비를 중시하",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149679_132607_4016_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 10,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "0348fa4804943e2d",
-"d": "2026-10-26",
-"t": "ICE 면화 80센트선, 수요 부진에 횡보",
-"o": "ICE 면화 80센트선, 수요 부진에 횡보",
-"u": "https://www.itnk.co.kr/news/articleView.html?idxno=82113",
-"s": "국제 원면 가격이 파운드당 80센트 안팎에서 제한적인 등락을 이어가고 있다. 미국 방적업계의 원사 주문 부진으로 원면 구매가 위축된 가운데, 파키스탄에서는 수확기 원면 입고량이 증가하고 있다.ICE 면화 선물 12월물은 지난 15일 파운드당 80.06센트에 거래를 마쳤다. 전주 기준가인 79.94센트보다 0.12센트 상승했지만, 16일에는 80.00센트로 소폭 하락해 80센트선에서 거래를 마감했다.미국 현물시장에서도 가격이 비교적 안정적인 흐름을 보였다.주요 7개 시장의 주간 평균 현물가는 파운드당 75.48센트로 전주보다 0.48",
-"c": "YARN",
-"x": "국제 원면 가격이 파운드당 80센트 안팎에서 제한적인 등락을 이어가고 있다. 미국 방적업계의 원사 주문 부진으로 원면 구매가 위축된 가운데, 파키스탄에서는 수확기 원면 입고량이 증가하고 있다.ICE 면화 선물 12월물은 지난 15일 파운드당 80.06센트에 거래를 마쳤다. 전주 기준가인 79.94센트보다 0.12센트 상승했지만, 16일에는 80.00센트로 소폭 하락해 80센트선에서 거래를 마감했다.미국 현물시장에서도 가격이 비교적 안정적인 흐름을 보였다.주요 7개 시장의 주간 평균 현물가는 파운드당 75.48센트로 전주보다 0.48",
-"i": "https://cdn.itnk.co.kr/news/photo/202610/82113_53977_501.png",
-"g": [],
-"m": "국제섬유신문",
-"r": "국내",
-"v": 8,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"국제섬유신문"
-]
-},
-{
-"id": "0346b1176d418e05",
-"d": "2026-10-26",
-"t": "태광산업·대한화섬, '에이스포라 에코' 친환경 소재 확대한다",
-"o": "태광산업·대한화섬, '에이스포라 에코' 친환경 소재 확대한다",
-"u": "https://news.google.com/rss/articles/CBMibEFVX3lxTFAtdkRmOXItT090RVQza08xOHRlZzBOUGRkMkJYYlE0UHYyVkQwU01wT3NLZ0pGb2JISXpWbWtENFlhMy1wY01JbTFtWG42SExiOHZsekJMVkR6b0dJVGdYN1AtV21lOGtybEg0dNIBbEFVX3lxTFAtdkRmOXItT090RVQza08xOHRlZzBOUGRkMkJYYlE0UHYyVkQwU01wT3NLZ0pGb2JISXpWbWtENFlhMy1wY01JbTFtWG42SExiOHZsekJMVkR6b0dJVGdYN1AtV21lOGtybEg0dA?oc=5",
-"s": "태광산업·대한화섬, '에이스포라 에코' 친환경 소재 확대한다 AP신문",
-"c": "MATERIAL",
-"x": "태광산업·대한화섬, '에이스포라 에코' 친환경 소재 확대한다 AP신문",
-"i": "",
-"g": [],
-"m": "주제검색 · 국내소재",
-"r": "국내",
-"v": 7,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"주제검색 · 국내소재"
-]
-},
-{
-"id": "dc1d9c7019108538",
-"d": "2026-10-25",
-"t": "Benninger는 Bangladesh의 진화하는 염색 산업에서 강력한 성장 잠재력을 보고 있습니다.",
-"o": "Benninger sees strong growth potential in Bangladesh’s evolving dyeing industry",
-"u": "https://textiletoday.com.bd/benninger-sees-strong-growth-potential-in-bangladeshs-evolving-dyeing-industry",
-"s": "Swiss textile machinery manufacturer Benninger is positioning resource efficiency, process know-how and flexible fabric processing at the centre of this transition. During a recent interview, Textile...",
-"c": "FABRIC",
-"x": "Swiss textile machinery manufacturer Benninger is positioning resource efficiency, process know-how and flexible fabric processing at the centre of this transition. During a recent interview, Textile Today spoke with Rolf Erik Schoeler, Global Head of Sales & Marketing at Benninger, about sustainability in dyeing, Benninger’s technology differentiation, Bangladesh’s market potential and how machinery investments can translate into stronger production and business performance. Figure: Rolf Erik Schoeler, Global Head of Sales & Marketing at Benninger. Textile Today: Sustainability remains a major concern in textile dyeing. How is Benninger responding to demands for lower water and energy consumption? Rolf Erik Schoeler: Resource efficiency has been built into Benninger’s machinery philosophy for a long time. For example, FabricMaster’s winch and filter are integrated into the machine, which reduces unnecessary external infrastructure and lowers the amount of water circulating through the system. Thus, less water has to be circulated and heated, the overall process becomes more efficient. We have customers in the US and Central America running certain black dyeing processes at below 30 litres of water per kilogram of fabric. Textile Today: What differentiates Benninger from other machinery suppliers in such a competitive market? Rolf Erik Schoeler: The dyeing and finishing machinery market is extremely competitive. Despite that, Benninger has been in textile machinery for more than 160 years and intends to remain and grow. The key difference is that Benninger does not only understand machinery; it understands dyeing and process technology. That process knowledge is incorporated into the machine and its automation. A machine has to help a customer achieve reproducible resul",
-"i": "/storage/uploads/2026/10/benningerseesstron_1792890708434.jpg",
-"g": [
-"방글라데시"
-],
-"m": "Textile Today",
-"r": "해외",
-"v": 11,
-"h": 2,
-"w": "material",
-"e": [],
-"ms": [
-"Textile Today",
-"주제검색 · 염색가공"
-]
-},
-{
-"id": "cc7775208bd91959",
-"d": "2026-10-25",
-"t": "친환경 섬유 넘어 첨단모빌리티 소재부품 도약",
-"o": "친환경 섬유 넘어 첨단모빌리티 소재부품 도약",
-"u": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1kWDM4VG9RQjlGVDZfSmY5dHNwaW9abHAwd0JlWnFrV2pLemtaQ0dyNk53SElYUk1aU2Y3NlhQMkRVSFZXUWZXQXFBNDhEd2R0bGpBNmJCQVdTTGRzYUZRbWxIVm9tUdIBZkFVX3lxTE1kWDM4VG9RQjlGVDZfSmY5dHNwaW9abHAwd0JlWnFrV2pLemtaQ0dyNk53SElYUk1aU2Y3NlhQMkRVSFZXUWZXQXFBNDhEd2R0bGpBNmJCQVdTTGRzYUZRbWxIVm9tUQ?oc=5",
-"s": "친환경 섬유 넘어 첨단모빌리티 소재부품 도약 동아일보",
-"c": "MATERIAL",
-"x": "친환경 섬유 넘어 첨단모빌리티 소재부품 도약 동아일보",
-"i": "",
-"g": [],
-"m": "주제검색 · 국내소재",
-"r": "국내",
-"v": 7,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"주제검색 · 국내소재"
-]
-},
-{
-"id": "b5731af5dbdc5936",
-"d": "2026-10-25",
-"t": "Bangladesh의 threadBridge, H&M 재단의 Global Change Award 2026 수상",
-"o": "Bangladesh’s threadBridge wins H&M Foundation’s Global Change Award 2026",
-"u": "https://textiletoday.com.bd/bangladeshs-threadbridge-wins-hm-foundations-global-change-award-2026",
-"s": "Bangladeshi technology startup threadBridge has won the H&amp;M Foundation’s Global Change Award 2026 for its AI-powered smart glasses. The glasses help fabric inspectors detect defects in real time...",
-"c": "FABRIC",
-"x": "Bangladeshi technology startup threadBridge has won the H&M Foundation’s Global Change Award 2026 for its AI-powered smart glasses. The glasses help fabric inspectors detect defects in real time before fabric is cut, reducing material waste and improving quality control in textile manufacturing. Md Ridwan Hossain, Co-Founder at threadBridge and Mohammad Maaz, threadBridge received the award at Stockholm City Hall on 22 October. Figure: Md Ridwan Hossain, Co-Founder at threadBridge and Mohammad Maaz, threadBridge received the award . Often described as the “Nobel Prize of Fashion,” the Global Change Award recognizes innovations aimed at transforming the fashion and textile industries. threadBridge was the only Bangladeshi company among this year’s 10 winners, which also included innovators from India, the United States, Sweden, the United Kingdom, France and Tanzania. The award highlights Bangladesh’s growing potential to develop locally engineered technologies for the global textile and apparel industry, extending its role beyond garment manufacturing to innovation in production processes. According to threadBridge, around 90% of fabric in many factories reaches the cutting stage without inspection. Defects identified later can lead to material waste, additional energy consumption and higher production costs. Its smart glasses are designed to help inspectors identify such defects earlier, allowing manufacturers to address quality issues before cutting begins. Alongside the smart glasses, the startup has developed a high-speed fabric inspection module that can be integrated into existing inspection machines. The company is piloting the module with garment manufacturers in Bangladesh. Both technologies are designed to support, rather than replace, human inspectors by comb",
-"i": "/storage/uploads/2026/10/bangladeshsthreadbr_17928901771860.png",
-"g": [
-"방글라데시"
-],
-"m": "Textile Today",
-"r": "해외",
-"v": 8,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Textile Today"
-]
-},
-{
-"id": "a627b596498ea84f",
-"d": "2026-10-25",
-"t": "태광산업·대한화섬, 바이오 소재로 친환경 원사 확대",
-"o": "태광산업·대한화섬, 바이오 소재로 친환경 원사 확대",
-"u": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNLUw3SGhaaEZLU1lwT2VNazhuUjlnaWhNOXZOUmlrZTBneTN5TUdHMUQ3ekdOQ1BUMmZyZFNrQTNzbURSanJIZzU2aW5VR005dFJId3FmX1NnZjRZOW1OUHdGY1VrNFJqOWxRYXVydTFWM3hWamZvVFhLVFdqd0pMLUp6QVhOZw?oc=5",
-"s": "태광산업·대한화섬, 바이오 소재로 친환경 원사 확대 데일리바이트(DAILY BYTE)",
-"c": "YARN",
-"x": "태광산업·대한화섬, 바이오 소재로 친환경 원사 확대 데일리바이트(DAILY BYTE)",
-"i": "",
-"g": [
-"바이오소재"
-],
-"m": "주제검색 · 국내소재",
-"r": "국내",
-"v": 10,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"주제검색 · 국내소재"
-]
-},
-{
-"id": "a1e1093d6ae8aa62",
-"d": "2026-10-25",
-"t": "새로운 기계를 넘어서: Bangladesh의 섬유 산업에 기술 채택을 통해 생산 및 에너지 비용 절감",
-"o": "Beyond New Machines: Reducing Production and Energy Costs Through Technology Adoption in Bangladesh’s Textile Industry",
-"u": "https://textilefocus.com/beyond-new-machines-reducing-production-and-energy-costs-through-technology-adoption-in-bangladeshs-textile-industry/",
-"s": "Bangladesh’s textile industry is at a critical crossroads. For decades, local textile and spinning mills have played a vital role in developing the country’s textile value chain by supplying yarn to the export-oriented garment sector. However, the economics of textile manufacturing have changed sign",
-"c": "YARN",
-"x": "Bangladesh’s textile industry is at a critical crossroads. For decades, local textile and spinning mills have played a vital role in developing the country’s textile value chain by supplying yarn to the export-oriented garment sector. However, the economics of textile manufacturing have changed significantly. Rising energy prices, unreliable gas and electricity supplies, higher wages, expensive financing, imported raw materials and intensifying competition from countries such as India and China are placing unprecedented pressure on mill profitability. The industry’s challenge is no longer simply how to produce more yarn. Instead, the priority is how to produce every kilogram of yarn at a lower cost while maintaining quality and competitiveness. Technology adoption must therefore become a central pillar of the industry’s long-term strategy. Figure: Awabin Araf, Director (Supply Chain & Procurement Strategist), DBL Group The Challenges Extend Beyond Machinery One of the most common misconceptions about technological upgrading is that competitiveness can be achieved simply by purchasing new machinery. In reality, Bangladesh’s textile industry faces several interconnected challenges. Many mills continue to operate with ageing machinery and outdated production systems. Compared with modern equipment, older machines may consume more electricity, require more frequent maintenance and deliver lower productivity. However, replacing an entire production line demands substantial capital investment, particularly when high interest rates and financing costs are already putting manufacturers under financial pressure. Energy availability presents another major challenge. Gas shortages have repeatedly forced textile and spinning mills to operate below capacity, while expensive alternat",
-"i": "https://textilefocus.com/wp-content/uploads/2026/10/Business-Portrait-Against-Rural-Mural.jpg",
-"g": [
-"방글라데시"
-],
-"m": "Textile Focus",
-"r": "해외",
-"v": 19,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Textile Focus"
-]
-},
-{
-"id": "a0da0e9adc908964",
-"d": "2026-10-25",
-"t": "태광산업·대한화섬, 친환경 원사 포트폴리오 확대",
-"o": "태광산업·대한화섬, 친환경 원사 포트폴리오 확대",
-"u": "https://news.google.com/rss/articles/CBMia0FVX3lxTE85dmZCRjVxQzVPSXhiSkw0MWFFZXN0blJXUVhOOXVHLWNXZ3hjLWZCekVPNlBBQmg5ZnFRWE10alJaSzJNN0IwbXkxeUxMYkpldUFSQWd6cVF6V1JSSk8tWElaanY0WE1YcnZz0gFvQVVfeXFMTlNRdFMxX2lCMEFOUWdHZ3RLdWt6YnR4THQtVklPSVA2YlRQRkthWE9UczdYNnRzdkhqOTFodEpsT2J3aVlDdm50UVdCelgxNFlRcTRlbFZ6TjMySnVVSmJiQ2xEY1NXSzBXZWQ4SUNr?oc=5",
-"s": "태광산업·대한화섬, 친환경 원사 포트폴리오 확대 한스경제",
-"c": "YARN",
-"x": "태광산업·대한화섬, 친환경 원사 포트폴리오 확대 한스경제",
-"i": "",
-"g": [],
-"m": "주제검색 · 국내소재",
-"r": "국내",
-"v": 7,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"주제검색 · 국내소재"
-]
-},
-{
-"id": "9b9bca21565a4b9d",
-"d": "2026-10-25",
-"t": "인도 ICAR-CIRCOT, 목화 따기 장갑 기술 MOU 체결",
-"o": "India's ICAR-CIRCOT signs cotton-picking glove technology MoU",
-"u": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxQZHZWNDRId0lIQWpLODZieEhjZVNlM05EUGQxdmJ5TmcwajBVcnJkTENMb295S2R2Q3ZuMENxMlBvTGtlQXVidWNrQ2M2bkRJNFNreFFyUW0xQ3NHbnhPd2QyNEFrUDhDU3VQZEQtR1VVdDYxdk9tMDNtd0RyUUx2MkpHai1md2NxNnU1N2g0ZC04bHdYNUZCZWE3Rkxxal9WM19sc25nd3NRMk5uUmFYSUVJaTFlMWd0aldNQklON2lBVFI4cko2WWI5N3pGV3lUNTByWGFuZm5LU0I2a2MzQlIxVDhUcmc?oc=5",
-"s": "India's ICAR-CIRCOT signs cotton-picking glove technology MoU Fibre2Fashion",
-"c": "MATERIAL",
-"x": "India's ICAR-CIRCOT signs cotton-picking glove technology MoU Fibre2Fashion",
-"i": "",
-"g": [],
-"m": "Fibre2Fashion",
-"r": "해외",
-"v": 10,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Fibre2Fashion"
-]
-},
-{
-"id": "9b53819e64b7071d",
-"d": "2026-10-25",
-"t": "Kingpins 암스테르담은 데님 디자인, 기술 및 제조를 연결합니다",
-"o": "Kingpins Amsterdam connects denim design, technology, and manufacturing",
-"u": "https://textiletoday.com.bd/kingpins-amsterdam-connects-denim-design-technology-and-manufacturing",
-"s": "Key insights More than 100 mills, garment factories, and suppliers were expected at the show. Lenzing and Kaihara launched the REMOD denim collection, while the TENCEL™ Lyocell–HV100 network reached...",
-"c": "MATERIAL",
-"x": "Key insights More than 100 mills, garment factories, and suppliers were expected at the show. Lenzing and Kaihara launched the REMOD denim collection, while the TENCEL™ Lyocell–HV100 network reached nearly 50 mills in 13 countries. The LYCRA Company, Advance Denim, Archroma, and Jeanologia presented new materials and production technologies. The Jeanius Hub brought together nearly 20 innovators across fibers, dyes, recycling, machinery, and digital solutions. Figure: At Kingpins Amsterdam, Spinnova participated as an innovative partner, showcasing its groundbreaking technology that transforms certified wood and waste materials into textile fibers without harmful chemicals or dissolving. Kingpins Amsterdam brought together global denim manufacturers, fiber producers, chemical suppliers, technology developers, and designers on October 14–15, 2026, at SugarFactory in the Netherlands. More than 100 mills, garment factories, and suppliers gathered at the show. The central challenge was to make innovation practical. With rising costs and market uncertainty affecting the industry, new technologies need to work with existing production systems, deliver measurable benefits, and meet commercial requirements. A major highlight was the introduction of new materials and denim collections. Lenzing and Japanese denim manufacturer Kaihara Corporation launched the REMOD collection. This lineup combines three TENCEL™ Lyocell fiber types to create different textures, fabric structures, and comfort levels, including cotton-inspired and linen-inspired effects. Lenzing also announced the third cohort of its TENCEL™ Lyocell–HV100 mill-partner network. The network expanded from 17 mills in five countries in October 2025 to 37 mills in April 2026, reaching nearly 50 mills across 13 countries by",
-"i": "/storage/uploads/2026/10/kingpinsamsterdamc_17929015096570.png",
-"g": [
-"리오셀",
-"데님",
-"렌징"
-],
-"m": "Textile Today",
-"r": "해외",
-"v": 11,
-"h": 2,
-"w": "material",
-"e": [],
-"ms": [
-"Textile Today",
-"주제검색 · 염색가공"
-]
-},
-{
-"id": "8f02027170cd7aec",
-"d": "2026-10-25",
-"t": "Hyosung는 Vietnam의 상업용 바이오-BDO 생산을 통해 bio-based 재료 전략을 발전시킵니다.",
-"o": "Hyosung advances bio-based materials strategy with Commercial Bio-BDO Production in Vietnam",
-"u": "https://www.indiantextilemagazine.in/hyosung-advances-bio-based-materials-strategy-with-commercial-bio-bdo-production-in-vietnam/",
-"s": "Hyosung Chairman, Hyun-Joon Cho’s, strategy to expand the group’s bio-based materials business has reached a commercial milestone, with Hyosung TNC beginning bio-BDO production in Vietnam and completing an integrated production… The post Hyosung advances bio-based materials strategy with Commercial ",
-"c": "MATERIAL",
-"x": "Hyosung Chairman, Hyun-Joon Cho’s, strategy to expand the group’s bio-based materials business has reached a commercial milestone, with Hyosung TNC beginning bio-BDO production in Vietnam and completing an integrated production network from sugarcane-derived raw materials to finished bio-based spandex. Hyun-Joon Cho, Hyosung Chairman Recognizing the growth potential of bio-based materials and evolving sourcing priorities, Cho has made the business a strategic focus for the group. Under his leadership, Hyosung TNC has expanded its innovation portfolio, from regen fibers made from recycled PET bottles and discarded fishing nets to the commercialization of corn-based regen BIO spandex in 2022. “We have established an integrated production system that connects bio-based raw materials with finished spandex fiber,” said Cho. “This will be a core pillar of Hyosung’s next century. Building on our pioneering work in bio-based fibers, we aim to lead the development of this market and strengthen Hyosung’s position in premium textiles worldwide.” Hyosung’s Vietnam bio-BDO facility has an initial production capacity of 50,000 metric tons per year. As part of a planned US$1 billion investment in the project, the company intends to increase annual capacity in phases to 200,000 metric tons, in line with market demand. The facility produces bio-based 1,4-butanediol (bio-BDO) by fermenting sugars derived from sugarcane, replacing fossil-based feedstocks used in conventional BDO production. Chemically identical to conventional BDO, it enables the use of renewable feedstocks while maintaining the same stretch, recovery and quality in the finished spandex fiber. Bio-BDO is supplied to the company’s Dong Nai operations and converted into PTMG, a key intermediate used to manufacture regen BIO",
-"i": "https://www.indiantextilemagazine.in/wp-content/uploads/2026/11/Hyosung-Vietnam-BIO-BDO-Plant-1.jpg",
-"g": [
-"바이오소재",
-"베트남",
-"효성"
-],
-"m": "Indian Textile Magazine",
-"r": "해외",
-"v": 7,
-"h": 2,
-"w": "material",
-"e": [],
-"ms": [
-"Indian Textile Magazine",
-"주제검색 · 신소재"
-]
-},
-{
-"id": "80cfbea9af3b8b57",
-"d": "2026-10-25",
-"t": "태광산업·대한화섬, 친환경 원사 확대…바이오·폐섬유 재활용 추진",
-"o": "태광산업·대한화섬, 친환경 원사 확대…바이오·폐섬유 재활용 추진",
-"u": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE12MTVFcGhtRm1PR3ZBYUczbGlySmZvOFZRS1FXMVdtNERMdUJxcmU0alNRVUpNMFh4SmRjd25wSkZKQVdRYjMxUzdBSERQcnVuSWNj?oc=5",
-"s": "태광산업·대한화섬, 친환경 원사 확대…바이오·폐섬유 재활용 추진 데일리안",
-"c": "MATERIAL",
-"x": "태광산업·대한화섬, 친환경 원사 확대…바이오·폐섬유 재활용 추진 데일리안",
-"i": "",
-"g": [],
-"m": "주제검색 · 국내소재",
-"r": "국내",
-"v": 10,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"주제검색 · 국내소재"
-]
-},
-{
-"id": "70c3e2252d8f82dc",
-"d": "2026-10-25",
-"t": "태광산업·대한화섬, '에이스포라 에코'로 친환경 소재 경쟁력 강화 - 머니투데이",
-"o": "태광산업·대한화섬, '에이스포라 에코'로 친환경 소재 경쟁력 강화 - 머니투데이",
-"u": "https://news.google.com/rss/articles/CBMickFVX3lxTE1lb2NCZkstNzFWMm5JQlk1UjJWWWlVMUpfNUQ5d0dfTWc5LVVYTU9jM0daWjBMeVh2dHJCV1JDSXYxR2VlWXFiMUFPbUJGeUZEZi1pMXk5cmlnLVlhNXIyaGpNZEs3ck5HQldiRDY3Um5rZ9IBckFVX3lxTE1lb2NCZkstNzFWMm5JQlk1UjJWWWlVMUpfNUQ5d0dfTWc5LVVYTU9jM0daWjBMeVh2dHJCV1JDSXYxR2VlWXFiMUFPbUJGeUZEZi1pMXk5cmlnLVlhNXIyaGpNZEs3ck5HQldiRDY3Um5rZw?oc=5",
-"s": "태광산업·대한화섬, '에이스포라 에코'로 친환경 소재 경쟁력 강화 - 머니투데이 머니투데이",
-"c": "MATERIAL",
-"x": "태광산업·대한화섬, '에이스포라 에코'로 친환경 소재 경쟁력 강화 - 머니투데이 머니투데이",
-"i": "",
-"g": [],
-"m": "주제검색 · 국내소재",
-"r": "국내",
-"v": 7,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"주제검색 · 국내소재"
-]
-},
-{
-"id": "55523b79f73a1d12",
-"d": "2026-10-25",
-"t": "전자섬유를 사용해 의류에 직조한 세계 최초의 터치스크린",
-"o": "World’s first touchscreen woven into clothing using electronic fibers",
-"u": "https://textilefocus.com/worlds-first-touchscreen-woven-into-clothing-using-electronic-fibers/",
-"s": "A washable, flexible garment integrates thousands of microchips into touch-sensitive fibers, creating a wearable screen that displays videos, responds to touch, and connects wirelessly to devices. (Nanowerk News) Researchers at the National University of Singapore’s College of Design and Engineering",
-"c": "FABRIC",
-"x": "A washable, flexible garment integrates thousands of microchips into touch-sensitive fibers, creating a wearable screen that displays videos, responds to touch, and connects wirelessly to devices. (Nanowerk News) Researchers at the National University of Singapore’s College of Design and Engineering (CDE) have developed a fiber that functions as pixels and senses touch at the same time, integrating 54 of them into a sleeve to create the world’s first touchscreen built into a garment. The sleeve displays images and video, responds to finger presses and connects wirelessly to other devices, yet stays as washable, breathable and flexible as ordinary clothing. The team’s invention enables garments to act as a direct interface to a wearer’s health data and digital devices, with no rigid screen involved. The screens that we are familiar with, such as those on phones and laptops, typically present graphical user interfaces (GUIs) on flat, rigid panels that display information and enable interaction. Textiles, woven from one-dimensional fibers, have never matched this capability. A full-color, touch-sensitive display that can be threaded like yarn was, until now, out of reach. The fibers support the functions early generations of smartphones could perform. The 96-by-54-pixel display can run a calculator, show a photo gallery, play a video, work as a compass, respond to voice commands, receive images over Bluetooth, and read and display body temperature. (Image: NUS) “What made this possible was our ability to construct the GUI system from electronic building blocks in fibre form — similar to traditional yarn, but with the sophisticated electronic functionality built directly into the fibres,” said Asst Prof Khudiyev. The team, led by Assistant Professor Tural Khudiyev from the ",
-"i": "https://textilefocus.com/wp-content/uploads/2026/10/id70464_1.jpg",
-"g": [],
-"m": "Textile Focus",
-"r": "해외",
-"v": 17,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Textile Focus"
-]
-},
-{
-"id": "33c1fc45dfa59284",
-"d": "2026-10-25",
-"t": "인도와 독일, 베를린에서 무역 및 기술 관계 논의",
-"o": "India & Germany discuss trade & technology ties in Berlin",
-"u": "https://news.google.com/rss/articles/CBMiywFBVV95cUxOckNzNTF5dEM4dldvYUZ1ZHJJTG10XzFnXzhqOHJCQl9zMUpuaGE1Q3cwTW4tMkNINUVNaFpSWU04STByclVZQnZaOFhmVE5VOUp1UXd6Z2ZSeHBBQm14M0kwLWNJb3JCVVB0dXBMaVcwcUlZd1cwYkFCQWJNVWRadk5HaXhWOUxERzFrWTVSanpSQ1I4MUxQMlMwWk1pSU5WZ2RQZXU2WENVeklKb0NvNUtqTXZoV0g1bXZZc25rTW1CSV9YR3IxOFpkVQ?oc=5",
-"s": "India & Germany discuss trade & technology ties in Berlin Fibre2Fashion",
-"c": "MATERIAL",
-"x": "India & Germany discuss trade & technology ties in Berlin Fibre2Fashion",
-"i": "",
-"g": [],
-"m": "Fibre2Fashion",
-"r": "해외",
-"v": 7,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Fibre2Fashion"
-]
-},
-{
-"id": "2dd7e389c5ff87ee",
-"d": "2026-10-25",
-"t": "태광산업·대한화섬, 친환경 섬유사업 확대…바이오 소재도 개발",
-"o": "태광산업·대한화섬, 친환경 섬유사업 확대…바이오 소재도 개발",
-"u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1DRzdobldMN2dEeU5Fb0dkNG1TTy0zczd6dFltdmVWbXJfZ0tRb1pPdFRlSDZJWVVnRjMyLWZubzRPVW9qZ0pTbU5NU2hCc3lpTHhhTmhlYlBfWU3SAWBBVV95cUxQa0l5dnhXeElWTms5Zk44R2RvcWwyYWpvVHE5QWwwNm9SZFk2cHgydklqbW96UUVnMGdkWVMzTGpHUzE5T3RJU1VSME1nV3N2TkttRTZYOUlFdmJCOUtTdkI?oc=5",
-"s": "태광산업·대한화섬, 친환경 섬유사업 확대…바이오 소재도 개발 연합뉴스",
-"c": "MATERIAL",
-"x": "태광산업·대한화섬, 친환경 섬유사업 확대…바이오 소재도 개발 연합뉴스",
-"i": "",
-"g": [
-"바이오소재"
-],
-"m": "주제검색 · 국내소재",
-"r": "국내",
-"v": 13,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"주제검색 · 국내소재"
-]
-},
-{
-"id": "2d8d9d55906707b5",
-"d": "2026-10-25",
-"t": "태광산업·대한화섬, 에이스포라 에코 중심 친환경 원사 개발 확대",
-"o": "태광산업·대한화섬, 에이스포라 에코 중심 친환경 원사 개발 확대",
-"u": "https://news.google.com/rss/articles/CBMickFVX3lxTE1mcjY1MGhkTGwtN1c4TFE1RW1IbjRIMjIyXzR1NkFjOWZjMzVoQzRMTjY4UDRWMlk3Nzc2azI5RzFyMFpjOFd3c2dzV2NaR1ZjM3FxWk9HaEZhRjdQVUkzcUZJME9zUU5WR2pzNGxVOEdpdw?oc=5",
-"s": "태광산업·대한화섬, 에이스포라 에코 중심 친환경 원사 개발 확대 스페셜타임스",
-"c": "YARN",
-"x": "태광산업·대한화섬, 에이스포라 에코 중심 친환경 원사 개발 확대 스페셜타임스",
-"i": "",
-"g": [],
-"m": "주제검색 · 국내소재",
-"r": "국내",
-"v": 10,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"주제검색 · 국내소재"
-]
-},
-{
-"id": "0371a614066047b9",
-"d": "2026-10-25",
-"t": "| 브라질의 완제품 의류 수입량이 섬유 원자재를 앞지릅니다.",
-"o": "| Brazil's finished apparel imports outpace textile raw materials",
-"u": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxPWTJkYU85VzhXVURXaEZBd1FPbktUODhQVmU0RS10Q0ZZb1YwZG9NeWk3Rm8wdUltTTNqUmtPS0xVYUU4RlVDWlA0bmRJdlBOTGxrZ0xYSHY1eVp3cmtsb2ViQ3BvTHRGekZDRkIzMVd1LXRYSnFWa1F6ZVlPNEljcWF3YTB2SWhDZS1pcnNhbFVwbEs2STFPQmQ4U1dIZFJNUEpWaHFqeVJVeUhYR0tmS1ZqUE9WQnoyRlJXV1gxdDl0TUtPdXJLcFlEcXBVWDlMV3BkQ2pWZnJkQmxzSEwxMkxpcWZCM3ZuNWxZTlhR?oc=5",
-"s": "| Brazil's finished apparel imports outpace textile raw materials Fibre2Fashion",
-"c": "MATERIAL",
-"x": "| Brazil's finished apparel imports outpace textile raw materials Fibre2Fashion",
-"i": "",
-"g": [],
-"m": "Fibre2Fashion",
-"r": "해외",
-"v": 7,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Fibre2Fashion"
-]
-},
-{
-"id": "c19b220eae9fe967",
-"d": "2026-10-24",
-"t": "EU 데님 수입: Bangladesh가 여전히 선두를 달리고 있으며, 8월은 회복을 보였지만 올해는 하락세를 보이고 있습니다.",
-"o": "EU denim imports: Bangladesh still leads, August shows recovery, but the year is down",
-"u": "https://textilefocus.com/eu-denim-imports-bangladesh-still-leads-august-shows-recovery-but-the-year-is-down/",
-"s": "The EU imported €2,956.21m of denim in January–August 2026, down 4.40% from €3,092.27m a year earlier. August was different. Imports that month rose 11.23% to €430.16m, the first clear sign of a pickup in this period. Bangladesh remains the largest supplier. It shipped €869.13m in the first eight mo",
-"c": "FABRIC",
-"x": "The EU imported €2,956.21m of denim in January–August 2026, down 4.40% from €3,092.27m a year earlier. August was different. Imports that month rose 11.23% to €430.16m, the first clear sign of a pickup in this period. Bangladesh remains the largest supplier. It shipped €869.13m in the first eight months, 29.40% of EU denim imports, well ahead of Pakistan (€525.49m) and Turkey (€438.25m). But its value fell 5.85%, slightly faster than the market, and its share slipped from 29.85% to 29.40%. August improved the picture. Imports from Bangladesh rose 12.71% to €134.08m, ahead of the market’s 11.23%. Its August share was 31.17%, up from 30.76% a year earlier, and it supplied about 35% of the EU’s August increase. That month narrowed Bangladesh’s year-to-date decline from 8.59% through July to 5.85%. The wider market is shifting. Turkey lost €117m, down 21.08%, and accounts for most of the EU’s overall decline. Morocco fell 14.48%, Pakistan 7.88%, Cambodia 6.47% and Tunisia 6.44%. The gains went mainly to Egypt (+31.46%, +€45m), China (+17.70%, +€30m) and Vietnam (+45.38%, +€17m). Bangladesh did better than most of its traditional rivals but did not capture the business Turkey lost. The practical takeaway for Bangladesh: its lead is secure for now, and August suggests demand is returning. Holding share will depend on matching nearer suppliers on speed and flexibility, since that is where the EU’s new orders are going. Mohiuddin Rubel Founder & CEO, Bangladesh Apparel Voice Source: Eurostat, compiled by Bangladesh Apparel Voice (BAV). The post EU denim imports: Bangladesh still leads, August shows recovery, but the year is down appeared first on Textile Focus .",
-"i": "https://textilefocus.com/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-24-at-11.14.04-AM.jpeg",
-"g": [
-"데님",
-"방글라데시"
-],
-"m": "Textile Focus",
-"r": "해외",
-"v": 8,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Textile Focus"
-]
-},
-{
-"id": "9dd9d46392b4b0af",
-"d": "2026-10-24",
-"t": "Brazzoli는 Bangladesh의 직물 염색 산업에서 강력한 기회를 보고 있습니다: Erhan Duman",
-"o": "Brazzoli Sees Strong Opportunities in Bangladesh’s Textile Dyeing Industry: Erhan Duman",
-"u": "https://textilefocus.com/brazzoli-sees-strong-opportunities-in-bangladeshs-textile-dyeing-industry-erhan-duman/",
-"s": "With more than 60 years of experience, Brazzoli has evolved from a local manufacturer into an internationally recognized name in textile dyeing technology. Headquartered in Senago, Italy, the company integrates manufacturing, commercial operations, research and development (R&D), after-sales service",
-"c": "CHEMICAL",
-"x": "With more than 60 years of experience, Brazzoli has evolved from a local manufacturer into an internationally recognized name in textile dyeing technology. Headquartered in Senago, Italy, the company integrates manufacturing, commercial operations, research and development (R&D), after-sales service, and technical assistance under one roof, enabling it to combine technological innovation with comprehensive customer support. As Bangladesh’s textile industry faces rising energy costs, growing sustainability requirements, and increasing pressure to improve production efficiency, advanced dyeing technologies are becoming increasingly important. In this context, Brazzoli sees opportunities to support textile manufacturers through innovative solutions designed to enhance fabric quality, optimize resource consumption, and improve process control. In an exclusive interview with Textile Focus , Mr. Erhan Duman, General Manager of Brazzoli SRL , discusses the current global textile machinery landscape, energy-efficient dyeing technologies, the company’s latest innovations, and its strategic priorities for the Bangladesh market. Figure: Mr. Erhan Duman, General Manager of Brazzoli SRL Textile Focus: How do you assess the current state of the global textile machinery industry? Mr. Erhan Duman : Quality, operating costs, and environmental performance are increasingly being evaluated together across the global textile machinery industry. Dyehouses require technologies that can reliably process different fabric structures, adapt to changing order requirements, and deliver consistent, repeatable results. At Brazzoli, we address these evolving needs through our expertise in fabric dyeing. We combine our Italian engineering heritage with our customers’ production experience and specific ",
-"i": "https://textilefocus.com/wp-content/uploads/2026/10/6ea4a3c0-2f6f-4075-9797-bbb7a538d7ab.jpg",
-"g": [
-"방글라데시"
-],
-"m": "Textile Focus",
-"r": "해외",
-"v": 14,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Textile Focus"
-]
-},
-{
-"id": "733177766bbab902",
-"d": "2026-10-24",
-"t": "[현장]최복호·최주영, 창의의 DNA에 지속가능한 미래를 입히다",
-"o": "[현장]최복호·최주영, 창의의 DNA에 지속가능한 미래를 입히다",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149639",
-"s": "최복호(CHOIBOKO)는 지난 23일 오후 1시 30분 대구 패션디자인개발지원센터에서 열린 제37회 대구컬렉션에서 지속가능성을 디자인의 완성도로 풀어낸 컬렉션을 선보였다. 최복호 디자이너의 2세인 최주영 대표가 폐자원을 활용한 소재에 현대적인 감각을 입히면서 브랜드의 변화와 성장 방향을 제시했다.",
-"c": "ETC",
-"x": "최복호(CHOIBOKO)는 지난 23일 오후 1시 30분 대구 패션디자인개발지원센터에서 열린 제37회 대구컬렉션에서 지속가능성을 디자인의 완성도로 풀어낸 컬렉션을 선보였다. 최복호 디자이너의 2세인 최주영 대표가 폐자원을 활용한 소재에 현대적인 감각을 입히면서 브랜드의 변화와 성장 방향을 제시했다.",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149639_132533_3351_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 8,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "0531c3908a5fb373",
-"d": "2026-10-24",
-"t": "Bangladesh는 Canlar Group과의 장기적인 협력을 위한 상당한 잠재력을 제공합니다",
-"o": "Bangladesh Offers Significant Potential for Long-Term Cooperation with Canlar Group",
-"u": "https://textilefocus.com/bangladesh-offers-significant-potential-for-long-term-cooperation-with-canlar-group/",
-"s": "Founded in 1996, Canlar Group develops efficient and sustainable textile dyeing and finishing technologies. We design and manufacture fabric, yarn, package and beam dyeing machines, relax and equalizing dryers, and open-width lines, supported by strong R&D and after-sales service. Canlar Group is no",
-"c": "CHEMICAL",
-"x": "Founded in 1996, Canlar Group develops efficient and sustainable textile dyeing and finishing technologies. We design and manufacture fabric, yarn, package and beam dyeing machines, relax and equalizing dryers, and open-width lines, supported by strong R&D and after-sales service. Canlar Group is not only a machine manufacturer, but an engineering partner that understands the need, develops the right solution, and stands beside its customers at every stage of production. Through our R&D capability, field experience and after-sales support, we offer plants confidence, efficiency and continuity. Textile Focus conversed with a visionary leader Kaan Çakıcı, Vice President, Canlar Group. Figure: Kaan Çakıcı, Vice President, Canlar Group Read the full conversation- Textile Focus: How do you assess the current state of the global textile machinery industry? Kaan Çakıcı: Efficiency, production flexibility, and the effective use of resources are central to investment decisions in the global textile machinery industry. Alongside capacity expansion, manufacturers are focusing on more consistent quality with existing resources and controlling unit production costs. Consequently, the economic value a machine delivers throughout its operating life is becoming as important as its initial purchase price. At Canlar Group, we approach this transformation through an engineering perspective that brings together dyeing, drying, finishing, and automation. We combine our manufacturing and R&D capabilities in Türkiye with the complementary expertise of our group companies to develop solutions suited to our customers’ products and operating conditions. Our fundamental objective is to ensure that our technology makes a tangible contribution to their competitiveness. Textile Focus: How can your t",
-"i": "https://textilefocus.com/wp-content/uploads/2026/10/8ae8f178-bec3-44fc-9462-cbf7a64a5d55.jpg",
-"g": [
-"방글라데시"
-],
-"m": "Textile Focus",
-"r": "해외",
-"v": 17,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Textile Focus"
-]
-},
-{
-"id": "fe23524bcda435d5",
-"d": "2026-10-23",
-"t": "에너지 효율성: 운영 비용 절감의 핵심",
-"o": "Energy Efficiency: A Key to Lower Operating Costs",
-"u": "https://www.indiantextilemagazine.in/energy-efficiency-a-key-to-lower-operating-costs/",
-"s": "How efficient oven technology can improve the economics of nonwovens production Energy efficiency is becoming an increasingly important factor in nonwovens manufacturing. Rising energy costs are putting pressure on production… The post Energy Efficiency: A Key to Lower Operating Costs appeared first",
-"c": "FABRIC",
-"x": "How efficient oven technology can improve the economics of nonwovens production Energy efficiency is becoming an increasingly important factor in nonwovens manufacturing. Rising energy costs are putting pressure on production economics, particularly in processes involving thermal treatment, drying or bonding. For operators of existing production lines, upgrading the oven can therefore offer significant potential to reduce energy consumption and operating costs. A practical example can be found at PT. Hilon Indonesia, where an existing oven was replaced while the production line itself remained in operation. According to PT. Hilon Indonesia, the Schott & Meissner oven now requires only around one third of the energy consumed by the previously installed oven. This represents an energy reduction of approximately 67%. Efficient Thermal Treatment Energy efficiency in a thermal process depends on more than the nominal process temperature. Efficient heat transfer, uniform temperature distribution, efficient process-air circulation and controlled exhaust air are important factors in ensuring that thermal energy is used effectively. The design of the Schott & Meissner oven is specifically focused on minimizing energy losses. The oven features complete thermal insulation with almost no thermal bridges, helping to keep heat inside the process chamber. An efficiently designed air circulation system ensures effective and uniform heat transfer across the material width, while controlled exhaust air minimizes the loss of valuable thermal energy. Another key element is the use of state-of-the-art, energy-efficient heating systems. Together with the optimized air circulation and insulation concept, these systems ensure that the supplied energy is used as efficiently as possible. Schott ",
-"i": "https://www.indiantextilemagazine.in/wp-content/uploads/2026/10/Ofen-PT-Hilon_bearbeitet.jpg",
-"g": [
-"부직포"
-],
-"m": "Indian Textile Magazine",
-"r": "해외",
-"v": 13,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Indian Textile Magazine"
 ]
 }
 ]

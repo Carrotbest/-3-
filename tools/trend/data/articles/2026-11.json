@@ -3055,9 +3055,10 @@
   "score": 4,
   "relevant": false,
   "gate": "none",
-  "hits": 1,
+  "hits": 2,
   "sources": [
-   "Fibre2Fashion"
+   "Fibre2Fashion",
+   "Textile Focus"
   ]
  },
  {
@@ -3981,6 +3982,30 @@
   "hits": 1,
   "sources": [
    "Fibre2Fashion"
+  ]
+ },
+ {
+  "key": "a9802f33e4603767",
+  "title": "Salesforce Could Swing By $17.3 Billion After Earnings - Salesforce (NYSE:CRM), C3.ai (NYSE:AI), Kroger",
+  "title_ko": null,
+  "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNek5NR1pQUFN1NVNTNXJScnZjaGdKREpHSGtwdkNEM0dCcDVrZUxtSDNFVHRMSXB4eXVwSmRmMlU4b21mb0pHcXN4MU53b2o4M2ZjaXkxRllJdEw0eGk2NDJ4RDhNQ2lsbG05dkJ3MU4wMVVjdTVQSkEyNVN0YW9QaDNKU0x0WFlqdWhZVnVTcEhjd3ljNE5EY3dncnhvWkpPZktDTEVNUjFkYzNQZXc?oc=5",
+  "published": "2026-11-29",
+  "collected": "2026-12-09",
+  "summary": "Salesforce Could Swing By $17.3 Billion After Earnings - Salesforce (NYSE:CRM), C3.ai (NYSE:AI), Kroger Benzinga",
+  "content": "Salesforce Could Swing By $17.3 Billion After Earnings - Salesforce (NYSE:CRM), C3.ai (NYSE:AI), Kroger Benzinga",
+  "image": "",
+  "image_tried": null,
+  "source": "바이어 · American Eagle",
+  "region": "해외",
+  "category": "ETC",
+  "tags": [],
+  "entities": [],
+  "score": 0,
+  "relevant": false,
+  "gate": "none",
+  "hits": 1,
+  "sources": [
+   "바이어 · American Eagle"
   ]
  },
  {
@@ -5468,6 +5493,30 @@
   "hits": 1,
   "sources": [
    "주제검색 · 신소재"
+  ]
+ },
+ {
+  "key": "bf3d9c4858b22e44",
+  "title": "Apparel Industry Newsletters and Briefings",
+  "title_ko": null,
+  "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9jbFUwYzk3X29TVjlwYUYxTHVla2pJSzlMLUJCNlZCU1hEUGRUNmM2R0xwS3Z1UVM4THVxUm5SM2QxbWZwb1A2RWF5SXRZbmx4?oc=5",
+  "published": "2026-11-27",
+  "collected": "2026-12-09",
+  "summary": "Apparel Industry Newsletters and Briefings Just Style",
+  "content": "Apparel Industry Newsletters and Briefings Just Style",
+  "image": "",
+  "image_tried": null,
+  "source": "Just Style",
+  "region": "해외",
+  "category": "ETC",
+  "tags": [],
+  "entities": [],
+  "score": 0,
+  "relevant": false,
+  "gate": "none",
+  "hits": 1,
+  "sources": [
+   "Just Style"
   ]
  },
  {
@@ -7417,6 +7466,35 @@
   "hits": 1,
   "sources": [
    "Fibre2Fashion"
+  ]
+ },
+ {
+  "key": "2c11b6e0c3a55e77",
+  "title": "Shoppers helped pay Trump's tariffs. Now Target, Best Buy, and Kohl's are booking $387 million in refunds",
+  "title_ko": "쇼핑객들은 트럼프의 관세 지불을 도왔습니다. 현재 Target, Best Buy 및 Kohl's는 3억 8,700만 달러의 환불을 예약하고 있습니다.",
+  "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPMkFaVUNOZUJVOTNOMG5SUlZub2JGWVVhX3ZORnRZT2dYZzgxSUxjMXN0eDA3OHhHWG5lVWxpeWJESUt3czd3RzloMmVfOGtJMzA3bnZ4SUp5OTBCSnJXZnU0NklQcnRUQ1dGaTJIUFdkcEpWMEt6c3FRZVo0ODdOMHBHcw?oc=5",
+  "published": "2026-11-27",
+  "collected": "2026-12-09",
+  "summary": "Shoppers helped pay Trump's tariffs. Now Target, Best Buy, and Kohl's are booking $387 million in refunds Fortune",
+  "content": "Shoppers helped pay Trump's tariffs. Now Target, Best Buy, and Kohl's are booking $387 million in refunds Fortune",
+  "image": "",
+  "image_tried": null,
+  "source": "바이어 · Kohl's",
+  "region": "해외",
+  "category": "ETC",
+  "tags": [
+   "관세"
+  ],
+  "entities": [
+   "target",
+   "kohls"
+  ],
+  "score": 6,
+  "relevant": false,
+  "gate": "none",
+  "hits": 1,
+  "sources": [
+   "바이어 · Kohl's"
   ]
  },
  {
@@ -17633,6 +17711,32 @@
   "hits": 1,
   "sources": [
    "바이어 · American Eagle"
+  ]
+ },
+ {
+  "key": "afd947e7adf2d110",
+  "title": "Abercrombie & Fitch (ANF) Tops Q3 EPS by 73c, Beats on Revenue; Offers FY27 EPS Guidance",
+  "title_ko": "Abercrombie & Fitch(ANF)가 3분기 EPS를 73센트로 앞지르고 매출을 앞질렀습니다. FY27 EPS 지침 제공",
+  "link": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOOU9UNnJ2WFhHVGl4MUp4VWU5RlpEMXNSZDJ3a2V0a0FkVUdYRkNmUWZqb0h5bUN6OF9famtKWUtCYUNyN0V5Z3lRUHU5dURieGpSMFlKNF9SUjRJcnM4Z192SnB3S2txa2RneXRnOVlqS0pwSVFGOW5vSUpZbUV0eEtHSTlrVVBReG80dVhwWFNQRlBtM2otU3dRb3FJb1RlMjA2cEo3SDFCV0hjWE5hSThPdzZma0xoNTk5a2ZRSGdSVEZ3aEFVaHRaYXBlTlpoNUNLeElQMmFFNW1lc3ZweldLMG1YQQ?oc=5",
+  "published": "2026-11-24",
+  "collected": "2026-12-09",
+  "summary": "Abercrombie & Fitch (ANF) Tops Q3 EPS by 73c, Beats on Revenue; Offers FY27 EPS Guidance StreetInsider",
+  "content": "Abercrombie & Fitch (ANF) Tops Q3 EPS by 73c, Beats on Revenue; Offers FY27 EPS Guidance StreetInsider",
+  "image": "",
+  "image_tried": null,
+  "source": "바이어 · Abercrombie & Fitch",
+  "region": "해외",
+  "category": "ETC",
+  "tags": [],
+  "entities": [
+   "anf"
+  ],
+  "score": 0,
+  "relevant": false,
+  "gate": "none",
+  "hits": 1,
+  "sources": [
+   "바이어 · Abercrombie & Fitch"
   ]
  },
  {
@@ -30620,6 +30724,32 @@
   ]
  },
  {
+  "key": "f9e02229434496a4",
+  "title": "Walmart's global ad growth drops to 25% as Flipkart's sale slips a quarter",
+  "title_ko": "Flipkart의 매출이 분기 감소하면서 Walmart의 글로벌 광고 성장률은 25%로 떨어졌습니다.",
+  "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPemtxYlVuN0NXSWZ3T0J0SlJDNnZ4c2ExU0tZc2s1alVoVk03ejNUemQya19oZ2hjMG0waGpsRWpjOTNIUDY0cEMyYjg3VWZZLXJQSTVLS1dmUFl1eTZUOWgzZWZQaTRSTkpWdWlpUTZpWlVSaE1MQXQ4UllTSG9GWVFjdE5hRnJpS0tZOVdJQ3RMams?oc=5",
+  "published": "2026-11-19",
+  "collected": "2026-12-09",
+  "summary": "Walmart's global ad growth drops to 25% as Flipkart's sale slips a quarter PPC Land",
+  "content": "Walmart's global ad growth drops to 25% as Flipkart's sale slips a quarter PPC Land",
+  "image": "",
+  "image_tried": null,
+  "source": "바이어 · Walmart",
+  "region": "해외",
+  "category": "ETC",
+  "tags": [],
+  "entities": [
+   "walmart"
+  ],
+  "score": 0,
+  "relevant": false,
+  "gate": "none",
+  "hits": 1,
+  "sources": [
+   "바이어 · Walmart"
+  ]
+ },
+ {
   "key": "f95f611b51156300",
   "title": "Walmart Raises FY27 Outlook After Q3 Sales Beat – Global E-Commerce Sales Rise 17%",
   "title_ko": "Walmart, 3분기 매출 상회 후 FY27 전망 상향 - 글로벌 전자상거래 매출 17% 증가",
@@ -40216,6 +40346,30 @@
   ]
  },
  {
+  "key": "1a172078832f7b1a",
+  "title": "Target | 8-K: Target Corporation Reports Third Quarter Earnings",
+  "title_ko": null,
+  "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPNWp3NFpQRHNKakpYN19VOWlJdU1TNVRwVFJKTC1McGItTVFSU1l4NEpRZTRSdW1tUlkteGhMZm9iX1ZEZ3JXdkg2R21lbC1DS2hjMDRpaFlvLXk1a0dPR3ZfRVdxNkY0NXFCbTFGN0hKRVd0RjVtYWlLdkxsM1VvVzZoMEg1el9DTU9CSWdQZ3lta1haNnJSeXhNTQ?oc=5",
+  "published": "2026-11-18",
+  "collected": "2026-12-09",
+  "summary": "Target | 8-K: Target Corporation Reports Third Quarter Earnings Moomoo",
+  "content": "Target | 8-K: Target Corporation Reports Third Quarter Earnings Moomoo",
+  "image": "",
+  "image_tried": null,
+  "source": "바이어 · Target",
+  "region": "해외",
+  "category": "ETC",
+  "tags": [],
+  "entities": [],
+  "score": 0,
+  "relevant": false,
+  "gate": "none",
+  "hits": 1,
+  "sources": [
+   "바이어 · Target"
+  ]
+ },
+ {
   "key": "1425c88e13052527",
   "title": "인투잇 이니지아, 와디즈 2차 펀딩 11월 27일 오픈",
   "title_ko": "인투잇 이니지아, 와디즈 2차 펀딩 11월 27일 오픈",
@@ -43653,6 +43807,30 @@
   ]
  },
  {
+  "key": "545c51bd4d6ecad6",
+  "title": "FREEHILL Showcases Heated Apparel Range Amid Warnings of Sudden Winter Cold Snaps",
+  "title_ko": null,
+  "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNMWpucldoU0VEM2ZhNkd5WG1kRkVTd0UwNVZqcXZ1d2otY3BmVEY1bUU1cUc3TXZERGIzZ0VjZkFoNmxXS0RudmRyandvVUxJX3Jtc1F4QW00SzBYTGNveHlHX3BmMF90S2d4Um5GV0JvSm1RLWVXUkdpSmxRNUYzRUdJbU5rOFVhelJZOEN6RlROR0hjcFVSd3BQSXFTWWZDcmc?oc=5",
+  "published": "2026-11-17",
+  "collected": "2026-12-09",
+  "summary": "FREEHILL Showcases Heated Apparel Range Amid Warnings of Sudden Winter Cold Snaps Yahoo Finance",
+  "content": "FREEHILL Showcases Heated Apparel Range Amid Warnings of Sudden Winter Cold Snaps Yahoo Finance",
+  "image": "",
+  "image_tried": null,
+  "source": "바이어 · Amazon",
+  "region": "해외",
+  "category": "ETC",
+  "tags": [],
+  "entities": [],
+  "score": 0,
+  "relevant": false,
+  "gate": "none",
+  "hits": 1,
+  "sources": [
+   "바이어 · Amazon"
+  ]
+ },
+ {
   "key": "53fd84e275486e7f",
   "title": "NIKE (NYSE:NKE) Issues FY 2031 Earnings Guidance",
   "title_ko": null,
@@ -44528,6 +44706,32 @@
   "hits": 1,
   "sources": [
    "Textile Focus"
+  ]
+ },
+ {
+  "key": "249d360189651c80",
+  "title": "Ecovera Prices Drop 8.75%: Will Sustainable Fibre Prices Fall Further?",
+  "title_ko": null,
+  "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxOYlFYVVNxYmMyRjRfVFQxTUxzanFEWXVvSHltNS1BS1NzSG9vUDZYTmMwSXdvemp4T2NGVzl3S0Y1UXNkbVZQbDlrNi0wcmpNdF8wb3ZJQ0VITWVBN0gycUc1ZS1NVTIyZ2E0QU0zSHMweWtmNzBwdHVwOUdvUE1PaVUtZWJDd0J6enhPeG5lM1M3OWFGNU9pdFdkMWRSX1ZFNUVIXy13MUk2N2dDMnB2WmJUQmQyRW9GOEtOYXFnYjFTWWU1RDdmaWthSkI5LXZaM2FTRmVNWEkwSl83?oc=5",
+  "published": "2026-11-17",
+  "collected": "2026-12-09",
+  "summary": "Ecovera Prices Drop 8.75%: Will Sustainable Fibre Prices Fall Further? Fibre2Fashion",
+  "content": "Ecovera Prices Drop 8.75%: Will Sustainable Fibre Prices Fall Further? Fibre2Fashion",
+  "image": "",
+  "image_tried": null,
+  "source": "Fibre2Fashion",
+  "region": "해외",
+  "category": "ETC",
+  "tags": [
+   "원사가격"
+  ],
+  "entities": [],
+  "score": 4,
+  "relevant": false,
+  "gate": "none",
+  "hits": 1,
+  "sources": [
+   "Fibre2Fashion"
   ]
  },
  {
@@ -54481,6 +54685,32 @@
   "hits": 1,
   "sources": [
    "바이어 · Amazon"
+  ]
+ },
+ {
+  "key": "e5cd755fb493ae75",
+  "title": "Victoria's Secret schedules Q3 2026 earnings ca...",
+  "title_ko": "빅토리아 시크릿 2026년 3분기 실적 일정",
+  "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPaTVza1RzQ2Jad0taNmpkNEFWLXVCMnh5VGFqeE1IZjJjb3ozN0NHRlJOb1dkT25CdFZoYzdPaWY2V3hQVDFHZGhnVGNzdGZPZUJSNXhhUXpUMDhMVzYxdnB3ZTIxYUxVbW9JenZyQ2pfNDJkMUh1aDdFVk42eEMxZDBaeHpac2VIUUQ4bGp0bEQzUlhybUdfMW41MlFUU0FQWEE?oc=5",
+  "published": "2026-11-12",
+  "collected": "2026-12-09",
+  "summary": "Victoria's Secret schedules Q3 2026 earnings ca... Pluang",
+  "content": "Victoria's Secret schedules Q3 2026 earnings ca... Pluang",
+  "image": "",
+  "image_tried": null,
+  "source": "바이어 · Victoria's Secret",
+  "region": "해외",
+  "category": "ETC",
+  "tags": [],
+  "entities": [
+   "vsco"
+  ],
+  "score": 0,
+  "relevant": false,
+  "gate": "none",
+  "hits": 1,
+  "sources": [
+   "바이어 · Victoria's Secret"
   ]
  },
  {
@@ -78319,9 +78549,10 @@
   "score": 7,
   "relevant": true,
   "gate": "material",
-  "hits": 1,
+  "hits": 2,
   "sources": [
-   "Fibre2Fashion"
+   "Fibre2Fashion",
+   "바이어 · PVH"
   ]
  },
  {
@@ -84559,6 +84790,30 @@
   "hits": 1,
   "sources": [
    "Indian Textile Magazine"
+  ]
+ },
+ {
+  "key": "2ad12a6e3de75a8c",
+  "title": "| China's textile profits up 7.2%: Why are apparel-related profits down?",
+  "title_ko": null,
+  "link": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxQRVkyR1ZDM3IyOGxqdHJ2eFh5U2NkVVc1amtma0VwcUs1QllUWFJzN1hwbnU5LUZ1YjdoNUEyVl9ac0FjRi1wOTY5YThjdl81Ml9oMmxwNGZxTngySzdrdENraXY3QVBDcUNfRThjNkw1Vk5wUGtZQzdfRmV4aUM0TGNBblhTYm9wSTl4RmNHcWJuaDRTRk9mWVRnQU9DSHdRS2NrTjNfSWF2d3dSazczQUdlbUxMb3c3MWxyYlBJWjNNT2tPOFhFazQwQUROSElXdG1yNDl6enBNeUlIT1B2V0xVc25YY3V0?oc=5",
+  "published": "2026-11-01",
+  "collected": "2026-12-09",
+  "summary": "| China's textile profits up 7.2%: Why are apparel-related profits down? Fibre2Fashion",
+  "content": "| China's textile profits up 7.2%: Why are apparel-related profits down? Fibre2Fashion",
+  "image": "",
+  "image_tried": null,
+  "source": "바이어 · PVH",
+  "region": "해외",
+  "category": "ETC",
+  "tags": [],
+  "entities": [],
+  "score": 6,
+  "relevant": false,
+  "gate": "none",
+  "hits": 1,
+  "sources": [
+   "바이어 · PVH"
   ]
  },
  {
