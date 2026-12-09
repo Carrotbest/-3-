@@ -1,40 +1,5 @@
 [
  {
-  "at": "2026-10-13T02:40:06+00:00",
-  "kind": "kpi",
-  "points": 360
- },
- {
-  "at": "2026-10-13T23:59:14+00:00",
-  "kind": "collect",
-  "ok": 38,
-  "fail": 0,
-  "new": 134,
-  "kept": 43,
-  "hits": 9,
-  "translated": 51
- },
- {
-  "at": "2026-10-14T23:30:24+00:00",
-  "kind": "collect",
-  "ok": 37,
-  "fail": 1,
-  "new": 153,
-  "kept": 54,
-  "hits": 3,
-  "translated": 51
- },
- {
-  "at": "2026-10-15T23:21:10+00:00",
-  "kind": "collect",
-  "ok": 37,
-  "fail": 1,
-  "new": 133,
-  "kept": 43,
-  "hits": 9,
-  "translated": 33
- },
- {
   "at": "2026-10-16T23:04:23+00:00",
   "kind": "collect",
   "ok": 36,
@@ -558,5 +523,40 @@
   "kept": 17,
   "hits": 3,
   "translated": 27
+ },
+ {
+  "at": "2026-12-07T02:07:38+00:00",
+  "kind": "collect",
+  "ok": 36,
+  "fail": 2,
+  "new": 60,
+  "kept": 27,
+  "hits": 3,
+  "translated": 33
+ },
+ {
+  "at": "2026-12-08T06:55:10+00:00",
+  "kind": "collect",
+  "ok": 36,
+  "fail": 2,
+  "new": 159,
+  "kept": 50,
+  "hits": 7,
+  "translated": 61
+ },
+ {
+  "at": "2026-12-08T07:12:54+00:00",
+  "kind": "kpi",
+  "points": 360
+ },
+ {
+  "at": "2026-12-09T05:10:42+00:00",
+  "kind": "collect",
+  "ok": 35,
+  "fail": 3,
+  "new": 117,
+  "kept": 41,
+  "hits": 4,
+  "translated": 47
  }
 ]
