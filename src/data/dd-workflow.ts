@@ -87,21 +87,15 @@ export function isGdRecord(record: DevRecord): boolean {
   return String(record.tech?.development?.co || record.devType || "").trim().toUpperCase() === "GD"
 }
 
-/** DD 공정 칸과 GD 단계의 짝(R490). 원사는 GD MES 에 자료가 없어 비운다. */
-const GD_PROCESS_BY_DD = {
-  yarn: null,
-  knitting: "arrangement",
-  dyeing: "netDry",
-  finishing: "inspection",
-} as const
-
-/** GD 건은 MES 실적을 먼저 보고, 값이 없거나 국내·생산 건이면 사람이 적은 완료일을 돌려준다(R490). */
+/**
+ * 공정 일정 한 값. **사람이 적은 `tech.processDates` 하나만 본다**(2026-12-10 박향근 확정).
+ * R490 이 GD MES 실적을 우선하게 만들었다가 되돌렸다. GD 실적은 `GD 공정` 열 묶음
+ * (`tech.gdProcess`)에서 따로 보여 주고 이 네 칸은 건드리지 않는다. **다시 섞지 말 것.**
+ * 공정 네 칸에 GD 값을 넣으면 사람이 친 값이 화면에서 사라지고, 다르다는 이유로 칸이
+ * 잠겨 팀원이 고칠 수 없게 된다. 2026-12-10 에 실제로 그렇게 나갔다.
+ * 함수를 남겨 두는 것은 읽는 자리가 열여섯 곳이라 한 곳으로 묶어 두려는 것이다.
+ */
 export function processDateOf(record: DevRecord, process: DdProcess): string {
-  const key = GD_PROCESS_BY_DD[process]
-  if (key && isGdRecord(record)) {
-    const gd = String(record.tech?.gdProcess?.[key] ?? "").trim()
-    if (gd) return gd
-  }
   return String(record.tech?.processDates?.[process] ?? "").trim()
 }
 

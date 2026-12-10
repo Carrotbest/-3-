@@ -238,15 +238,9 @@ const receiptDateRender = (value: (record: DevRecord) => CellValue): NonNullable
   return <span className="text-[var(--destructive)]">미수취</span>
 }
 
-/** 공정 일정 칸. GD 건은 MES 실적을 우선하고, 사람이 적은 값과 다르면 툴팁에 함께 남긴다(R490). */
-const scheduleCellRender = (process: DdProcess): NonNullable<MasterColumn["render"]> => (record) => {
-  const shown = processDateOf(record, process)
-  const typed = String(record.tech?.processDates?.[process] ?? "").trim()
-  const note = shown && shown !== typed
-    ? (typed ? `GD MES 실적. 입력값 ${dateText(typed)}` : "GD MES 실적")
-    : undefined
-  return <span title={note}>{dateText(shown)}</span>
-}
+/** 공정 일정 칸. 목표/완료 구분 없이 저장된 날짜 하나만 보여 준다(R492). 사람이 넣는 값이다. */
+const scheduleCellRender = (process: DdProcess): NonNullable<MasterColumn["render"]> => (record) =>
+  <>{dateText(processDateOf(record, process))}</>
 
 /**
  * 스크롤바 위에서 누른 mousedown 인지 본다(R318).
@@ -1231,27 +1225,13 @@ const LEDGER_COL_IDS = new Set(["ledgerStatus", "storageNo", "sourceSheet", "led
 const isFixedColumn = (column: MasterColumn): boolean => COMPUTED_COLUMN_IDS.has(column.id) || LEDGER_COL_IDS.has(column.id)
 /** GD 생산분에만 있는 열. 국내 건에서는 값도 편집도 막는다. */
 const GD_ONLY_COLUMN_IDS = new Set(["fds", "yds"])
-/** GD 실적이 들어와 사람이 못 고치는 공정 칸(R490). 원사는 GD 에 자료가 없어 빠진다. */
-const GD_FILLED_COLUMN_IDS = new Map([
-  ["knittingStatus", "knitting"],
-  ["dyeingStatus", "dyeing"],
-  ["finishingStatus", "finishing"],
-] as const)
-
-const isGdFilledCell = (record: DevRecord, column: MasterColumn): boolean => {
-  const process = GD_FILLED_COLUMN_IDS.get(column.id as never)
-  if (!process || !isGdRecord(record)) return false
-  const shown = processDateOf(record, process)
-  return Boolean(shown) && shown !== String(record.tech?.processDates?.[process] ?? "").trim()
-}
 /**
  * 이 셀을 고칠 수 없는가. 열 자체가 수식·대장 연결이거나, GD 전용 열인데 국내 건인 경우다.
  * 붙여넣기·채우기·지우기까지 같은 판정을 쓴다. 한 곳만 막으면 다른 경로로 값이 들어간다.
  */
-const isLockedCell = (record: DevRecord, column: MasterColumn, canEditLocked = false): boolean =>
+const isLockedCell = (record: DevRecord, column: MasterColumn, _canEditLocked = false): boolean =>
   isFixedColumn(column)
   || (GD_ONLY_COLUMN_IDS.has(column.id) && !isGdRecord(record))
-  || (!canEditLocked && isGdFilledCell(record, column))
 
 /**
  * 이 열이 칸 안 줄바꿈(Alt+Enter)을 받는가. 엑셀은 모든 칸이 받지만 여기서는 자유 글자 열만 연다.
