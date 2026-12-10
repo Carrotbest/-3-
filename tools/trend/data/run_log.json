@@ -1,15 +1,5 @@
 [
  {
-  "at": "2026-10-16T23:04:23+00:00",
-  "kind": "collect",
-  "ok": 36,
-  "fail": 2,
-  "new": 126,
-  "kept": 43,
-  "hits": 1,
-  "translated": 30
- },
- {
   "at": "2026-10-17T22:43:35+00:00",
   "kind": "collect",
   "ok": 36,
@@ -558,5 +548,15 @@
   "kept": 41,
   "hits": 4,
   "translated": 47
+ },
+ {
+  "at": "2026-12-10T09:04:27+00:00",
+  "kind": "collect",
+  "ok": 34,
+  "fail": 4,
+  "new": 158,
+  "kept": 44,
+  "hits": 10,
+  "translated": 56
  }
 ]
