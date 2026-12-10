@@ -1,6 +1,10 @@
 import { isDateValue, toDate } from "./format"
 import type { DevRecord } from "./schema"
 
+export type DdProcess = "yarn" | "knitting" | "dyeing" | "finishing"
+export const DD_PROCESSES: readonly DdProcess[] = ["yarn", "knitting", "dyeing", "finishing"]
+export type DdProcessDates = Partial<Record<DdProcess, string>>
+
 export const DD_STATUS_OPTIONS = ["진행중", "완료", "HOLD", "DROP", "REJECT"] as const
 
 /** Status별 컬러 블럭. 현황판에서 상태를 색으로 즉시 식별한다(볼드 대신 색 구분).
@@ -81,6 +85,24 @@ export const DD_PASS_FAIL_OPTIONS = ["PASS", "FAIL"] as const
  */
 export function isGdRecord(record: DevRecord): boolean {
   return String(record.tech?.development?.co || record.devType || "").trim().toUpperCase() === "GD"
+}
+
+/** DD 공정 칸과 GD 단계의 짝(R490). 원사는 GD MES 에 자료가 없어 비운다. */
+const GD_PROCESS_BY_DD = {
+  yarn: null,
+  knitting: "arrangement",
+  dyeing: "netDry",
+  finishing: "inspection",
+} as const
+
+/** GD 건은 MES 실적을 먼저 보고, 값이 없거나 국내·생산 건이면 사람이 적은 완료일을 돌려준다(R490). */
+export function processDateOf(record: DevRecord, process: DdProcess): string {
+  const key = GD_PROCESS_BY_DD[process]
+  if (key && isGdRecord(record)) {
+    const gd = String(record.tech?.gdProcess?.[key] ?? "").trim()
+    if (gd) return gd
+  }
+  return String(record.tech?.processDates?.[process] ?? "").trim()
 }
 
 /**
@@ -190,12 +212,11 @@ export function recalculateDevelopmentRecords(records: readonly DevRecord[], tod
     const hasStyleNo = Boolean(record.styleNo.normalize("NFKC").trim())
     // 완료 판정은 결과 RESULT의 FL#이 형식에 맞을 때만이다. 메모가 적힌 칸은 완료가 아니다.
     const flDone = isCompletedFlNo(record.flNo)
-    const processDates = record.tech?.processDates
     const processReached = {
-      yarn: flDone || reached(processDates?.yarn, today),
-      knitting: flDone || reached(processDates?.knitting, today),
-      dyeing: flDone || reached(processDates?.dyeing, today),
-      finishing: flDone || reached(processDates?.finishing, today),
+      yarn: flDone || reached(processDateOf(record, "yarn"), today),
+      knitting: flDone || reached(processDateOf(record, "knitting"), today),
+      dyeing: flDone || reached(processDateOf(record, "dyeing"), today),
+      finishing: flDone || reached(processDateOf(record, "finishing"), today),
     }
     const stage = hasStyleNo
       ? flDone
@@ -289,10 +310,10 @@ export function ddWarnings(record: DevRecord, today = new Date()): DdWarning[] {
   const dateCells: [string, unknown][] = [
     ["Request Date", record.requestDate],
     ["Due Date", record.dueDate],
-    ["원사 완료일", record.tech?.processDates?.yarn],
-    ["편직 완료일", record.tech?.processDates?.knitting],
-    ["염색 완료일", record.tech?.processDates?.dyeing],
-    ["가공 완료일", record.tech?.processDates?.finishing],
+    ["원사 완료일", processDateOf(record, "yarn")],
+    ["편직 완료일", processDateOf(record, "knitting")],
+    ["염색 완료일", processDateOf(record, "dyeing")],
+    ["가공 완료일", processDateOf(record, "finishing")],
     ["Received date", record.receivedDate],
     ["FDS", record.tech?.sampleDates?.fds],
     ["YDS", record.tech?.sampleDates?.yds],
@@ -305,10 +326,10 @@ export function ddWarnings(record: DevRecord, today = new Date()): DdWarning[] {
   // 날짜가 있는데 업체가 빈 경우만 누락이다. 반대 방향(업체만 있음)은 공정이 진행 중인 정상 상태라
   // 경고로 잡으면 진행 중인 행 대부분에 삼각형이 붙는다(2026-10-06 박향근 확정).
   const pairs = [
-    [record.tech?.mills?.yarn, record.tech?.processDates?.yarn],
-    [record.tech?.mills?.knitting, record.tech?.processDates?.knitting],
-    [record.tech?.mills?.dyeing, record.tech?.processDates?.dyeing],
-    [record.tech?.mills?.finishing, record.tech?.processDates?.finishing],
+    [record.tech?.mills?.yarn, processDateOf(record, "yarn")],
+    [record.tech?.mills?.knitting, processDateOf(record, "knitting")],
+    [record.tech?.mills?.dyeing, processDateOf(record, "dyeing")],
+    [record.tech?.mills?.finishing, processDateOf(record, "finishing")],
   ]
   if (pairs.some(([mill, date]) => Boolean(date) && !mill)) warnings.push({ key: "process", label: "공정 완료일에 업체 미입력" })
   return warnings

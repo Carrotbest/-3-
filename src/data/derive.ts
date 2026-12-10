@@ -2,6 +2,7 @@
    화면에서 숫자를 다시 계산하지 않도록, 집계는 전부 여기서 한 번만 한다. */
 
 import { daysLeft, normalizeSeason, toDate, tsRequester } from "./format"
+import { processDateOf } from "./dd-workflow"
 import {
   CATEGORIES,
   FABRIC1_INTAKE_SHEET,
@@ -1086,7 +1087,7 @@ export function processWeeklyFlow(records: readonly DevRecord[], today = new Dat
     let thisWeek = 0
     let lastWeek = 0
     for (const record of records) {
-      const date = toDate(record.tech?.processDates?.[definition.key])
+      const date = toDate(processDateOf(record, definition.key))
       if (!date) continue
       const day = localDay(date)
       if (day >= thisFrom && day < nextFrom) thisWeek += 1

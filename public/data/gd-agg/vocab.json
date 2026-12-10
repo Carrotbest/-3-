@@ -1,0 +1,935 @@
+{
+  "generatedAt": "2026-12-09T00:59:22.769Z",
+  "source": "MES031 Hanger Tag",
+  "fileCount": 107,
+  "rowCount": 91660,
+  "construction": {
+    "matched": 91655,
+    "unmatched": 5,
+    "matchRate": 100,
+    "top": [
+      {
+        "name": "Single Jersey",
+        "count": 34033
+      },
+      {
+        "name": "1*1 Rib",
+        "count": 12773
+      },
+      {
+        "name": "Fleece",
+        "count": 11440
+      },
+      {
+        "name": "2*2 Rib",
+        "count": 9490
+      },
+      {
+        "name": "French Terry",
+        "count": 7066
+      },
+      {
+        "name": "Thermal",
+        "count": 4676
+      },
+      {
+        "name": "Double Face",
+        "count": 1428
+      },
+      {
+        "name": "Interlock",
+        "count": 939
+      },
+      {
+        "name": "Mini French Terry",
+        "count": 785
+      },
+      {
+        "name": "Plaited Jersey",
+        "count": 711
+      },
+      {
+        "name": "Velour",
+        "count": 632
+      },
+      {
+        "name": "Twill Terry",
+        "count": 554
+      },
+      {
+        "name": "2*1 Rib",
+        "count": 526
+      },
+      {
+        "name": "Single Pique",
+        "count": 457
+      },
+      {
+        "name": "Mesh",
+        "count": 453
+      }
+    ],
+    "ambiguous": [
+      {
+        "name": "French Terry",
+        "candidates": 2,
+        "count": 7066
+      },
+      {
+        "name": "Mini French Terry",
+        "candidates": 3,
+        "count": 785
+      },
+      {
+        "name": "Twill Terry",
+        "candidates": 3,
+        "count": 554
+      },
+      {
+        "name": "Twill Jersey",
+        "candidates": 2,
+        "count": 324
+      },
+      {
+        "name": "Drop Needle Rib",
+        "candidates": 2,
+        "count": 196
+      },
+      {
+        "name": "Fleece Velour",
+        "candidates": 3,
+        "count": 144
+      },
+      {
+        "name": "Loop Terry",
+        "candidates": 2,
+        "count": 129
+      },
+      {
+        "name": "Boa Fleece",
+        "candidates": 2,
+        "count": 122
+      },
+      {
+        "name": "Single Crepe",
+        "candidates": 2,
+        "count": 117
+      },
+      {
+        "name": "Polar Fleece",
+        "candidates": 2,
+        "count": 109
+      },
+      {
+        "name": "Honeycomb Mesh",
+        "candidates": 2,
+        "count": 93
+      },
+      {
+        "name": "Drop Needle Single Jersey",
+        "candidates": 3,
+        "count": 73
+      },
+      {
+        "name": "Flat Back Mesh",
+        "candidates": 2,
+        "count": 70
+      },
+      {
+        "name": "Flatback Thermal",
+        "candidates": 2,
+        "count": 67
+      },
+      {
+        "name": "Quilt Jacquard",
+        "candidates": 2,
+        "count": 61
+      },
+      {
+        "name": "Sweater Fleece",
+        "candidates": 2,
+        "count": 52
+      },
+      {
+        "name": "Velour Loop Terry",
+        "candidates": 4,
+        "count": 50
+      },
+      {
+        "name": "Double Crepe",
+        "candidates": 2,
+        "count": 33
+      },
+      {
+        "name": "Rib Thermal",
+        "candidates": 2,
+        "count": 33
+      },
+      {
+        "name": "Thermal Fleece",
+        "candidates": 3,
+        "count": 25
+      },
+      {
+        "name": "Twill Rib",
+        "candidates": 2,
+        "count": 21
+      },
+      {
+        "name": "Twill Fleece",
+        "candidates": 3,
+        "count": 19
+      },
+      {
+        "name": "Inlay Terry",
+        "candidates": 2,
+        "count": 16
+      },
+      {
+        "name": "Terry Velour",
+        "candidates": 3,
+        "count": 11
+      },
+      {
+        "name": "Terry Jacquard",
+        "candidates": 2,
+        "count": 6
+      },
+      {
+        "name": "Eyelet Mesh",
+        "candidates": 3,
+        "count": 3
+      },
+      {
+        "name": "Modified Single Jersey",
+        "candidates": 2,
+        "count": 2
+      }
+    ]
+  },
+  "fiber": {
+    "parsedRows": 78689,
+    "emptyRows": 12608,
+    "countMismatchRows": 351,
+    "failedRows": 12,
+    "parseRate": 99.5,
+    "known": [
+      {
+        "name": "COTTON",
+        "count": 72051
+      },
+      {
+        "name": "POLYESTER",
+        "count": 36635
+      },
+      {
+        "name": "SPANDEX",
+        "count": 26914
+      },
+      {
+        "name": "RECYCLED POLYESTER",
+        "count": 8520
+      },
+      {
+        "name": "MODAL",
+        "count": 4614
+      },
+      {
+        "name": "RAYON",
+        "count": 1372
+      },
+      {
+        "name": "MICRO MODAL",
+        "count": 1344
+      },
+      {
+        "name": "RECYCLED COTTON",
+        "count": 639
+      },
+      {
+        "name": "TENCEL",
+        "count": 263
+      },
+      {
+        "name": "SUPIMA",
+        "count": 193
+      },
+      {
+        "name": "METALLIC",
+        "count": 87
+      },
+      {
+        "name": "BCI COTTON",
+        "count": 77
+      },
+      {
+        "name": "ACRYLIC",
+        "count": 52
+      },
+      {
+        "name": "SPANDEX COVERING",
+        "count": 52
+      },
+      {
+        "name": "MICRO ACRYLIC",
+        "count": 51
+      },
+      {
+        "name": "ORGANIC",
+        "count": 28
+      },
+      {
+        "name": "CDP",
+        "count": 20
+      },
+      {
+        "name": "LINEN",
+        "count": 14
+      },
+      {
+        "name": "PINEAPPLE",
+        "count": 13
+      },
+      {
+        "name": "POLYESTER METALLIC",
+        "count": 11
+      },
+      {
+        "name": "REGENERATIVE COTTON",
+        "count": 11
+      },
+      {
+        "name": "ORGANIC COTTON",
+        "count": 10
+      },
+      {
+        "name": "WOOL",
+        "count": 10
+      },
+      {
+        "name": "LENZING MODAL",
+        "count": 7
+      },
+      {
+        "name": "PIMA",
+        "count": 7
+      },
+      {
+        "name": "CASHMERE",
+        "count": 6
+      },
+      {
+        "name": "SILK",
+        "count": 4
+      },
+      {
+        "name": "BAMBOO RAYON",
+        "count": 2
+      },
+      {
+        "name": "LYOCELL",
+        "count": 2
+      },
+      {
+        "name": "NYLON",
+        "count": 2
+      },
+      {
+        "name": "POLYESTER COVERING",
+        "count": 2
+      }
+    ],
+    "aliased": [
+      {
+        "from": "CD",
+        "to": "COTTON",
+        "count": 395
+      },
+      {
+        "from": "SPAN",
+        "to": "SPANDEX",
+        "count": 178
+      },
+      {
+        "from": "CM",
+        "to": "COTTON",
+        "count": 70
+      },
+      {
+        "from": "POLY",
+        "to": "POLYESTER",
+        "count": 67
+      },
+      {
+        "from": "ELASTANE",
+        "to": "SPANDEX",
+        "count": 27
+      },
+      {
+        "from": "POLYESTER RECYCLED",
+        "to": "RECYCLED POLYESTER",
+        "count": 4
+      },
+      {
+        "from": "RECYCLED POLY",
+        "to": "RECYCLED POLYESTER",
+        "count": 2
+      },
+      {
+        "from": "BIRLA MICRO MODAL",
+        "to": "MICRO MODAL",
+        "count": 1
+      },
+      {
+        "from": "NORMAL POLYESTER",
+        "to": "POLYESTER",
+        "count": 1
+      }
+    ],
+    "corrected": [
+      {
+        "from": "COTON",
+        "to": "COTTON",
+        "distance": 1,
+        "count": 179
+      },
+      {
+        "from": "COTOTON",
+        "to": "COTTON",
+        "distance": 1,
+        "count": 140
+      },
+      {
+        "from": "COTOTN",
+        "to": "COTTON",
+        "distance": 2,
+        "count": 132
+      },
+      {
+        "from": "CTTN",
+        "to": "COTTON",
+        "distance": 2,
+        "count": 93
+      },
+      {
+        "from": "POLLYESTER",
+        "to": "POLYESTER",
+        "distance": 1,
+        "count": 54
+      },
+      {
+        "from": "POLYSTER",
+        "to": "POLYESTER",
+        "distance": 1,
+        "count": 25
+      },
+      {
+        "from": "COTTTON",
+        "to": "COTTON",
+        "distance": 1,
+        "count": 24
+      },
+      {
+        "from": "POLYESSTER",
+        "to": "POLYESTER",
+        "distance": 1,
+        "count": 24
+      },
+      {
+        "from": "COTTN",
+        "to": "COTTON",
+        "distance": 1,
+        "count": 22
+      },
+      {
+        "from": "RECYCLE POLYESTER",
+        "to": "RECYCLED POLYESTER",
+        "distance": 1,
+        "count": 21
+      },
+      {
+        "from": "POLYETSER",
+        "to": "POLYESTER",
+        "distance": 2,
+        "count": 15
+      },
+      {
+        "from": "RECYCELD POLYESTER",
+        "to": "RECYCLED POLYESTER",
+        "distance": 2,
+        "count": 15
+      },
+      {
+        "from": "COTTO",
+        "to": "COTTON",
+        "distance": 1,
+        "count": 12
+      },
+      {
+        "from": "ECYCLED POLYESTER",
+        "to": "RECYCLED POLYESTER",
+        "distance": 1,
+        "count": 12
+      },
+      {
+        "from": "COTTOTN",
+        "to": "COTTON",
+        "distance": 1,
+        "count": 10
+      },
+      {
+        "from": "POLYESTE",
+        "to": "POLYESTER",
+        "distance": 1,
+        "count": 10
+      },
+      {
+        "from": "OTTON",
+        "to": "COTTON",
+        "distance": 1,
+        "count": 9
+      },
+      {
+        "from": "POYESTER",
+        "to": "POLYESTER",
+        "distance": 1,
+        "count": 9
+      },
+      {
+        "from": "COTTONN",
+        "to": "COTTON",
+        "distance": 1,
+        "count": 7
+      },
+      {
+        "from": "PLYESTER",
+        "to": "POLYESTER",
+        "distance": 1,
+        "count": 7
+      },
+      {
+        "from": "RECYCLED PLYESTER",
+        "to": "RECYCLED POLYESTER",
+        "distance": 1,
+        "count": 7
+      },
+      {
+        "from": "RECYCLED POLYESTE",
+        "to": "RECYCLED POLYESTER",
+        "distance": 1,
+        "count": 7
+      },
+      {
+        "from": "MICRO MODAK",
+        "to": "MICRO MODAL",
+        "distance": 1,
+        "count": 6
+      },
+      {
+        "from": "POLYETER",
+        "to": "POLYESTER",
+        "distance": 1,
+        "count": 6
+      },
+      {
+        "from": "SAPNDEX",
+        "to": "SPANDEX",
+        "distance": 2,
+        "count": 5
+      },
+      {
+        "from": "COTTONB",
+        "to": "COTTON",
+        "distance": 1,
+        "count": 4
+      },
+      {
+        "from": "POLESTER",
+        "to": "POLYESTER",
+        "distance": 1,
+        "count": 4
+      },
+      {
+        "from": "POLYTESTER",
+        "to": "POLYESTER",
+        "distance": 1,
+        "count": 4
+      },
+      {
+        "from": "RECYCLED POLYETER",
+        "to": "RECYCLED POLYESTER",
+        "distance": 1,
+        "count": 4
+      },
+      {
+        "from": "SPANEX",
+        "to": "SPANDEX",
+        "distance": 1,
+        "count": 4
+      },
+      {
+        "from": "POLTESTER",
+        "to": "POLYESTER",
+        "distance": 1,
+        "count": 3
+      },
+      {
+        "from": "RECYCED POLYESTER",
+        "to": "RECYCLED POLYESTER",
+        "distance": 1,
+        "count": 3
+      },
+      {
+        "from": "SPADEX",
+        "to": "SPANDEX",
+        "distance": 1,
+        "count": 3
+      },
+      {
+        "from": "SPAND",
+        "to": "SPANDEX",
+        "distance": 2,
+        "count": 3
+      },
+      {
+        "from": "SPANDSEX",
+        "to": "SPANDEX",
+        "distance": 1,
+        "count": 3
+      },
+      {
+        "from": "BPOLYESTER",
+        "to": "POLYESTER",
+        "distance": 1,
+        "count": 2
+      },
+      {
+        "from": "CORRON",
+        "to": "COTTON",
+        "distance": 2,
+        "count": 2
+      },
+      {
+        "from": "COTTOB",
+        "to": "COTTON",
+        "distance": 1,
+        "count": 2
+      },
+      {
+        "from": "MCOTTON",
+        "to": "COTTON",
+        "distance": 1,
+        "count": 2
+      },
+      {
+        "from": "METALLIIC",
+        "to": "METALLIC",
+        "distance": 1,
+        "count": 2
+      },
+      {
+        "from": "MODA",
+        "to": "MODAL",
+        "distance": 1,
+        "count": 2
+      },
+      {
+        "from": "OLYESTER",
+        "to": "POLYESTER",
+        "distance": 1,
+        "count": 2
+      },
+      {
+        "from": "POLEYSTER",
+        "to": "POLYESTER",
+        "distance": 2,
+        "count": 2
+      },
+      {
+        "from": "POLYESRER",
+        "to": "POLYESTER",
+        "distance": 1,
+        "count": 2
+      },
+      {
+        "from": "POLYESTRER",
+        "to": "POLYESTER",
+        "distance": 1,
+        "count": 2
+      },
+      {
+        "from": "POLYSETER",
+        "to": "POLYESTER",
+        "distance": 2,
+        "count": 2
+      },
+      {
+        "from": "SPABDEX",
+        "to": "SPANDEX",
+        "distance": 1,
+        "count": 2
+      },
+      {
+        "from": "SPANBDEX",
+        "to": "SPANDEX",
+        "distance": 1,
+        "count": 2
+      },
+      {
+        "from": "SPANDE",
+        "to": "SPANDEX",
+        "distance": 1,
+        "count": 2
+      },
+      {
+        "from": "SPNDEX",
+        "to": "SPANDEX",
+        "distance": 1,
+        "count": 2
+      },
+      {
+        "from": "CCOTTON",
+        "to": "COTTON",
+        "distance": 1,
+        "count": 1
+      },
+      {
+        "from": "COTTIN",
+        "to": "COTTON",
+        "distance": 1,
+        "count": 1
+      },
+      {
+        "from": "COTTNO",
+        "to": "COTTON",
+        "distance": 2,
+        "count": 1
+      },
+      {
+        "from": "COTTOHN",
+        "to": "COTTON",
+        "distance": 1,
+        "count": 1
+      },
+      {
+        "from": "COTTOT",
+        "to": "COTTON",
+        "distance": 1,
+        "count": 1
+      },
+      {
+        "from": "MCRO MODAL",
+        "to": "MICRO MODAL",
+        "distance": 1,
+        "count": 1
+      },
+      {
+        "from": "MICRO MPDAL",
+        "to": "MICRO MODAL",
+        "distance": 1,
+        "count": 1
+      },
+      {
+        "from": "POLYEDTER",
+        "to": "POLYESTER",
+        "distance": 1,
+        "count": 1
+      },
+      {
+        "from": "POLYESTERC",
+        "to": "POLYESTER",
+        "distance": 1,
+        "count": 1
+      },
+      {
+        "from": "POLYETSTER",
+        "to": "POLYESTER",
+        "distance": 1,
+        "count": 1
+      },
+      {
+        "from": "PRECYCLED POLYESTER",
+        "to": "RECYCLED POLYESTER",
+        "distance": 1,
+        "count": 1
+      },
+      {
+        "from": "RECYCEDL POLYESTER",
+        "to": "RECYCLED POLYESTER",
+        "distance": 2,
+        "count": 1
+      },
+      {
+        "from": "RECYCLDE POLYESTER",
+        "to": "RECYCLED POLYESTER",
+        "distance": 2,
+        "count": 1
+      },
+      {
+        "from": "SPAMDEX",
+        "to": "SPANDEX",
+        "distance": 1,
+        "count": 1
+      },
+      {
+        "from": "SPANDEXX",
+        "to": "SPANDEX",
+        "distance": 1,
+        "count": 1
+      },
+      {
+        "from": "SPANJDEX",
+        "to": "SPANDEX",
+        "distance": 1,
+        "count": 1
+      },
+      {
+        "from": "TANCEL",
+        "to": "TENCEL",
+        "distance": 1,
+        "count": 1
+      }
+    ],
+    "unknown": [
+      {
+        "name": "RECYCLED",
+        "nearest": "TENCEL",
+        "distance": 5,
+        "count": 11
+      },
+      {
+        "name": "PO",
+        "nearest": "WOOL",
+        "distance": 3,
+        "count": 1
+      },
+      {
+        "name": "SPA",
+        "nearest": "SUPIMA",
+        "distance": 3,
+        "count": 1
+      }
+    ],
+    "componentCount": 154733,
+    "withheld": 29
+  },
+  "sustainable": {
+    "rows": 8915,
+    "ratio": 9.7,
+    "byFiber": [
+      {
+        "name": "RECYCLED POLYESTER",
+        "count": 8598
+      },
+      {
+        "name": "RECYCLED COTTON",
+        "count": 639
+      },
+      {
+        "name": "SUPIMA",
+        "count": 193
+      },
+      {
+        "name": "BCI COTTON",
+        "count": 77
+      },
+      {
+        "name": "ORGANIC",
+        "count": 28
+      },
+      {
+        "name": "PINEAPPLE",
+        "count": 13
+      },
+      {
+        "name": "REGENERATIVE COTTON",
+        "count": 11
+      },
+      {
+        "name": "ORGANIC COTTON",
+        "count": 10
+      },
+      {
+        "name": "LENZING MODAL",
+        "count": 7
+      }
+    ]
+  },
+  "yarnCount": {
+    "parsed": 87590,
+    "failed": 4070,
+    "parseRate": 95.6
+  },
+  "width": {
+    "rawUnique": 264,
+    "normalizedUnique": 211,
+    "collapsed": 53
+  },
+  "part": {
+    "rawUnique": 36,
+    "normalizedUnique": 36,
+    "corrected": 0
+  },
+  "color": {
+    "rawUnique": 29339,
+    "withParen": 15417,
+    "withNumber": 18747,
+    "emptyAfterStrip": 430
+  },
+  "buyer": {
+    "unique": 82
+  },
+  "blendSumMismatch": {
+    "rows": 290,
+    "examples": [
+      {
+        "sum": 99,
+        "count": 58
+      },
+      {
+        "sum": 101,
+        "count": 57
+      },
+      {
+        "sum": 90,
+        "count": 30
+      },
+      {
+        "sum": 110,
+        "count": 25
+      },
+      {
+        "sum": 70,
+        "count": 11
+      },
+      {
+        "sum": 95,
+        "count": 10
+      },
+      {
+        "sum": 465,
+        "count": 10
+      },
+      {
+        "sum": 98,
+        "count": 9
+      },
+      {
+        "sum": 150,
+        "count": 9
+      },
+      {
+        "sum": 97,
+        "count": 8
+      },
+      {
+        "sum": 99.9,
+        "count": 8
+      },
+      {
+        "sum": 99.4,
+        "count": 7
+      }
+    ]
+  }
+}

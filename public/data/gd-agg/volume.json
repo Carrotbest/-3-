@@ -1,0 +1,1064 @@
+{
+  "generatedAt": "2026-12-08T03:20:46.434Z",
+  "source": "MES031 Hanger Tag",
+  "rowCount": 91660,
+  "fileCount": 107,
+  "unparsedArrangeNo": 0,
+  "droppedBefore2018": 308,
+  "coverage": {
+    "from": "2018-01",
+    "to": "2026-12"
+  },
+  "gaps": [
+    {
+      "month": "2019-08",
+      "reason": "수집 실패"
+    },
+    {
+      "month": "2026-12",
+      "reason": "집계 시점에 월이 차지 않음"
+    }
+  ],
+  "monthly": [
+    {
+      "month": "2018-01",
+      "count": 1508
+    },
+    {
+      "month": "2018-02",
+      "count": 816
+    },
+    {
+      "month": "2018-03",
+      "count": 1795
+    },
+    {
+      "month": "2018-04",
+      "count": 1469
+    },
+    {
+      "month": "2018-05",
+      "count": 1872
+    },
+    {
+      "month": "2018-06",
+      "count": 1444
+    },
+    {
+      "month": "2018-07",
+      "count": 1402
+    },
+    {
+      "month": "2018-08",
+      "count": 1681
+    },
+    {
+      "month": "2018-09",
+      "count": 1520
+    },
+    {
+      "month": "2018-10",
+      "count": 1383
+    },
+    {
+      "month": "2018-11",
+      "count": 2041
+    },
+    {
+      "month": "2018-12",
+      "count": 1102
+    },
+    {
+      "month": "2019-01",
+      "count": 1138
+    },
+    {
+      "month": "2019-02",
+      "count": 919
+    },
+    {
+      "month": "2019-03",
+      "count": 1137
+    },
+    {
+      "month": "2019-04",
+      "count": 1173
+    },
+    {
+      "month": "2019-05",
+      "count": 1484
+    },
+    {
+      "month": "2019-06",
+      "count": 1450
+    },
+    {
+      "month": "2019-07",
+      "count": 705
+    },
+    {
+      "month": "2019-08",
+      "count": 97
+    },
+    {
+      "month": "2019-09",
+      "count": 933
+    },
+    {
+      "month": "2019-10",
+      "count": 1296
+    },
+    {
+      "month": "2019-11",
+      "count": 1414
+    },
+    {
+      "month": "2019-12",
+      "count": 1042
+    },
+    {
+      "month": "2020-01",
+      "count": 609
+    },
+    {
+      "month": "2020-02",
+      "count": 1016
+    },
+    {
+      "month": "2020-03",
+      "count": 887
+    },
+    {
+      "month": "2020-04",
+      "count": 484
+    },
+    {
+      "month": "2020-05",
+      "count": 961
+    },
+    {
+      "month": "2020-06",
+      "count": 949
+    },
+    {
+      "month": "2020-07",
+      "count": 977
+    },
+    {
+      "month": "2020-08",
+      "count": 908
+    },
+    {
+      "month": "2020-09",
+      "count": 601
+    },
+    {
+      "month": "2020-10",
+      "count": 781
+    },
+    {
+      "month": "2020-11",
+      "count": 1237
+    },
+    {
+      "month": "2020-12",
+      "count": 978
+    },
+    {
+      "month": "2021-01",
+      "count": 586
+    },
+    {
+      "month": "2021-02",
+      "count": 351
+    },
+    {
+      "month": "2021-03",
+      "count": 736
+    },
+    {
+      "month": "2021-04",
+      "count": 776
+    },
+    {
+      "month": "2021-05",
+      "count": 892
+    },
+    {
+      "month": "2021-06",
+      "count": 996
+    },
+    {
+      "month": "2021-07",
+      "count": 535
+    },
+    {
+      "month": "2021-08",
+      "count": 233
+    },
+    {
+      "month": "2021-09",
+      "count": 227
+    },
+    {
+      "month": "2021-10",
+      "count": 700
+    },
+    {
+      "month": "2021-11",
+      "count": 529
+    },
+    {
+      "month": "2021-12",
+      "count": 490
+    },
+    {
+      "month": "2022-01",
+      "count": 317
+    },
+    {
+      "month": "2022-02",
+      "count": 406
+    },
+    {
+      "month": "2022-03",
+      "count": 716
+    },
+    {
+      "month": "2022-04",
+      "count": 880
+    },
+    {
+      "month": "2022-05",
+      "count": 664
+    },
+    {
+      "month": "2022-06",
+      "count": 940
+    },
+    {
+      "month": "2022-07",
+      "count": 595
+    },
+    {
+      "month": "2022-08",
+      "count": 769
+    },
+    {
+      "month": "2022-09",
+      "count": 721
+    },
+    {
+      "month": "2022-10",
+      "count": 919
+    },
+    {
+      "month": "2022-11",
+      "count": 708
+    },
+    {
+      "month": "2022-12",
+      "count": 605
+    },
+    {
+      "month": "2023-01",
+      "count": 379
+    },
+    {
+      "month": "2023-02",
+      "count": 637
+    },
+    {
+      "month": "2023-03",
+      "count": 998
+    },
+    {
+      "month": "2023-04",
+      "count": 844
+    },
+    {
+      "month": "2023-05",
+      "count": 832
+    },
+    {
+      "month": "2023-06",
+      "count": 832
+    },
+    {
+      "month": "2023-07",
+      "count": 685
+    },
+    {
+      "month": "2023-08",
+      "count": 652
+    },
+    {
+      "month": "2023-09",
+      "count": 700
+    },
+    {
+      "month": "2023-10",
+      "count": 911
+    },
+    {
+      "month": "2023-11",
+      "count": 836
+    },
+    {
+      "month": "2023-12",
+      "count": 754
+    },
+    {
+      "month": "2024-01",
+      "count": 723
+    },
+    {
+      "month": "2024-02",
+      "count": 478
+    },
+    {
+      "month": "2024-03",
+      "count": 786
+    },
+    {
+      "month": "2024-04",
+      "count": 599
+    },
+    {
+      "month": "2024-05",
+      "count": 843
+    },
+    {
+      "month": "2024-06",
+      "count": 684
+    },
+    {
+      "month": "2024-07",
+      "count": 675
+    },
+    {
+      "month": "2024-08",
+      "count": 476
+    },
+    {
+      "month": "2024-09",
+      "count": 753
+    },
+    {
+      "month": "2024-10",
+      "count": 791
+    },
+    {
+      "month": "2024-11",
+      "count": 686
+    },
+    {
+      "month": "2024-12",
+      "count": 649
+    },
+    {
+      "month": "2025-01",
+      "count": 716
+    },
+    {
+      "month": "2025-02",
+      "count": 570
+    },
+    {
+      "month": "2025-03",
+      "count": 860
+    },
+    {
+      "month": "2025-04",
+      "count": 688
+    },
+    {
+      "month": "2025-05",
+      "count": 744
+    },
+    {
+      "month": "2025-06",
+      "count": 579
+    },
+    {
+      "month": "2025-07",
+      "count": 856
+    },
+    {
+      "month": "2025-08",
+      "count": 567
+    },
+    {
+      "month": "2025-09",
+      "count": 1077
+    },
+    {
+      "month": "2025-10",
+      "count": 688
+    },
+    {
+      "month": "2025-11",
+      "count": 705
+    },
+    {
+      "month": "2025-12",
+      "count": 897
+    },
+    {
+      "month": "2026-01",
+      "count": 590
+    },
+    {
+      "month": "2026-02",
+      "count": 531
+    },
+    {
+      "month": "2026-03",
+      "count": 984
+    },
+    {
+      "month": "2026-04",
+      "count": 885
+    },
+    {
+      "month": "2026-05",
+      "count": 761
+    },
+    {
+      "month": "2026-06",
+      "count": 738
+    },
+    {
+      "month": "2026-07",
+      "count": 747
+    },
+    {
+      "month": "2026-08",
+      "count": 1007
+    },
+    {
+      "month": "2026-09",
+      "count": 938
+    },
+    {
+      "month": "2026-10",
+      "count": 743
+    },
+    {
+      "month": "2026-11",
+      "count": 770
+    },
+    {
+      "month": "2026-12",
+      "count": 8
+    }
+  ],
+  "yearly": [
+    {
+      "year": 2018,
+      "count": 18033,
+      "months": 12,
+      "buyers": 27,
+      "partial": false
+    },
+    {
+      "year": 2019,
+      "count": 12788,
+      "months": 12,
+      "buyers": 20,
+      "partial": true
+    },
+    {
+      "year": 2020,
+      "count": 10388,
+      "months": 12,
+      "buyers": 27,
+      "partial": false
+    },
+    {
+      "year": 2021,
+      "count": 7051,
+      "months": 12,
+      "buyers": 19,
+      "partial": false
+    },
+    {
+      "year": 2022,
+      "count": 8240,
+      "months": 12,
+      "buyers": 17,
+      "partial": false
+    },
+    {
+      "year": 2023,
+      "count": 9060,
+      "months": 12,
+      "buyers": 34,
+      "partial": false
+    },
+    {
+      "year": 2024,
+      "count": 8143,
+      "months": 12,
+      "buyers": 24,
+      "partial": false
+    },
+    {
+      "year": 2025,
+      "count": 8947,
+      "months": 12,
+      "buyers": 20,
+      "partial": false
+    },
+    {
+      "year": 2026,
+      "count": 8702,
+      "months": 12,
+      "buyers": 25,
+      "partial": true
+    }
+  ],
+  "buyerYearly": [
+    {
+      "buyer": "A",
+      "year": 2018,
+      "count": 4831
+    },
+    {
+      "buyer": "B",
+      "year": 2018,
+      "count": 2157
+    },
+    {
+      "buyer": "C",
+      "year": 2018,
+      "count": 3267
+    },
+    {
+      "buyer": "D",
+      "year": 2018,
+      "count": 1811
+    },
+    {
+      "buyer": "E",
+      "year": 2018,
+      "count": 213
+    },
+    {
+      "buyer": "F",
+      "year": 2018,
+      "count": 73
+    },
+    {
+      "buyer": "G",
+      "year": 2018,
+      "count": 102
+    },
+    {
+      "buyer": "H",
+      "year": 2018,
+      "count": 1499
+    },
+    {
+      "buyer": "I",
+      "year": 2018,
+      "count": 1777
+    },
+    {
+      "buyer": "J",
+      "year": 2018,
+      "count": 683
+    },
+    {
+      "buyer": "기타",
+      "year": 2018,
+      "count": 1620
+    },
+    {
+      "buyer": "A",
+      "year": 2019,
+      "count": 3095
+    },
+    {
+      "buyer": "B",
+      "year": 2019,
+      "count": 3238
+    },
+    {
+      "buyer": "C",
+      "year": 2019,
+      "count": 1897
+    },
+    {
+      "buyer": "D",
+      "year": 2019,
+      "count": 1099
+    },
+    {
+      "buyer": "E",
+      "year": 2019,
+      "count": 5
+    },
+    {
+      "buyer": "F",
+      "year": 2019,
+      "count": 331
+    },
+    {
+      "buyer": "G",
+      "year": 2019,
+      "count": 340
+    },
+    {
+      "buyer": "H",
+      "year": 2019,
+      "count": 613
+    },
+    {
+      "buyer": "I",
+      "year": 2019,
+      "count": 539
+    },
+    {
+      "buyer": "J",
+      "year": 2019,
+      "count": 839
+    },
+    {
+      "buyer": "기타",
+      "year": 2019,
+      "count": 792
+    },
+    {
+      "buyer": "A",
+      "year": 2020,
+      "count": 2605
+    },
+    {
+      "buyer": "B",
+      "year": 2020,
+      "count": 2664
+    },
+    {
+      "buyer": "C",
+      "year": 2020,
+      "count": 1064
+    },
+    {
+      "buyer": "D",
+      "year": 2020,
+      "count": 958
+    },
+    {
+      "buyer": "E",
+      "year": 2020,
+      "count": 484
+    },
+    {
+      "buyer": "F",
+      "year": 2020,
+      "count": 292
+    },
+    {
+      "buyer": "G",
+      "year": 2020,
+      "count": 422
+    },
+    {
+      "buyer": "H",
+      "year": 2020,
+      "count": 388
+    },
+    {
+      "buyer": "I",
+      "year": 2020,
+      "count": 46
+    },
+    {
+      "buyer": "J",
+      "year": 2020,
+      "count": 407
+    },
+    {
+      "buyer": "기타",
+      "year": 2020,
+      "count": 1058
+    },
+    {
+      "buyer": "A",
+      "year": 2021,
+      "count": 1919
+    },
+    {
+      "buyer": "B",
+      "year": 2021,
+      "count": 1128
+    },
+    {
+      "buyer": "C",
+      "year": 2021,
+      "count": 787
+    },
+    {
+      "buyer": "D",
+      "year": 2021,
+      "count": 1339
+    },
+    {
+      "buyer": "E",
+      "year": 2021,
+      "count": 909
+    },
+    {
+      "buyer": "F",
+      "year": 2021,
+      "count": 225
+    },
+    {
+      "buyer": "G",
+      "year": 2021,
+      "count": 266
+    },
+    {
+      "buyer": "H",
+      "year": 2021,
+      "count": 22
+    },
+    {
+      "buyer": "I",
+      "year": 2021,
+      "count": 0
+    },
+    {
+      "buyer": "J",
+      "year": 2021,
+      "count": 35
+    },
+    {
+      "buyer": "기타",
+      "year": 2021,
+      "count": 421
+    },
+    {
+      "buyer": "A",
+      "year": 2022,
+      "count": 1948
+    },
+    {
+      "buyer": "B",
+      "year": 2022,
+      "count": 2193
+    },
+    {
+      "buyer": "C",
+      "year": 2022,
+      "count": 1100
+    },
+    {
+      "buyer": "D",
+      "year": 2022,
+      "count": 1473
+    },
+    {
+      "buyer": "E",
+      "year": 2022,
+      "count": 682
+    },
+    {
+      "buyer": "F",
+      "year": 2022,
+      "count": 233
+    },
+    {
+      "buyer": "G",
+      "year": 2022,
+      "count": 145
+    },
+    {
+      "buyer": "H",
+      "year": 2022,
+      "count": 0
+    },
+    {
+      "buyer": "I",
+      "year": 2022,
+      "count": 0
+    },
+    {
+      "buyer": "J",
+      "year": 2022,
+      "count": 0
+    },
+    {
+      "buyer": "기타",
+      "year": 2022,
+      "count": 466
+    },
+    {
+      "buyer": "A",
+      "year": 2023,
+      "count": 2566
+    },
+    {
+      "buyer": "B",
+      "year": 2023,
+      "count": 2420
+    },
+    {
+      "buyer": "C",
+      "year": 2023,
+      "count": 711
+    },
+    {
+      "buyer": "D",
+      "year": 2023,
+      "count": 1349
+    },
+    {
+      "buyer": "E",
+      "year": 2023,
+      "count": 566
+    },
+    {
+      "buyer": "F",
+      "year": 2023,
+      "count": 290
+    },
+    {
+      "buyer": "G",
+      "year": 2023,
+      "count": 132
+    },
+    {
+      "buyer": "H",
+      "year": 2023,
+      "count": 0
+    },
+    {
+      "buyer": "I",
+      "year": 2023,
+      "count": 6
+    },
+    {
+      "buyer": "J",
+      "year": 2023,
+      "count": 0
+    },
+    {
+      "buyer": "기타",
+      "year": 2023,
+      "count": 1020
+    },
+    {
+      "buyer": "A",
+      "year": 2024,
+      "count": 2376
+    },
+    {
+      "buyer": "B",
+      "year": 2024,
+      "count": 1776
+    },
+    {
+      "buyer": "C",
+      "year": 2024,
+      "count": 560
+    },
+    {
+      "buyer": "D",
+      "year": 2024,
+      "count": 1041
+    },
+    {
+      "buyer": "E",
+      "year": 2024,
+      "count": 1115
+    },
+    {
+      "buyer": "F",
+      "year": 2024,
+      "count": 639
+    },
+    {
+      "buyer": "G",
+      "year": 2024,
+      "count": 118
+    },
+    {
+      "buyer": "H",
+      "year": 2024,
+      "count": 0
+    },
+    {
+      "buyer": "I",
+      "year": 2024,
+      "count": 2
+    },
+    {
+      "buyer": "J",
+      "year": 2024,
+      "count": 0
+    },
+    {
+      "buyer": "기타",
+      "year": 2024,
+      "count": 516
+    },
+    {
+      "buyer": "A",
+      "year": 2025,
+      "count": 2213
+    },
+    {
+      "buyer": "B",
+      "year": 2025,
+      "count": 2398
+    },
+    {
+      "buyer": "C",
+      "year": 2025,
+      "count": 1014
+    },
+    {
+      "buyer": "D",
+      "year": 2025,
+      "count": 1451
+    },
+    {
+      "buyer": "E",
+      "year": 2025,
+      "count": 938
+    },
+    {
+      "buyer": "F",
+      "year": 2025,
+      "count": 411
+    },
+    {
+      "buyer": "G",
+      "year": 2025,
+      "count": 307
+    },
+    {
+      "buyer": "H",
+      "year": 2025,
+      "count": 0
+    },
+    {
+      "buyer": "I",
+      "year": 2025,
+      "count": 19
+    },
+    {
+      "buyer": "J",
+      "year": 2025,
+      "count": 0
+    },
+    {
+      "buyer": "기타",
+      "year": 2025,
+      "count": 196
+    },
+    {
+      "buyer": "A",
+      "year": 2026,
+      "count": 877
+    },
+    {
+      "buyer": "B",
+      "year": 2026,
+      "count": 2728
+    },
+    {
+      "buyer": "C",
+      "year": 2026,
+      "count": 1896
+    },
+    {
+      "buyer": "D",
+      "year": 2026,
+      "count": 956
+    },
+    {
+      "buyer": "E",
+      "year": 2026,
+      "count": 516
+    },
+    {
+      "buyer": "F",
+      "year": 2026,
+      "count": 498
+    },
+    {
+      "buyer": "G",
+      "year": 2026,
+      "count": 772
+    },
+    {
+      "buyer": "H",
+      "year": 2026,
+      "count": 17
+    },
+    {
+      "buyer": "I",
+      "year": 2026,
+      "count": 0
+    },
+    {
+      "buyer": "J",
+      "year": 2026,
+      "count": 0
+    },
+    {
+      "buyer": "기타",
+      "year": 2026,
+      "count": 442
+    }
+  ],
+  "buyerTotals": [
+    {
+      "buyer": "A",
+      "count": 22430
+    },
+    {
+      "buyer": "B",
+      "count": 20702
+    },
+    {
+      "buyer": "C",
+      "count": 12296
+    },
+    {
+      "buyer": "D",
+      "count": 11477
+    },
+    {
+      "buyer": "E",
+      "count": 5428
+    },
+    {
+      "buyer": "F",
+      "count": 2992
+    },
+    {
+      "buyer": "G",
+      "count": 2604
+    },
+    {
+      "buyer": "H",
+      "count": 2539
+    },
+    {
+      "buyer": "I",
+      "count": 2389
+    },
+    {
+      "buyer": "J",
+      "count": 1964
+    },
+    {
+      "buyer": "기타",
+      "count": 6531
+    }
+  ]
+}

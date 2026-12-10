@@ -16,6 +16,7 @@ export const SCREEN_PERMISSION_OPTIONS = [
   // 바이어 기밀 문서다. 기본은 없음이고 소유자가 사람별로 읽기를 준다(R342).
   { key: "protocol", label: "BUYER PROTOCOLS", paths: ["/protocol"] },
   { key: "costSheet", label: "COST SHEET", paths: ["/cost"] },
+  { key: "gdDataCenter", label: "GD DATA CENTER", paths: ["/gd"] },
   { key: "fabricTrend", label: "FABRIC TREND", paths: ["/trend/fabric", "/trend/macro"] },
   { key: "portfolio", label: "PORTFOLIO", paths: ["/trend/portfolio"] },
   { key: "processInnovation", label: "PROCESS INNOVATION", paths: ["/process-innovation"] },

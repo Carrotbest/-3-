@@ -24,6 +24,7 @@
  */
 import { normalizeCategory } from "./xlsx-parsers"
 import { isInProgress } from "./derive"
+import { processDateOf } from "./dd-workflow"
 import { toDate } from "./format"
 import { ownerDisplayName, ownerNames, type DevRecord } from "./schema"
 
@@ -124,12 +125,12 @@ export interface WeeklyReport {
  */
 function stateOf(record: DevRecord, today: Date): { order: number; label: string } {
   if (receivedKey(record)) return { order: 6, label: "샘플 수취 완료" }
-  const dates = record.tech?.processDates
   const todayKey = dayKey(today)
   let passed = -1
   let planned = -1
   PROCESS_STEPS.forEach((step, index) => {
-    const date = toDate(dates?.[step.key])
+    // GD 건은 GD MES 실적이 먼저다(R490). DD 화면과 같은 값이어야 한다.
+    const date = toDate(processDateOf(record, step.key))
     if (!date) return
     if (dayKey(date) <= todayKey) passed = Math.max(passed, index)
     else if (planned < 0) planned = index

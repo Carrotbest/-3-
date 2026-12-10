@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from "react"
-import { ArrowDown, ArrowUp, Download, Plus, Printer, Save, Trash2, TriangleAlert } from "lucide-react"
+import { Download, Plus, Printer, Save, Trash2, TriangleAlert } from "lucide-react"
 
 import { CostSheetPrintSheet } from "@/components/dd/CostSheetPrintSheet"
 import { Button } from "@/components/ui/button"
@@ -98,7 +98,7 @@ function yarnsFromRow(row: DevRecord): { yarns: CostYarnLine[]; auto: boolean[] 
 
 function defaultInput(row: DevRecord, yarns: CostYarnLine[]): CostInput {
   return {
-    fxRate: 1300,
+    fxRate: 1200,
     gsm: Number(row.tech?.actual?.weight ?? row.weight) || 0,
     widthInch: Number(row.tech?.actual?.width) || 0,
     yarns,
@@ -205,13 +205,6 @@ export function CostSheetDialog({ open, onOpenChange, rows, canEdit, onSaved, st
     setAutoYarns((items) => items.map((item, at) => at === yarnIndex ? false : item))
     editYarn(yarnIndex, { spec: { ...spec, components: spec.components.map((item, at) => at === componentIndex ? { ...item, ...patch } : item) } })
   }
-  const moveFee = (index: number, offset: -1 | 1) => setInput((value) => {
-    if (!value) return value
-    const target = index + offset
-    if (target < 0 || target >= value.fees.length) return value
-    const fees = [...value.fees]; [fees[index], fees[target]] = [fees[target], fees[index]]
-    return { ...value, fees }
-  })
   const removeYarn = (index: number) => {
     setInput({ ...input, yarns: input.yarns.filter((_, at) => at !== index) })
     setAutoYarns((items) => items.filter((_, at) => at !== index))
@@ -325,7 +318,7 @@ export function CostSheetDialog({ open, onOpenChange, rows, canEdit, onSaved, st
               ? "원사 공정료는 원단 전체 중량에 곱해집니다. 연사/인팅 원사 비중만큼 깎은 값을 적으십시오. LOSS는 공장값 그대로 적습니다. 연사/인팅 체크된 원사에만 걸립니다."
               : "원사 공정료는 원단 전체 중량에 곱해집니다. 선염 원사 비중만큼 깎은 값을 적으십시오. LOSS는 공장값 그대로 적습니다. 선염 체크된 원사에만 걸립니다."} className="pt-0.5 text-center text-[10px] text-[var(--muted-foreground)]">비중 곱한 값</div> : null}</td>
             <td className="px-1.5 py-1"><select aria-label="공정 단위" disabled={!canEdit} value={fee.unit} onChange={(event) => setFee(index, { unit: event.target.value as FeeUnit })} className="h-8 w-full rounded border border-[var(--input)] bg-[var(--background)] px-2 text-center text-xs">{FEE_UNITS.map((unit) => <option key={unit}>{unit}</option>)}</select></td><td className="border-l border-[var(--border)] px-1.5 py-1"><Input aria-label="로스" type="number" disabled={!canEdit} value={fee.loss} onChange={(event) => setFee(index, { loss: numberValue(event.target.value) })} className={`${field} text-center tabular-nums`} /></td>
-            <td className="px-1.5 py-1"><div className="flex justify-end"><Button type="button" size="icon" variant="ghost" className="size-6" disabled={!canEdit || index === 0} onClick={() => moveFee(index, -1)}><ArrowUp className="size-3.5" /></Button><Button type="button" size="icon" variant="ghost" className="size-6" disabled={!canEdit || index === input.fees.length - 1} onClick={() => moveFee(index, 1)}><ArrowDown className="size-3.5" /></Button><Button type="button" size="icon" variant="ghost" className="size-6" disabled={!canEdit} onClick={() => setInput({ ...input, fees: input.fees.filter((_, at) => at !== index) })}><Trash2 className="size-3.5" /></Button></div></td>
+            <td className="px-1.5 py-1"><div className="flex justify-end"><Button type="button" size="icon" variant="ghost" className="size-6" disabled={!canEdit} onClick={() => setInput({ ...input, fees: input.fees.filter((_, at) => at !== index) })}><Trash2 className="size-3.5" /></Button></div></td>
           </tr></Fragment>})}</tbody></table></div>
           {FEE_GROUPS.map((group) => <datalist key={group.value} id={`cost-fee-${group.value}`}>{FEE_LABEL_PRESETS[group.value].map((label) => <option key={label} value={label} />)}</datalist>)}
         </section>

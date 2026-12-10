@@ -19,11 +19,26 @@ export interface DevTechnical {
   // 공정별 완료일 (기존 processReached 판정에 쓰는 Status 원본값)
   processDates?: { yarn?: string; knitting?: string; dyeing?: string; finishing?: string }
   /**
-   * 공정 목표일(R369). 지키려는 날짜다. 완료일과 같은 칸에 담지 않는다.
-   * 예전에는 목표를 `processDates`에 적었다가 끝나면 덮어써서 약속이 남지 않았다.
-   * `processDates`는 **완료일(실적)** 의미를 그대로 유지한다. `processReached`,
-   * 공정 도달 판정, 주간 보고, 내보내기가 전부 그 의미로 읽고 있다. 건드리지 말 것.
+   * GD MES 공정 카드에서 받은 실적(R490). `gdProcessCard` 컬렉션이 원본이고 여기 있는 것은
+   * 사본이다. DD MASTER 가 자동으로 채운다. 사람이 고치지 않는다.
+   *
+   * 값이 없는 칸은 빈 문자열이다. `undefined` 를 넣으면 Firestore 가 키를 거부한다(R340).
    */
+  gdProcess?: {
+    arrangement?: string
+    preSetting?: string
+    pDyeing?: string
+    cDyeing?: string
+    netDry?: string
+    tenter?: string
+    tumble?: string
+    inspection?: string
+    /** 카드의 마지막 단계 이름. 현재 어디까지 왔는지 한 줄로 보여 줄 때 쓴다. */
+    lastStep?: string
+    /** 공정 경로. 빈 칸이 왜 비었는지 설명한다. 텀블을 안 거치는 원단이 43% 다. */
+    route?: string
+  }
+  /** @deprecated R492. 옮기기가 끝나면 비는 자리다. 다음 배포에서 뺀다. 새로 읽지 마라. */
   targetDates?: { yarn?: string; knitting?: string; dyeing?: string; finishing?: string }
   /** 개발 건 별칭(Project). DD의 Style No. 오른쪽 열에서 사람이 적는 웹 전용 값. */
   project?: string

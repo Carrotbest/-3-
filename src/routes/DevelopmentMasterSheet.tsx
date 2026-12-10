@@ -3,6 +3,7 @@ import { FlPerfMark } from "@/components/fabric/PerfBadge"
 import { CalendarDays, Calculator, ClipboardList, Database, DatabaseBackup, Eye, EyeOff, Download, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardPaste, Columns3, Copy, Eraser, ExternalLink, FilterX, Loader2, Mail, Maximize2, Paperclip, Plus, Redo2, RotateCcw, Rows3, Save, Scissors, Search, Trash2, TriangleAlert, Undo2, Unlink, Users, X } from "lucide-react"
 import { Popover } from "radix-ui"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
+import { collection, getDocs, query, where } from "firebase/firestore"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -20,15 +21,14 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { backupFileName, buildExcelBackup } from "@/data/backup-export"
-import { useAuthStore } from "@/data/auth"
+import { currentUserCanEditKey, useAuthStore } from "@/data/auth"
 import { FABRIC_STATUS_META, buildFabricLedger, storageNoLabel, type FabricLedgerItem } from "@/data/fabric-ledger"
-import { createBlankDevRecord, DD_CATEGORY_OPTIONS, DD_COMPANY_OPTIONS, DD_DYEING_OPTIONS, DD_PASS_FAIL_OPTIONS, DD_SEASON_OPTIONS, DD_STATUS_OPTIONS, ddCategoryTextClass, ddStatusStyle, ddWarnings, developmentNoOf, isCompletedFlNo, isGdRecord, isStoppedRecord, stoppedStatusLabel } from "@/data/dd-workflow"
+import { createBlankDevRecord, DD_CATEGORY_OPTIONS, DD_COMPANY_OPTIONS, DD_DYEING_OPTIONS, DD_PASS_FAIL_OPTIONS, DD_PROCESSES, DD_SEASON_OPTIONS, DD_STATUS_OPTIONS, ddCategoryTextClass, ddStatusStyle, ddWarnings, developmentNoOf, isCompletedFlNo, isGdRecord, isStoppedRecord, processDateOf, stoppedStatusLabel, type DdProcess } from "@/data/dd-workflow"
 import { buildDdWorkbook, ddExportFileName, downloadBlob, type DdExportSheet } from "@/data/dd-export"
 import { countLegacyFields, stripLegacyFields } from "@/data/dd-legacy-cleanup"
 import { optionSequenceText, styleTimeline } from "@/data/derive"
 import { bodyLabel, buildFdsYdsWorkbook, collectFdsYdsRows, copyFdsYdsTable, FDS_YDS_COLUMNS, fdsYdsFileName } from "@/data/fds-yds-request"
 import { fillSeriesValues } from "@/data/fill-series"
-import { appendScheduleChange, dayGap, DD_DELAY_REASON_LABEL, scheduleRowKey, type DdDelayReason, type DdProcess } from "@/data/dd-schedule"
 import { fmtDate, fmtDateMd, isDateValue, normalizeDateInput, toDate } from "@/data/format"
 import { loadViewFlag, loadViewGroups, loadViewNumbers, saveViewPref } from "@/data/view-prefs"
 import { ensureRequestLineIds, removeRequestLinks, requestCandidates, requestLinkIndex, requestToIntakeRecords, resolveRequestLink } from "@/data/request-link"
@@ -37,6 +37,7 @@ import { dayToneText, holidayName } from "@/data/holidays"
 import { COST_STALE_DAYS } from "@/data/cost-sheets"
 import { buildGdFillPlan, type GdFillChange } from "@/data/gd-fabric"
 import { GD_SYNC_ALERT_DAYS, GD_SYNC_WARN_DAYS, gdSyncStaleDays, readGdSyncStatus } from "@/data/gd-sync-status"
+import { db } from "@/data/firebase"
 import type { AuditKind } from "@/data/audit"
 import { applyZajiHeader, applyZajiOption, fillZajiHeaderBlanks, parseZaji, zajiToRecord, type Zaji } from "@/data/zaji"
 import { MEMBERS, ownerDisplayName, ownerIncludes, ownerNames, type DevRecord, type DevTechnical, type RequestOption, type RequestStyle } from "@/data/schema"
@@ -47,6 +48,8 @@ import { dragScrollSpeed, dragScrollStep } from "@/lib/drag-scroll"
 import { useViewportAnchor } from "@/lib/useViewportAnchor"
 
 const ALL = "__all__"
+const GD_PROCESS_FIELDS = ["arrangement", "preSetting", "pDyeing", "cDyeing", "netDry", "tenter", "tumble", "inspection", "lastStep", "route"] as const
+type GdProcessValues = Record<(typeof GD_PROCESS_FIELDS)[number], string>
 /**
  * 정렬 비교용 Collator. 모듈 전역에서 한 번만 만들어 반복 생성 비용을 피한다.
  */
@@ -148,7 +151,7 @@ interface MoveDrag {
   grabCol: number
 }
 
-type GroupKey = "request" | "original" | "detail" | "schedule" | "result" | "data" | "history" | "ledger" | "cost"
+type GroupKey = "request" | "original" | "detail" | "schedule" | "gdProcess" | "result" | "data" | "history" | "ledger" | "cost"
 type CellValue = string | number | null | undefined
 
 interface MasterColumn {
@@ -217,6 +220,10 @@ const gdReceiptDateRender = (value: (record: DevRecord) => CellValue): NonNullab
   return <span className="text-[var(--destructive)]">미수취</span>
 }
 
+/** GD MES 전용 공정일. 국내·생산 건에는 공정 자체가 없음을 표시한다(R490). */
+const gdProcessDateRender = (value: (record: DevRecord) => CellValue): NonNullable<MasterColumn["render"]> => (record) =>
+  isGdRecord(record) ? dateText(value(record)) : <NotApplicable />
+
 /**
  * Received date 전용.
  *
@@ -231,71 +238,14 @@ const receiptDateRender = (value: (record: DevRecord) => CellValue): NonNullable
   return <span className="text-[var(--destructive)]">미수취</span>
 }
 
-/** 오늘을 YYYY-MM-DD로. 날짜 비교는 시각을 쓰지 않는다. 시간대 경계에서 하루가 밀린다. */
-const todayKey = (): string => {
-  const now = new Date()
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`
-}
-
-/** 공정 날짜 열 id에서 공정을 찾는다. 이 네 칸만 완료와 목표를 함께 다룬다(R369). */
-const SCHEDULE_PROCESS_BY_COLUMN: Record<string, DdProcess> = {
-  yarnStatus: "yarn", knittingStatus: "knitting", dyeingStatus: "dyeing", finishingStatus: "finishing",
-}
-
-const SCHEDULE_PROCESS_LABEL: Record<DdProcess, string> = {
-  yarn: "원사", knitting: "편직", dyeing: "염색", finishing: "가공",
-}
-
-/**
- * 칸이 지금 어떤 상태인지(R369, 2026-10-29 박향근 안).
- *
- * `untouched`는 목표와 실행이 아직 같은 날, 곧 아무도 손대지 않은 상태다. 접수 때 목표를 넣으면
- * 실행일이 같은 날로 자동으로 채워지므로 처음에는 모든 칸이 여기 있다. 사람이 실행일을 고치는
- * 순간 `late`나 `early`로 갈린다. **괄호가 없다는 것이 곧 "아직 안 고쳤다"는 신호다.**
- * 그 상태로 날짜가 지나면 `overdue`로 잡는다. 안 그러면 지나간 예정일이 제때 끝난 것처럼 보인다.
- */
-type ScheduleTone = "overdue" | "late" | "early" | "untouched" | "plain"
-
-function scheduleToneOf(record: DevRecord, process: DdProcess): ScheduleTone {
-  const actual = String(record.tech?.processDates?.[process] ?? "").trim()
-  const target = String(record.tech?.targetDates?.[process] ?? "").trim()
-  if (!target) return "plain"
-  if (actual && actual !== target) return actual > target ? "late" : "early"
-  // 실행일이 비었거나 목표와 같다. 아직 손대지 않은 칸이다.
-  if (isStoppedRecord(record)) return "plain"
-  return target < todayKey() ? "overdue" : "untouched"
-}
-
-/**
- * 공정 일정 칸(R369). 실제 날짜를 적고 목표와 어긋난 만큼만 괄호로 덧붙인다.
- *
- * `10-14 (+3)`처럼 읽는다. 뺄셈을 사람이 하지 않아도 된다. 표를 훑는 목적은
- * "며칠 밀렸나"이지 "목표가 며칠이었나"가 아니다.
- * **같으면 아무것도 띄우지 않는다.** 대부분의 칸이 조용해지고 어긋난 것만 눈에 들어온다.
- *
- * `+`는 지연이라 빨강, `-`는 당긴 것이라 파랑이다. **초록을 쓰지 않는다.**
- * 빨강과 초록으로 가르면 적록색약이 구별하지 못한다. 빨강과 파랑은 그 문제가 없다.
- *
- * 날짜 차이는 **달력일**이다. 영업일로 세면 공휴일 표가 필요하고 사람이 암산으로 검증하지 못한다.
- *
- * **열의 `value`는 완료일 그대로다.** 복사, 붙여넣기, 검색, 정렬, 엑셀 내보내기가 그 값을 쓴다.
- */
+/** 공정 일정 칸. GD 건은 MES 실적을 우선하고, 사람이 적은 값과 다르면 툴팁에 함께 남긴다(R490). */
 const scheduleCellRender = (process: DdProcess): NonNullable<MasterColumn["render"]> => (record) => {
-  const actual = String(record.tech?.processDates?.[process] ?? "").trim()
-  const target = String(record.tech?.targetDates?.[process] ?? "").trim()
-  if (!actual && !target) return <></>
-  if (!actual) {
-    return <span className="italic text-[var(--muted-foreground)]" title="목표일입니다. 실행일이 비어 있습니다">{dateText(target)}</span>
-  }
-  const tone = scheduleToneOf(record, process)
-  const diff = target ? dayGap(target, actual) : 0
-  return <span title={target ? `목표 ${dateText(target)}` : undefined}>
-    {dateText(actual)}
-    {diff !== 0 ? <span className={diff > 0 ? "ml-0.5 text-[var(--destructive)]" : "ml-0.5 text-sky-600 dark:text-sky-400"}>
-      ({diff > 0 ? "+" : ""}{diff})
-    </span> : null}
-    {tone === "overdue" ? <span className="sr-only">목표일이 지났는데 아직 실행일을 고치지 않았습니다</span> : null}
-  </span>
+  const shown = processDateOf(record, process)
+  const typed = String(record.tech?.processDates?.[process] ?? "").trim()
+  const note = shown && shown !== typed
+    ? (typed ? `GD MES 실적. 입력값 ${dateText(typed)}` : "GD MES 실적")
+    : undefined
+  return <span title={note}>{dateText(shown)}</span>
 }
 
 /**
@@ -403,24 +353,27 @@ const GROUPS: MasterGroup[] = [
   },
   {
     key: "schedule", label: "공정 SCHEDULE", color: "var(--warning)", editorLayout: "schedule", columns: [
-      // 공정마다 업체, 목표, 완료 세 칸이다(R369).
-      // **목표 열은 기본으로 숨어 있다**(`DEFAULT_HIDDEN`). 평소 화면은 업체와 완료 두 칸이고,
-      // 완료 칸이 `10-18/10-20` 꼴로 둘 다 보여 준다. 목표를 넣을 때만 도구줄에서 펼친다.
-      // 팝업 편집기로 두 값을 받아 봤다가 되돌렸다(2026-10-29). Tab과 Enter로 칸을 넘기지 못하고
-      // 복사, 붙여넣기, 아래로 채우기가 막혀 입력이 더 불편해졌다. 표는 읽기보다 쓰기를 자주 한다.
-      // 완료 열의 `value`는 완료일 그대로다. 복사, 정렬, 검색, 엑셀 내보내기가 그 값을 쓴다.
+      // 공정마다 업체와 일정 두 칸이다(R492). 일정은 processDates 한 곳에만 저장한다.
       { id: "yarnMill", label: "업체", width: 62, sub: "원사", value: (row) => row.tech?.mills?.yarn },
-      { id: "yarnTarget", label: "목표", width: 76, date: true, sub: "원사", value: (row) => row.tech?.targetDates?.yarn },
-      { id: "yarnStatus", label: "완료", width: 86, date: true, sub: "원사", value: (row) => row.tech?.processDates?.yarn, render: scheduleCellRender("yarn") },
+      { id: "yarnStatus", label: "완료", width: 86, date: true, sub: "원사", value: (row) => processDateOf(row, "yarn"), render: scheduleCellRender("yarn") },
       { id: "knittingMill", label: "업체", width: 62, sub: "편직", value: (row) => row.tech?.mills?.knitting },
-      { id: "knittingTarget", label: "목표", width: 76, date: true, sub: "편직", value: (row) => row.tech?.targetDates?.knitting },
-      { id: "knittingStatus", label: "완료", width: 86, date: true, sub: "편직", value: (row) => row.tech?.processDates?.knitting, render: scheduleCellRender("knitting") },
+      { id: "knittingStatus", label: "완료", width: 86, date: true, sub: "편직", value: (row) => processDateOf(row, "knitting"), render: scheduleCellRender("knitting") },
       { id: "dyeingMill", label: "업체", width: 62, sub: "염색", value: (row) => row.tech?.mills?.dyeing },
-      { id: "dyeingTarget", label: "목표", width: 76, date: true, sub: "염색", value: (row) => row.tech?.targetDates?.dyeing },
-      { id: "dyeingStatus", label: "완료", width: 86, date: true, sub: "염색", value: (row) => row.tech?.processDates?.dyeing, render: scheduleCellRender("dyeing") },
+      { id: "dyeingStatus", label: "완료", width: 86, date: true, sub: "염색", value: (row) => processDateOf(row, "dyeing"), render: scheduleCellRender("dyeing") },
       { id: "finishingMill", label: "업체", width: 62, sub: "가공", value: (row) => row.tech?.mills?.finishing },
-      { id: "finishingTarget", label: "목표", width: 76, date: true, sub: "가공", value: (row) => row.tech?.targetDates?.finishing },
-      { id: "finishingStatus", label: "완료", width: 86, date: true, sub: "가공", value: (row) => row.tech?.processDates?.finishing, render: scheduleCellRender("finishing") },
+      { id: "finishingStatus", label: "완료", width: 86, date: true, sub: "가공", value: (row) => processDateOf(row, "finishing"), render: scheduleCellRender("finishing") },
+    ],
+  },
+  {
+    key: "gdProcess", label: "GD 공정", color: "var(--chart-3)", columns: [
+      { id: "gdArrangement", label: "Arrangement", width: 86, date: true, value: (row) => row.tech?.gdProcess?.arrangement ?? "", render: gdProcessDateRender((row) => row.tech?.gdProcess?.arrangement ?? "") },
+      { id: "gdPreSetting", label: "Pre Setting", width: 86, date: true, value: (row) => row.tech?.gdProcess?.preSetting ?? "", render: gdProcessDateRender((row) => row.tech?.gdProcess?.preSetting ?? "") },
+      { id: "gdPDyeing", label: "P-Dyeing", width: 86, date: true, value: (row) => row.tech?.gdProcess?.pDyeing ?? "", render: gdProcessDateRender((row) => row.tech?.gdProcess?.pDyeing ?? "") },
+      { id: "gdCDyeing", label: "C-Dyeing", width: 86, date: true, value: (row) => row.tech?.gdProcess?.cDyeing ?? "", render: gdProcessDateRender((row) => row.tech?.gdProcess?.cDyeing ?? "") },
+      { id: "gdNetDry", label: "Net Dry", width: 86, date: true, value: (row) => row.tech?.gdProcess?.netDry ?? "", render: gdProcessDateRender((row) => row.tech?.gdProcess?.netDry ?? "") },
+      { id: "gdTenter", label: "Tenter", width: 86, date: true, value: (row) => row.tech?.gdProcess?.tenter ?? "", render: gdProcessDateRender((row) => row.tech?.gdProcess?.tenter ?? "") },
+      { id: "gdTumble", label: "Tumble", width: 86, date: true, value: (row) => row.tech?.gdProcess?.tumble ?? "", render: gdProcessDateRender((row) => row.tech?.gdProcess?.tumble ?? "") },
+      { id: "gdInspection", label: "Inspection", width: 86, date: true, value: (row) => row.tech?.gdProcess?.inspection ?? "", render: gdProcessDateRender((row) => row.tech?.gdProcess?.inspection ?? "") },
     ],
   },
   {
@@ -494,15 +447,13 @@ const GROUPS: MasterGroup[] = [
   },
 ]
 
-const DEFAULT_OPEN: Record<GroupKey, boolean> = { request: true, original: false, detail: true, schedule: false, result: true, data: false, history: false, ledger: false, cost: false }
+const DEFAULT_OPEN: Record<GroupKey, boolean> = { request: true, original: false, detail: true, schedule: false, gdProcess: false, result: true, data: false, history: false, ledger: false, cost: false }
 const FINISHING_COLUMN_IDS = new Set(["finishingA", "finishingB", "finishingC", "finishingD", "remark"])
 const COMPANY_COLOR_COLUMN_IDS = new Set(["co", "yarnMill", "knittingMill", "dyeingMill", "finishingMill"])
 /** 공정 SCHEDULE 완료일 열. 오늘보다 이전이면 지나간 공정으로 보고 셀을 회색으로 덮는다. */
 const SCHEDULE_DATE_COLUMN_IDS = new Set(["yarnStatus", "knittingStatus", "dyeingStatus", "finishingStatus"])
 /** 회색 농도 50%. 30행 DIMMED_ROW_BG(24%)보다 진하다. 글자는 그대로 두고 배경만 덮는다. */
 const PAST_SCHEDULE_BG = "color-mix(in srgb, var(--muted-foreground) 50%, var(--card))"
-/** 목표일이 지났는데 완료가 빈 칸(R369). 옅게 깐다. 글자는 그대로 읽혀야 한다. */
-const OVERDUE_SCHEDULE_BG = "color-mix(in srgb, var(--destructive) 14%, var(--card))"
 /**
  * 자정 기준 일 단위 값. `toDate`는 값이 이미 Date면 원본을 그대로 돌려주므로
  * `setHours`로 비교하면 레코드의 날짜를 자정으로 덮어쓴다. 복사본으로 계산한다.
@@ -510,25 +461,8 @@ const OVERDUE_SCHEDULE_BG = "color-mix(in srgb, var(--destructive) 14%, var(--ca
 const dayStamp = (date: Date): number => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
 const GROUP_COLUMNS = GROUPS.flatMap((group) => group.columns)
 /** 숨길 수 있는 열은 그룹 열뿐이다. 담당·Status·Style No. 고정 열은 숨기지 않는다. */
-/** 공정 목표일 열 네 개. 기본으로 숨어 있고 도구줄 버튼으로 한 번에 펼친다(R369). */
-const TARGET_COLUMN_IDS = ["yarnTarget", "knittingTarget", "dyeingTarget", "finishingTarget"] as const
-const TARGET_PROCESS_BY_COLUMN: Record<string, DdProcess> = {
-  yarnTarget: "yarn", knittingTarget: "knitting", dyeingTarget: "dyeing", finishingTarget: "finishing",
-}
-/** 공정 완료 열 넷. 이 칸은 한 칸으로 목표와 완료를 순서대로 받는다(R374). */
-const PROCESS_BY_STATUS_COLUMN: Record<string, DdProcess> = {
-  yarnStatus: "yarn", knittingStatus: "knitting", dyeingStatus: "dyeing", finishingStatus: "finishing",
-}
-/** 공정 → 목표 열 id. 복사할 때 목표 열이 같은 범위에 있는지 보려고 쓴다(R383). */
-const TARGET_COLUMN_BY_PROCESS: Record<DdProcess, string> = {
-  yarn: "yarnTarget", knitting: "knittingTarget", dyeing: "dyeingTarget", finishing: "finishingTarget",
-}
-/**
- * 목표일 열만 기본 숨김이다. 평소 화면을 좁게 두려는 것이다.
- * `loadViewGroups`는 저장된 값에 있는 키만 덮어쓰므로, 기존 사용자도 이 넷은 숨은 채로 시작한다.
- */
 const DEFAULT_HIDDEN: Record<string, boolean> = Object.fromEntries(
-  GROUP_COLUMNS.map((column) => [column.id, (TARGET_COLUMN_IDS as readonly string[]).includes(column.id)]),
+  GROUP_COLUMNS.map((column) => [column.id, false]),
 )
 const GROUP_COLUMN_IDS = new Set(GROUP_COLUMNS.map((column) => column.id))
 // 핀 고정 열도 그룹(고정 핵심)처럼 너비 조절·저장 대상에 포함한다.
@@ -667,9 +601,8 @@ const INTAKE_DEL_WIDTH = 36
  */
 const INTAKE_GRID_ORDER = [
   "yarnDetail", "construction", "targetWeight", "color", "dyeing",
-  // 접수 창에서는 목표일을 완료일 앞에 세운다. 접수 시점에 적는 것은 목표이지 완료가 아니다(R369).
-  "yarnMill", "yarnTarget", "yarnStatus", "knittingMill", "knittingTarget", "knittingStatus",
-  "dyeingMill", "dyeingTarget", "dyeingStatus", "finishingMill", "finishingTarget", "finishingStatus",
+  "yarnMill", "yarnStatus", "knittingMill", "knittingStatus",
+  "dyeingMill", "dyeingStatus", "finishingMill", "finishingStatus",
   "co", "developmentNo", "arrangeNo", "finishingA", "finishingB", "finishingC", "finishingD", "remark",
 ]
 /**
@@ -679,8 +612,8 @@ const INTAKE_GRID_ORDER = [
  */
 const INTAKE_GRID_WIDTHS: Record<string, number> = {
   yarnDetail: 300, construction: 112, targetWeight: 72, color: 112, dyeing: 96,
-  yarnMill: 64, yarnTarget: 94, yarnStatus: 94, knittingMill: 64, knittingTarget: 94, knittingStatus: 94,
-  dyeingMill: 64, dyeingTarget: 94, dyeingStatus: 94, finishingMill: 64, finishingTarget: 94, finishingStatus: 94,
+  yarnMill: 64, yarnStatus: 94, knittingMill: 64, knittingStatus: 94,
+  dyeingMill: 64, dyeingStatus: 94, finishingMill: 64, finishingStatus: 94,
   co: 66, developmentNo: 110, arrangeNo: 100,
   finishingA: 84, finishingB: 84, finishingC: 84, finishingD: 84, remark: 200,
 }
@@ -688,15 +621,13 @@ const INTAKE_GRID_WIDTHS: Record<string, number> = {
 const INTAKE_WIDTH_KEY = "dd-intake-col-widths-v1"
 const INTAKE_MIN_WIDTH = 56
 const INTAKE_MAX_WIDTH = 600
-// 가공 목표일만 별표를 단다. 저장 차단 대상이라 머리에서 드러나야 한다(R369).
-const INTAKE_GRID_LABELS: Record<string, string> = { yarnDetail: "Yarn", targetWeight: "Target wt'", finishingTarget: "목표 *" }
+const INTAKE_GRID_LABELS: Record<string, string> = { yarnDetail: "Yarn", targetWeight: "Target wt'" }
 /**
  * 맨 윗줄에 적으면 아래 옵션까지 같이 채우는 열. 한 작지의 옵션은 대개 같은 날 같은 공정을 끝낸다.
  * 아래 줄에서 따로 고친 값은 건드리지 않는다. 윗줄의 예전 값과 같은 줄만 따라 내려간다.
  */
 const INTAKE_FILLDOWN_IDS = new Set([
-  "yarnTarget", "yarnStatus", "knittingTarget", "knittingStatus",
-  "dyeingTarget", "dyeingStatus", "finishingTarget", "finishingStatus",
+  "yarnStatus", "knittingStatus", "dyeingStatus", "finishingStatus",
 ])
 
 /** Body 는 DD 열에 없다. FDS/YDS 요청서의 BODY 와 같은 값(tech.bodyNo)이고, 비면 opt 로 만든다. */
@@ -938,7 +869,7 @@ function createEmptyGridRecord(owner = ""): DevRecord {
   return { ...createBlankDevRecord(owner), opt: "", stage: "", devStatus: "", requestDate: "" }
 }
 
-const COMPUTED_COLUMN_IDS = new Set(["opt", "optionProgress", "actualBalance", "costUsdPerYd", "costUsdPerKg", "costAt"])
+const COMPUTED_COLUMN_IDS = new Set(["opt", "optionProgress", "actualBalance", "costUsdPerYd", "costUsdPerKg", "costAt", "gdArrangement", "gdPreSetting", "gdPDyeing", "gdCDyeing", "gdNetDry", "gdTenter", "gdTumble", "gdInspection"])
 
 /** Columns whose identifiers or option values must never be invented by series fill. */
 const SERIES_BLOCKED_IDS = new Set(["flNo", "styleNo"])
@@ -950,9 +881,6 @@ const TECH_PATHS: Record<string, string[]> = {
   developer: ["development", "developer"], co: ["development", "co"], developmentNo: ["development", "developmentNo"], arrangeNo: ["arrangeNo"], yarnDetail: ["yarnDetail"], bodyNo: ["bodyNo"],
   finishingA: ["finishingSlots", "a"], finishingB: ["finishingSlots", "b"], finishingC: ["finishingSlots", "c"], finishingD: ["finishingSlots", "d"],
   yarnMill: ["mills", "yarn"], yarnStatus: ["processDates", "yarn"], knittingMill: ["mills", "knitting"], knittingStatus: ["processDates", "knitting"], dyeingMill: ["mills", "dyeing"], dyeingStatus: ["processDates", "dyeing"], finishingMill: ["mills", "finishing"], finishingStatus: ["processDates", "finishing"],
-  // 목표일(R369). 격자에 `yarnTarget` 등 네 열로 서며 기본 숨김이다.
-  // 저장은 완료일과 같은 `commitCell` 길을 타야 Ctrl+Z가 함께 되돌린다.
-  yarnTarget: ["targetDates", "yarn"], knittingTarget: ["targetDates", "knitting"], dyeingTarget: ["targetDates", "dyeing"], finishingTarget: ["targetDates", "finishing"],
   fds: ["sampleDates", "fds"], yds: ["sampleDates", "yds"], optionProgress: ["optionProgress"], review: ["review"], actualWidth: ["actual", "width"], actualWeight: ["actual", "weight"], actualBalance: ["actual", "balance"], shrinkageLength: ["actual", "shrinkageLength"], shrinkageWidth: ["actual", "shrinkageWidth"],
   knitInch: ["knitSpec", "inch"], knitGauge: ["knitSpec", "gauge"], knitNeedles: ["knitSpec", "needles"], loopF: ["knitSpec", "loopF"], loopT: ["knitSpec", "loopT"], loopB: ["knitSpec", "loopB"],
   greigeWidth: ["stageData", "greige", "width"], greigeWeight: ["stageData", "greige", "weight"],
@@ -1060,29 +988,7 @@ function updateRecordCell(record: DevRecord, column: MasterColumn, raw: string, 
   if (!path) return record
   const tech = structuredClone(record.tech ?? {}) as DevTechnical
   const next = value === "" ? undefined : value
-  // 공정 완료 칸은 한 칸으로 목표와 완료를 순서대로 받는다(R374).
-  // 목표와 완료가 모두 비어 있을 때 친 첫 날짜만 목표다. 나머지는 완료다.
-  // 완료를 먼저 보는 이유는 R369 전 행에 targetDates가 없기 때문이다.
-  // 목표부터 보면 그 행의 완료일을 고칠 때마다 값이 목표로 샌다.
-  // 지우기는 채운 역순이다. 완료가 있으면 완료부터 지운다.
-  const statusProcess = PROCESS_BY_STATUS_COLUMN[column.id]
-  const schedulePath = statusProcess
-    ? [String(record.tech?.processDates?.[statusProcess] ?? "").trim() || String(record.tech?.targetDates?.[statusProcess] ?? "").trim()
-        ? "processDates"
-        : "targetDates",
-       statusProcess]
-    : null
-  const deletePath = statusProcess && next === undefined
-    ? [String(record.tech?.processDates?.[statusProcess] ?? "").trim() ? "processDates" : "targetDates", statusProcess]
-    : null
-  setNested(tech as unknown as Record<string, unknown>, deletePath ?? schedulePath ?? path, next)
-  // **목표일을 완료일 칸에 따라 적지 말 것(R372).** R369가 괄호를 안 띄우려고 그렇게 했다가 뺐다.
-  // `processDates`는 `dd-workflow.ts`의 `reached()`가 `날짜 <= 오늘`로 읽는다. 목표일을 복사해 두면
-  // 그 날이 지나는 순간 **아무도 손대지 않은 공정이 도달로 잡힌다.** `processReached`, `stage`,
-  // HOME 공정 카운트, 주간 보고, DD 내보내기가 전부 그 값을 완료로 센다. 접수 때 가공 목표일이
-  // 필수라 새 행은 전부 이 경로를 탔다. R369가 고치려던 "실제 지연이 지표에서 사라진다"가
-  // 반대 방향으로 되살아난다. 화면은 자동 채움 없이도 같다. `scheduleCellRender`가 완료일이 비면
-  // 목표일을 기울임꼴로 보여 주고 `scheduleToneOf`가 빈 완료일을 그대로 overdue로 잡는다.
+  setNested(tech as unknown as Record<string, unknown>, path, next)
   if (column.id === "co") {
     const devType = input === "GD" ? "GD" : input === "국내" ? "국내" : undefined
     return { ...record, tech, devType }
@@ -1325,24 +1231,27 @@ const LEDGER_COL_IDS = new Set(["ledgerStatus", "storageNo", "sourceSheet", "led
 const isFixedColumn = (column: MasterColumn): boolean => COMPUTED_COLUMN_IDS.has(column.id) || LEDGER_COL_IDS.has(column.id)
 /** GD 생산분에만 있는 열. 국내 건에서는 값도 편집도 막는다. */
 const GD_ONLY_COLUMN_IDS = new Set(["fds", "yds"])
+/** GD 실적이 들어와 사람이 못 고치는 공정 칸(R490). 원사는 GD 에 자료가 없어 빠진다. */
+const GD_FILLED_COLUMN_IDS = new Map([
+  ["knittingStatus", "knitting"],
+  ["dyeingStatus", "dyeing"],
+  ["finishingStatus", "finishing"],
+] as const)
+
+const isGdFilledCell = (record: DevRecord, column: MasterColumn): boolean => {
+  const process = GD_FILLED_COLUMN_IDS.get(column.id as never)
+  if (!process || !isGdRecord(record)) return false
+  const shown = processDateOf(record, process)
+  return Boolean(shown) && shown !== String(record.tech?.processDates?.[process] ?? "").trim()
+}
 /**
  * 이 셀을 고칠 수 없는가. 열 자체가 수식·대장 연결이거나, GD 전용 열인데 국내 건인 경우다.
  * 붙여넣기·채우기·지우기까지 같은 판정을 쓴다. 한 곳만 막으면 다른 경로로 값이 들어간다.
  */
-/**
- * 납기가 굳었는가(R376). 원사가 입고되면 Due Date가 확정된다는 2026-10-30 결정이다.
- *
- * **Due Date가 비어 있으면 잠그지 않는다.** 엑셀 업로드 경로에는 접수 필수 검사가 걸리지
- * 않아, 과거 시트에서 온 행 중 Due Date가 비고 원사 완료일만 있는 건이 있다.
- * 조건 없이 잠그면 그런 행은 영영 납기를 못 채운다.
- */
-const isDueDateLocked = (record: DevRecord): boolean =>
-  Boolean(String(record.tech?.processDates?.yarn ?? "").trim()) && Boolean(String(record.dueDate ?? "").trim())
-
 const isLockedCell = (record: DevRecord, column: MasterColumn, canEditLocked = false): boolean =>
   isFixedColumn(column)
   || (GD_ONLY_COLUMN_IDS.has(column.id) && !isGdRecord(record))
-  || (column.id === "dueDate" && !canEditLocked && isDueDateLocked(record))
+  || (!canEditLocked && isGdFilledCell(record, column))
 
 /**
  * 이 열이 칸 안 줄바꿈(Alt+Enter)을 받는가. 엑셀은 모든 칸이 받지만 여기서는 자유 글자 열만 연다.
@@ -1579,13 +1488,7 @@ const GridCell = memo(function GridCell({ record, column, rowId, width, ledger, 
   const pastScheduleStyle = scheduleDate && !sel.inRange && dayStamp(scheduleDate) < dayStamp(new Date())
     ? { backgroundColor: PAST_SCHEDULE_BG }
     : null
-  // 목표가 지났는데 완료가 비었으면 옅은 붉은 배경으로 덮는다(R369). 지금 조치가 필요한 유일한 상태라
-  // 지나간 공정의 회색보다 이쪽이 이긴다. 끝난 건의 지연은 배경을 쓰지 않는다.
-  const scheduleProcess = SCHEDULE_PROCESS_BY_COLUMN[column.id]
-  const overdueStyle = scheduleProcess && !sel.inRange && scheduleToneOf(record, scheduleProcess) === "overdue"
-    ? { backgroundColor: OVERDUE_SCHEDULE_BG }
-    : null
-  const selectionStyle = { width, minWidth: width, ...(frozenLeft !== undefined ? { left: frozenLeft } : null), ...(frozenTop !== undefined ? { top: frozenTop } : null), ...edgeStyle, boxShadow: selectionShadow(sel), cursor: sel.moveEdge ? "move" : undefined, ...moveStyle, ...companyColorStyle, ...pastScheduleStyle, ...overdueStyle, ...dimStyle }
+  const selectionStyle = { width, minWidth: width, ...(frozenLeft !== undefined ? { left: frozenLeft } : null), ...(frozenTop !== undefined ? { top: frozenTop } : null), ...edgeStyle, boxShadow: selectionShadow(sel), cursor: sel.moveEdge ? "move" : undefined, ...moveStyle, ...companyColorStyle, ...pastScheduleStyle, ...dimStyle }
   if (editEnabled && active && !fixed) {
     return <td data-col-id={column.id} onClick={(event) => { if (!event.shiftKey) onSelect() }} className={`relative ${frozen ? `sticky ${zClass} bg-[var(--card)] group-hover:bg-[var(--accent)]` : ""} h-8 border-b border-r border-[var(--border)] p-0 ${align} ${highlight} ${fillPreview ? "outline outline-1 outline-dashed outline-[var(--grid-selection)]" : ""}`} style={selectionStyle}><InlineEditor record={record} column={column} options={options} initial={editSeed} onCommit={onCommit} onCancel={onCancel} /><FillHandle visible={editEnabled && sel.handle} onMouseDown={onFillStart} onDoubleClick={onFillDoubleClick} /></td>
   }
@@ -1608,9 +1511,7 @@ const GridCell = memo(function GridCell({ record, column, rowId, width, ledger, 
   // 줄바꿈이 든 칸만 줄 수만큼 세로로 벌린다. 표의 `h-8` 은 table-cell 에서 최소 높이라
   // 내용이 길면 행이 저절로 늘어난다. 한 줄짜리 칸은 지금처럼 잘라서 보여 준다(`truncate`).
   const wrapped = typeof content === "string" && content.includes("\n") && !NO_WRAP_COLUMN_IDS.has(column.id)
-  return <td data-col-id={column.id} title={column.id === "dueDate" && fixed && isDueDateLocked(record)
-    ? "원사가 입고되어 납기가 확정됐습니다. 바꾸려면 관리자에게 요청하세요."
-    : typeof displayedContent === "string" ? displayedContent : undefined} onClick={handleClick} onContextMenu={onContextMenu} onDoubleClick={handleDoubleClick} className={`relative ${frozen ? `sticky ${zClass} bg-[var(--card)] group-hover:bg-[var(--accent)]` : ""} h-8 max-w-0 ${wrapped ? "whitespace-pre-wrap break-words [overflow-wrap:anywhere] py-1 align-top leading-snug" : "truncate"} border-b border-r border-[var(--border)] px-2 text-xs font-normal ${column.mono ? "font-mono" : ""} ${align} ${highlight} ${fillPreview ? "outline outline-1 outline-dashed outline-[var(--grid-selection)]" : ""} ${fixed ? `${sel.inRange ? "" : "bg-[color-mix(in_srgb,var(--muted)_30%,transparent)]"} text-[var(--muted-foreground)]` : editEnabled ? "cursor-cell hover:bg-[color-mix(in_srgb,var(--primary)_7%,transparent)]" : ""}`} style={selectionStyle}>{displayedContent}<FillHandle visible={editEnabled && sel.handle} onMouseDown={onFillStart} onDoubleClick={onFillDoubleClick} /></td>
+  return <td data-col-id={column.id} title={typeof displayedContent === "string" ? displayedContent : undefined} onClick={handleClick} onContextMenu={onContextMenu} onDoubleClick={handleDoubleClick} className={`relative ${frozen ? `sticky ${zClass} bg-[var(--card)] group-hover:bg-[var(--accent)]` : ""} h-8 max-w-0 ${wrapped ? "whitespace-pre-wrap break-words [overflow-wrap:anywhere] py-1 align-top leading-snug" : "truncate"} border-b border-r border-[var(--border)] px-2 text-xs font-normal ${column.mono ? "font-mono" : ""} ${align} ${highlight} ${fillPreview ? "outline outline-1 outline-dashed outline-[var(--grid-selection)]" : ""} ${fixed ? `${sel.inRange ? "" : "bg-[color-mix(in_srgb,var(--muted)_30%,transparent)]"} text-[var(--muted-foreground)]` : editEnabled ? "cursor-cell hover:bg-[color-mix(in_srgb,var(--primary)_7%,transparent)]" : ""}`} style={selectionStyle}>{displayedContent}<FillHandle visible={editEnabled && sel.handle} onMouseDown={onFillStart} onDoubleClick={onFillDoubleClick} /></td>
 })
 
 function EditorGroup({ label, color, columns, draft, onChange, optionsById, layout, requiredIds, readOnly }: { label: string; color?: string; columns: MasterColumn[]; draft: DevRecord; onChange: (next: DevRecord) => void; optionsById: Record<string, readonly string[]>; layout?: "schedule" | "data"; requiredIds?: ReadonlySet<string>; readOnly?: boolean }) {
@@ -1845,6 +1746,8 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   const [colWidths, setColWidths] = useState<Record<string, number>>(loadColumnWidths)
   const [confirmDelete, setConfirmDelete] = useState<DevRecord[] | null>(null)  // 행 삭제 확인
   const zajiInputRef = useRef<HTMLInputElement>(null)
+  const targetDatesMigrationRef = useRef(false)
+  const gdProcessFilled = useRef(false)
   const resizeCleanupRef = useRef<(() => void) | null>(null)
   const gridScrollRef = useRef<HTMLDivElement>(null)
   /** Ctrl+F 가 여기로 포커스를 보낸다(R457). */
@@ -1863,6 +1766,83 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   useEffect(() => () => resizeCleanupRef.current?.(), [])
   // 화면을 떠날 때 지연 중인 저장을 반드시 내보낸다(편집 유실 방지).
   useEffect(() => () => { void flushDevelopmentRecords() }, [])
+
+  /** R492. 목표일만 있던 공정은 일정으로 옮기고 폐기된 targetDates 키를 지운다. */
+  useEffect(() => {
+    if (targetDatesMigrationRef.current || !currentUserCanEditKey("records")) return
+    const before = useAppStore.getState().records
+    if (!before.length) return
+    let changed = 0
+    const next = before.map((record) => {
+      const targetDates = record.tech?.targetDates
+      if (!targetDates || !DD_PROCESSES.some((process) => String(targetDates[process] ?? "").trim())) return record
+      const tech = structuredClone(record.tech ?? {}) as DevTechnical
+      const processDates = { ...(tech.processDates ?? {}) }
+      let moved = false
+      DD_PROCESSES.forEach((process) => {
+        const target = String(targetDates[process] ?? "").trim()
+        if (!String(processDates[process] ?? "").trim() && target) {
+          processDates[process] = target
+          moved = true
+        }
+      })
+      if (moved) tech.processDates = processDates
+      delete tech.targetDates
+      changed += 1
+      return { ...record, tech }
+    })
+    targetDatesMigrationRef.current = true
+    if (changed) void writeDevelopmentRecords(next, false, "edit")
+  })
+
+  /** GD MES 공정 카드를 한 번 읽어 GD 행의 기계 실적 사본을 갱신한다(R490). */
+  useEffect(() => {
+    if (gdProcessFilled.current) return
+    if (!currentUserCanEditKey("records")) return
+    // 레코드가 아직 안 들어왔으면 가드를 세우지 않고 물러난다. 세워 버리면 처음 여는
+    // 브라우저에서 영영 안 돈다. 바로 위 R492 옮기기 효과와 같은 약속이다.
+    if (!useAppStore.getState().records.length) return
+    gdProcessFilled.current = true
+    void (async () => {
+      try {
+        const arrangeNos = [...new Set(useAppStore.getState().records
+          .filter(isGdRecord)
+          .map((record) => String(record.tech?.arrangeNo ?? "").trim())
+          .filter(Boolean))]
+        if (!arrangeNos.length) return
+
+        const cards = new Map<string, GdProcessValues>()
+        for (let start = 0; start < arrangeNos.length; start += 30) {
+          const chunk = arrangeNos.slice(start, start + 30)
+          const snapshot = await getDocs(query(collection(db, "gdProcessCard"), where("arrangeNo", "in", chunk)))
+          snapshot.docs.forEach((item) => {
+            const data = item.data()
+            const arrangeNo = String(data.arrangeNo ?? "").trim()
+            if (!arrangeNo) return
+            const gdProcess = Object.fromEntries(GD_PROCESS_FIELDS.map((field) => [field, typeof data[field] === "string" ? data[field] : ""])) as GdProcessValues
+            cards.set(arrangeNo, gdProcess)
+          })
+        }
+        if (!cards.size) return
+
+        const before = useAppStore.getState().records
+        let changed = false
+        const next = before.map((record) => {
+          if (!isGdRecord(record)) return record
+          const gdProcess = cards.get(String(record.tech?.arrangeNo ?? "").trim())
+          if (!gdProcess) return record
+          if (GD_PROCESS_FIELDS.every((field) => String(record.tech?.gdProcess?.[field] ?? "") === gdProcess[field])) return record
+          changed = true
+          return { ...record, tech: { ...record.tech, gdProcess } }
+        })
+        if (changed) await writeDevelopmentRecords(next, false, "edit")
+      } catch {
+        console.warn("GD 공정 카드 자동 채우기에 실패했습니다.")
+      }
+    })()
+    // 의존성 배열을 두지 않는다. 레코드가 들어올 때까지 렌더마다 다시 보고, 들어오면
+    // ref 가드가 한 번만 돌게 막는다. records 를 배열에 넣으면 끝없이 돈다(R359).
+  })
 
   useEffect(() => {
     const onDocumentMouseDown = (event: MouseEvent) => {
@@ -2201,17 +2181,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     setColumnFilters((current) => { const copy = { ...current }; delete copy[columnId]; return copy })
   }
   const showColumn = (columnId: string) => setHidden({ ...hiddenColumns, [columnId]: false })
-  /**
-   * 공정 목표일 네 열을 한 번에 펼치고 접는다(R369).
-   * 평소에는 접어 두고 목표를 넣을 때만 편다. 펼친 상태는 각자 브라우저에 남는다.
-   */
-  const targetColumnsShown = TARGET_COLUMN_IDS.every((id) => !hiddenColumns[id])
-  const toggleTargetColumns = () => setHidden({
-    ...hiddenColumns,
-    ...Object.fromEntries(TARGET_COLUMN_IDS.map((id) => [id, targetColumnsShown])),
-  })
-  // "모두 다시 보이기"는 글자 그대로 전부 편다. `DEFAULT_HIDDEN`으로 되돌리면
-  // 목표일 넷이 기본 숨김이라 펼쳐 둔 열이 도로 접힌다(R369).
+  // "모두 다시 보이기"는 글자 그대로 전부 편다.
   const showAllColumns = () => setHidden(Object.fromEntries(GROUP_COLUMNS.map((column) => [column.id, false])))
   const startColumnResize = (column: MasterColumn, event: ReactMouseEvent<HTMLSpanElement>) => {
     event.preventDefault()
@@ -2925,48 +2895,22 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
 
   const cancelCellEdit = () => { setEditCell(null); setEditSeed(undefined) }
 
-  /**
-   * 복사·붙여넣기에 쓰는 원본 값(화면 표기 "—" 가 아닌 실제 값).
-   *
-   * 공정 완료 칸은 완료일이 비면 **목표일을 대신 담는다**(R383). 화면이 그 칸에 목표일을
-   * 기울임꼴로 보여 주고 있어서, 완료일만 읽으면 보이는 날짜가 복사에서 통째로 빠진다.
-   *
-   * 단 `scopeIds`에 그 공정의 목표 열이 함께 있으면 폴백하지 않는다. 목표 열을 펼쳐 둔
-   * 채로 범위를 복사하면 목표 열이 제 값을 따로 나르는데, 완료 칸까지 같은 날짜를 담으면
-   * 붙여넣는 쪽에서 목표가 먼저 채워진 뒤 완료 칸이 `processDates`로 가서 **아무도 손대지
-   * 않은 공정에 완료일이 생긴다.** R372가 막아 둔 바로 그 사고다.
-   */
-  const rawCellText = (record: DevRecord, column: MasterColumn, scopeIds?: ReadonlySet<string>): string => {
+  /** 복사·붙여넣기에 쓰는 원본 값(화면 표기 "—" 가 아닌 실제 값). */
+  const rawCellText = (record: DevRecord, column: MasterColumn): string => {
     const linked = ledgerByRecord.get(recordIdentity(record)) ?? null
     const value = column.value(record, linked)
-    const text = value === null || value === undefined ? "" : String(value)
-    if (text.trim()) return text
-    const process = PROCESS_BY_STATUS_COLUMN[column.id]
-    if (!process) return text
-    if (scopeIds?.has(TARGET_COLUMN_BY_PROCESS[process])) return text
-    return String(record.tech?.targetDates?.[process] ?? "")
-  }
-
-  /** 복사·이동·채우기가 훑는 열 구간의 id 집합. `rawCellText`의 목표일 폴백 판단에 쓴다. */
-  const scopeIdsOf = (left: number, right: number): ReadonlySet<string> => {
-    const ids = new Set<string>()
-    for (let col = left; col <= right; col += 1) {
-      const column = displayedColumns[col]
-      if (column) ids.add(column.id)
-    }
-    return ids
+    return value === null || value === undefined ? "" : String(value)
   }
 
   const rangeToTsv = (box: NonNullable<typeof rect>): string => {
     const lines: string[] = []
-    const scope = scopeIdsOf(box.left, box.right)
     for (let r = box.top; r <= box.bottom; r += 1) {
       const record = filtered[r]
       if (!record) continue
       const cells: string[] = []
       for (let c = box.left; c <= box.right; c += 1) {
         const column = displayedColumns[c]
-        cells.push(tsvCell(column ? rawCellText(record, column, scope) : ""))
+        cells.push(tsvCell(column ? rawCellText(record, column) : ""))
       }
       lines.push(cells.join("\t"))
     }
@@ -3036,7 +2980,6 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       return
     }
 
-    const scope = scopeIdsOf(source.left, source.right)
     const moves: { sourceRecord: DevRecord; sourceColumn: MasterColumn; targetRecord: DevRecord; targetColumn: MasterColumn; value: string }[] = []
     for (let row = source.top; row <= source.bottom; row += 1) {
       const sourceRecord = filtered[row]
@@ -3046,7 +2989,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
         const sourceColumn = displayedColumns[col]
         const targetColumn = displayedColumns[target.left + col - source.left]
         if (!sourceColumn || !targetColumn || isFixedColumn(sourceColumn) || isLockedCell(targetRecord, targetColumn, isAdmin)) continue
-        moves.push({ sourceRecord, sourceColumn, targetRecord, targetColumn, value: rawCellText(sourceRecord, sourceColumn, scope) })
+        moves.push({ sourceRecord, sourceColumn, targetRecord, targetColumn, value: rawCellText(sourceRecord, sourceColumn) })
       }
     }
     if (!moves.length) { notify("이동할 수 있는 셀이 없습니다."); return }
@@ -3072,7 +3015,6 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   /** 채우기 핸들은 원본 사각형의 값을 행/열 패턴 그대로 반복한다. */
   const commitFill = async (source: CellRect, target: CellRect) => {
     if (!editEnabled) { notify(editDeniedMessage); return }
-    const scope = scopeIdsOf(source.left, source.right)
     const edits = new Map<string, DevRecord>()
     let changed = 0
     const write = (rowIndex: number, colIndex: number, sourceRow: number, sourceCol: number) => {
@@ -3083,7 +3025,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       if (!record || !fromRecord || !column || !fromColumn || isLockedCell(record, column, isAdmin)) return
       const identity = recordIdentity(record)
       const draft = edits.get(identity) ?? record
-      const next = updateRecordCell(draft, column, rawCellText(fromRecord, fromColumn, scope), allowedFor(column, optionsById))
+      const next = updateRecordCell(draft, column, rawCellText(fromRecord, fromColumn), allowedFor(column, optionsById))
       if (next !== draft) { edits.set(identity, next); changed += 1 }
     }
 
@@ -3107,7 +3049,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
         const targetColumn = vertical ? column : displayedColumns[source.left + index]
         if (!record || !targetColumn) return null
         if (!vertical && !seriesAllowed(targetColumn)) return null
-        picked.push(rawCellText(record, targetColumn, scope))
+        picked.push(rawCellText(record, targetColumn))
       }
       return fillSeriesValues(picked, count)
     }
@@ -3150,7 +3092,6 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     let hasSource = false
     // Ctrl+클릭으로 더한 영역도 영역마다 같은 규칙으로 채운다.
     for (const area of allRects) {
-      const scope = scopeIdsOf(area.left, area.right)
       const single = area.top === area.bottom && area.left === area.right
       const sourceRow = single ? area.top - 1 : area.top
       const startRow = single ? area.top : area.top + 1
@@ -3167,7 +3108,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
           const column = displayedColumns[col]
           if (!column || isLockedCell(record, column, isAdmin)) continue
           const source = edits.get(recordIdentity(fromRecord)) ?? fromRecord
-          const next = updateRecordCell(draft, column, rawCellText(source, column, scope), allowedFor(column, optionsById))
+          const next = updateRecordCell(draft, column, rawCellText(source, column), allowedFor(column, optionsById))
           if (next !== draft) { draft = next; changed += 1 }
         }
         if (draft !== base) edits.set(identity, draft)
@@ -3336,10 +3277,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       // 물려받으면 요청서에 같은 BODY 가 두 줄 나간다. 지우면 `bodyLabel` 이 `opt` 로 다시 만든다.
       delete tech.bodyNo
       delete tech.intakeSource
-      // 공정 일정은 가져오지 않는다(R384). 목표일이 따라오면 새로 친 날짜가 완료일로
-      // 들어가 1차 목표와 비교되고(R374), 네 공정 전부에 지연 괄호가 붙는다.
-      // 완료일은 실적이라 아직 안 한 공정을 완료로 세게 만든다.
-      delete tech.targetDates
+      // 공정 일정은 가져오지 않는다(R384). 아직 안 한 공정을 완료로 세면 안 된다.
       delete tech.processDates
       return {
         ...row,
@@ -3759,8 +3697,8 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   }, [])
 
   const applyPreset = (preset: "core" | "process" | "all") => {
-    if (preset === "all") setOpenGroups({ request: true, original: true, detail: true, schedule: true, result: true, data: true, history: true, ledger: true, cost: true })
-    else if (preset === "process") setOpenGroups({ request: true, original: false, detail: true, schedule: true, result: true, data: false, history: false, ledger: true, cost: false })
+    if (preset === "all") setOpenGroups({ request: true, original: true, detail: true, schedule: true, gdProcess: true, result: true, data: true, history: true, ledger: true, cost: true })
+    else if (preset === "process") setOpenGroups({ request: true, original: false, detail: true, schedule: true, gdProcess: true, result: true, data: false, history: false, ledger: true, cost: false })
     else setOpenGroups(DEFAULT_OPEN)
   }
 
@@ -3987,14 +3925,6 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       setIntakeError("납기를 입력하세요. 지정 납기나 일반 납기 중 한 칸에 적습니다.")
       return
     }
-    // 가공 목표일은 옵션마다 받는다(R369, 2026-10-29 박향근). 언제 끝낼 것인가가 이 건의 약속이고,
-    // 접수 때 비워 두면 나중에 아무도 안 채운다. 원사·편직·염색 목표는 아직 모를 수 있어 선택이다.
-    const noTarget = intake.reduce<number[]>((rows, record, index) =>
-      String(record.tech?.targetDates?.finishing ?? "").trim() ? rows : [...rows, index + 1], [])
-    if (noTarget.length > 0) {
-      setIntakeError(`가공 목표일을 입력하세요. 비어 있는 옵션: ${noTarget.join(", ")}번`)
-      return
-    }
     // 신규 접수의 담당은 본인 이름만 넣는다. 관리자는 예외다(2026-10-13 박향근 확정, 가안).
     // 남의 이름으로 접수하면 그 사람이 모르는 행이 그 사람 탭에 생긴다(R319와 같은 이유).
     if (!isAdmin && intake.some((record) => !matchesOwnerName(record.owner ?? "", myName))) {
@@ -4065,65 +3995,10 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     }
     const next = updateRecordCell(record, column, raw, allowedFor(column, optionsById))
     if (next !== record) {
-      // 사유는 저장 전에 판단한다. 저장 뒤에는 이전 목표일이 record에서 이미 바뀌어 있다.
-      askDelayReason(record, column, raw)
       const identity = recordIdentity(record)
       await commitRecords((records) => records.map((item) => recordIdentity(item) === identity ? next : item))
     }
     if (move) moveSelection(move, false, move === "left" || move === "right", origin)
-  }
-
-  /** 목표일을 뒤로 미룬 뒤 사유를 받는 줄. 날짜는 이미 저장됐고 사유는 뒤따르는 기록이다. */
-  const [reasonPrompt, setReasonPrompt] = useState<{ rowKey: string; field: "dueDate" | DdProcess; before: string; after: string } | null>(null)
-  const [reasonCode, setReasonCode] = useState<DdDelayReason>("knittingLate")
-  const [reasonMemo, setReasonMemo] = useState("")
-
-  /**
-   * 목표일을 **뒤로** 미뤘으면 사유 창을 연다(R369).
-   *
-   * 처음 채우거나 앞당기는 것은 그냥 저장한다. 납기가 빈 행이 아직 많아,
-   * 처음 채우는 것까지 막으면 더 안 채운다. 저장은 어느 쪽이든 막지 않는다.
-   * 날짜는 이미 저장됐고 사유는 뒤따르는 기록이다.
-   */
-  const askDelayReason = (record: DevRecord, column: MasterColumn, raw: string) => {
-    const after = normalizeDateInput(raw).trim()
-    // 지정 납기를 뒤로 미룰 때만 묻는다(R375). 자체 납기는 우리가 정한 값이라 그냥 바뀐다.
-    if (column.id === "dueDate") {
-      if (record.tech?.dueDateFixed !== "지정" && !isDueDateLocked(record)) return
-      const before = String(record.dueDate ?? "").trim()
-      if (!before || !after || after <= before) return
-      // 납기에 맞는 기본 사유가 없다. `other`로 열어 메모를 받는다.
-      // 지정 납기를 미루는 일은 드물고, 그때는 설명이 남는 편이 맞다.
-      setReasonCode("other")
-      setReasonMemo("")
-      setReasonPrompt({ rowKey: scheduleRowKey(record), field: "dueDate", before, after })
-      return
-    }
-    const process = TARGET_PROCESS_BY_COLUMN[column.id]
-    if (!process) return
-    const before = String(record.tech?.targetDates?.[process] ?? "").trim()
-    if (!before || !after || after <= before) return
-    setReasonCode(`${process}Late` as DdDelayReason)
-    setReasonMemo("")
-    setReasonPrompt({ rowKey: scheduleRowKey(record), field: process, before, after })
-  }
-
-  /** 사유를 남긴다. 건너뛰면 `reasonCode`가 빈 채로 기록돼 "사유 미입력"으로 센다. */
-  const saveReason = async (skip: boolean) => {
-    const prompt = reasonPrompt
-    if (!prompt) return
-    setReasonPrompt(null)
-    if (!skip && reasonCode === "other" && !reasonMemo.trim()) { notify("기타를 고르면 메모를 적어 주세요."); setReasonPrompt(prompt); return }
-    const ok = await appendScheduleChange({
-      rowKey: prompt.rowKey,
-      field: prompt.field,
-      before: prompt.before,
-      after: prompt.after,
-      reasonCode: skip ? "" : reasonCode,
-      memo: skip ? "" : reasonMemo,
-      opId: crypto.randomUUID(),
-    })
-    if (!ok) notify("사유를 남기지 못했습니다. 날짜는 저장됐습니다.")
   }
 
   const [exporting, setExporting] = useState(false)
@@ -4407,10 +4282,6 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
         {Object.keys(columnFilters).length ? <Button type="button" size="sm" variant="ghost" className="text-[var(--muted-foreground)]" onClick={() => setColumnFilters({})}><FilterX className="size-4" />필터 해제 ({Object.keys(columnFilters).length})</Button> : null}
         {/* 밖으로 내보내는 동작 둘. 테두리를 남겨 편집 도구와 구분한다. */}
         <Button type="button" size="sm" variant="outline" title="주간 업무 보고에 붙일 현황 문장을 만듭니다. 진행은 HOME과 같고 완료는 Received date 기준입니다" onClick={openWeeklyReport}><ClipboardList className="size-4" />주간 보고</Button>
-        <Button type="button" size="sm" variant={targetColumnsShown ? "default" : "outline"}
-          aria-pressed={targetColumnsShown}
-          title={targetColumnsShown ? "공정 목표일 열 네 개를 접습니다" : "공정 목표일 열 네 개를 펼쳐 입력합니다"}
-          onClick={toggleTargetColumns}><CalendarDays className="size-4" />목표일 {targetColumnsShown ? "접기" : "펼치기"}</Button>
         {isAdmin ? <Button type="button" size="sm" variant="outline" title="담당이 두 사람으로 적힌 행을 접수자 기준으로 한 사람씩 정리합니다" onClick={() => setOwnerCleanupOpen(true)}><Users className="size-4" />담당 묶음 정리</Button> : null}
         {isAdmin ? <Button type="button" size="sm" variant="outline" className="relative" title={gdSyncStale !== null && gdSyncStale >= GD_SYNC_WARN_DAYS ? `GD 수집이 ${gdSyncStale}일 밀려 있습니다. 눌러서 확인하십시오.` : "Arrange#로 GD Hanger Tag와 대조해 DD의 빈칸만 채웁니다"} onClick={() => setGdFillOpen(true)}><Database className="size-4" />{gdSyncStale !== null && gdSyncStale >= GD_SYNC_WARN_DAYS ? <span className={`absolute right-1 top-1 size-1.5 rounded-full ${gdSyncStale >= GD_SYNC_ALERT_DAYS ? "bg-[var(--destructive)]" : "bg-amber-500"}`} /> : null}GD 데이터 채우기</Button> : null}
         {isAdmin && legacyFieldCounts.rows > 0 ? <Button type="button" size="sm" variant="outline" title="화면에서 뺀 폐기 열(Wash 폭·중량, 예전 Finish Brush·Chemical)의 저장값을 지웁니다" onClick={() => setLegacyFieldCleanupOpen(true)}><Eraser className="size-4" />DATA 열 정리</Button> : null}
@@ -4697,41 +4568,6 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
           <Button type="button" size="sm" variant="outline" disabled={!fdsYdsRows.length} onClick={copyFdsYds}><Copy className="size-4" />표 복사</Button>
           <Button type="button" size="sm" variant="outline" disabled={!fdsYdsRows.length || fdsYdsExporting} onClick={() => void exportFdsYds()}><Download className="size-4" />엑셀 내려받기</Button>
           <Button type="button" size="sm" variant="outline" onClick={() => setFdsYdsOpen(false)}>닫기</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-
-    <Dialog open={Boolean(reasonPrompt)} onOpenChange={(open) => { if (!open) void saveReason(true) }}>
-      <DialogContent className="w-[94vw] max-w-none sm:w-[520px]">
-        <DialogHeader>
-          <DialogTitle>{reasonPrompt?.field === "dueDate" ? "납기를 미룬 사유" : "목표일을 미룬 사유"}</DialogTitle>
-          <DialogDescription>
-            {reasonPrompt
-              ? reasonPrompt.field === "dueDate"
-                ? `지정 납기를 ${dateText(reasonPrompt.before)}에서 ${dateText(reasonPrompt.after)}로 미뤘습니다.`
-                : `${SCHEDULE_PROCESS_LABEL[reasonPrompt.field]} 목표를 ${dateText(reasonPrompt.before)}에서 ${dateText(reasonPrompt.after)}로 미뤘습니다.`
-              : ""}
-          </DialogDescription>
-          <p className="text-[11px] leading-relaxed text-[var(--muted-foreground)]">
-            날짜는 이미 저장됐습니다. 사유는 뒤따르는 기록입니다. 건너뛰어도 변경 사실은 남습니다.
-          </p>
-        </DialogHeader>
-        <DialogBody className="space-y-3">
-          <div className="space-y-1">
-            <Label htmlFor="dd-reason-code">사유</Label>
-            <select id="dd-reason-code" value={reasonCode} onChange={(event) => setReasonCode(event.target.value as DdDelayReason)}
-              className="h-9 w-full rounded-[var(--radius)] border border-[var(--input)] bg-transparent px-2 text-sm text-[var(--foreground)]">
-              {(Object.keys(DD_DELAY_REASON_LABEL) as DdDelayReason[]).map((code) => <option key={code} value={code}>{DD_DELAY_REASON_LABEL[code]}</option>)}
-            </select>
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="dd-reason-memo">메모{reasonCode === "other" ? " (기타는 필수)" : ""}</Label>
-            <Input id="dd-reason-memo" value={reasonMemo} onChange={(event) => setReasonMemo(event.target.value)} placeholder="한 줄로 적어 주세요" />
-          </div>
-        </DialogBody>
-        <DialogFooter>
-          <Button type="button" size="sm" variant="outline" onClick={() => void saveReason(true)}>건너뛰기</Button>
-          <Button type="button" size="sm" onClick={() => void saveReason(false)}>남기기</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -2,7 +2,7 @@
 // 레이아웃(행 구성·병합·색·열너비)은 실제 DD 파일에서 그대로 옮겨 왔다. 수식은 넣지 않고 값만 쓴다.
 import type { DevRecord } from "./schema"
 import { ownerDisplayName } from "./schema"
-import { developmentNoOf } from "./dd-workflow"
+import { developmentNoOf, processDateOf } from "./dd-workflow"
 
 /** 대분류 머리(엑셀 3행). 색은 실제 DD 파일 값 그대로다. */
 const GROUP_BANDS: { label: string; from: number; to: number; color: string }[] = [
@@ -89,13 +89,13 @@ const COLUMNS: ExportColumn[] = [
   { head: "Remark", width: 19.2, value: (r) => str(r.note) },
 
   { head: "Yarn in-fac", sub: "Mill", width: 7.2, value: (r) => str(r.tech?.mills?.yarn) },
-  { head: "Yarn in-fac", sub: "Status", width: 7.2, value: (r) => str(r.tech?.processDates?.yarn) },
+  { head: "Yarn in-fac", sub: "Status", width: 7.2, value: (r) => str(processDateOf(r, "yarn")) },
   { head: "Knitting", sub: "Mill", width: 7.2, value: (r) => str(r.tech?.mills?.knitting) },
-  { head: "Knitting", sub: "Status", width: 7.2, value: (r) => str(r.tech?.processDates?.knitting) },
+  { head: "Knitting", sub: "Status", width: 7.2, value: (r) => str(processDateOf(r, "knitting")) },
   { head: "Dyeing", sub: "Mill", width: 7.2, value: (r) => str(r.tech?.mills?.dyeing) },
-  { head: "Dyeing", sub: "Status", width: 7.2, value: (r) => str(r.tech?.processDates?.dyeing) },
+  { head: "Dyeing", sub: "Status", width: 7.2, value: (r) => str(processDateOf(r, "dyeing")) },
   { head: "Finishing", sub: "Mill", width: 7.2, value: (r) => str(r.tech?.mills?.finishing) },
-  { head: "Finishing", sub: "Status", width: 7.2, value: (r) => str(r.tech?.processDates?.finishing) },
+  { head: "Finishing", sub: "Status", width: 7.2, value: (r) => str(processDateOf(r, "finishing")) },
 
   { head: br("Received", "Date"), width: 10.2, value: (r) => str(r.receivedDate) },
   { head: "FL#", width: 12.2, value: (r) => str(r.flNo) },

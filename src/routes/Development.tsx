@@ -78,6 +78,7 @@ import {
   type OwnerProcessKey,
   type ProcessFunnelKey,
 } from "@/data/derive"
+import { processDateOf, type DdProcess } from "@/data/dd-workflow"
 import { fmtDate, fmtDateFull, fmtNum, toDate } from "@/data/format"
 import { dayToneText, holidayName } from "@/data/holidays"
 import {
@@ -1231,9 +1232,11 @@ function DevelopmentDetailDialog({ record = null, libraryItem = null, onOpenChan
   const tech = resolvedRecord?.tech
   const open = Boolean(resolvedRecord || libraryItem)
   const ddProcessTechnical = Boolean(
-    hasObjectValue(tech?.mills) || hasObjectValue(tech?.processDates)
+    hasObjectValue(tech?.mills) || hasObjectValue(tech?.processDates) || hasObjectValue(tech?.gdProcess)
     || hasValue(tech?.yarnDetail) || Boolean(tech?.finishing?.some(hasValue)),
   )
+  /** GD 건은 GD MES 실적이 먼저다(R490). DD 화면과 같은 값을 보여야 한다. */
+  const processDate = (key: DdProcess): string => resolvedRecord ? processDateOf(resolvedRecord, key) : ""
   const processVisible = Boolean(
     ddProcessTechnical || hasValue(resolvedRecord?.note)
     || (archiveSample && Object.values(archiveSample.process).some(hasValue)),
@@ -1305,10 +1308,10 @@ function DevelopmentDetailDialog({ record = null, libraryItem = null, onOpenChan
                   {tech && ddProcessTechnical ? (
                     <div className="rounded-[var(--radius)] border border-[var(--border)]">
                       {[
-                        ["원사", tech.mills?.yarn, tech.processDates?.yarn],
-                        ["편직", tech.mills?.knitting, tech.processDates?.knitting],
-                        ["염색", tech.mills?.dyeing, tech.processDates?.dyeing],
-                        ["가공", tech.mills?.finishing, tech.processDates?.finishing],
+                        ["원사", tech.mills?.yarn, processDate("yarn")],
+                        ["편직", tech.mills?.knitting, processDate("knitting")],
+                        ["염색", tech.mills?.dyeing, processDate("dyeing")],
+                        ["가공", tech.mills?.finishing, processDate("finishing")],
                       ].map(([label, mill, date], index) => (
                         <div key={label} className="relative grid gap-2 border-b border-[var(--border)] px-4 py-4 last:border-b-0 sm:grid-cols-[5rem_minmax(0,1fr)_8rem] sm:items-center">
                           <span className={`absolute bottom-0 left-0 top-0 w-1 ${MINI_MIX_CLASS[index]}`} aria-hidden="true" />

@@ -49,21 +49,48 @@ node tools/gd-mes/upload.mjs --upload --yes
 
 적재 성공 기록은 `out/normalized/uploaded.json`에 남아 다음 실행부터 바뀐 문서만 쓴다. `--full`은 이 기록을 무시하고 전량을 다시 쓰는 비상용 옵션이다. 기존 원격 문서는 덮어쓰고, 원격 문서를 지우지는 않는다. 적재 결과와 수집 상한은 `gdFabricMeta/sync`에도 기록한다.
 
+## 공정 카드 수집과 적재
+
+DD의 arrange#를 Firestore에서 읽어 MES 공정 카드를 순서대로 받는다. 결과는 `out/normalized/cards.json`에 기존 항목과 합쳐 저장하며, 협력사 직원명과 원본 이력은 저장하지 않는다.
+
+```text
+node tools/gd-mes/cards.mjs
+node tools/gd-mes/cards.mjs --months 3 --limit 400
+node tools/gd-mes/cards.mjs --all
+node tools/gd-mes/cards.mjs --upload --yes
+```
+
+- `--source <곳>`: 대상 목록을 뽑을 곳이다. `dd` 또는 `csv` 이고 기본값은 `dd` 다.
+  `dd` 는 Firestore `state/records` 에서 DD 의 arrange# 를 그대로 읽는다. 기간 창이 없고
+  DD 에 행이 늘면 저절로 따라간다. 읽기에 자격 증명이 필요하며, 못 읽으면 `csv` 로 내려간다.
+  `csv` 는 이미 받아 둔 Hanger Tag 와 Sample Status CSV 에서 뽑는다. 그 CSV 에는 전사 벌크와
+  다른 팀 작업이 섞여 있어 대상이 DD 의 수십 배가 된다. 폴백으로만 쓴다.
+- `--months <수>`: `--source csv` 일 때만 쓰는 발행월 창이다. 기본값은 3이다.
+- `--limit <수>`: 한 실행에서 받을 카드 수 상한이다. 기본값은 400이며, 나머지는 다음 실행으로 넘긴다.
+- `--all`: 오래전에 입고 완료된 카드를 포함해 대상 카드를 다시 받는다.
+- `--upload`: `gdProcessCard`에 바뀐 문서만 400건씩 적재한다. 없으면 Firestore에 쓰지 않는다.
+- `--yes`: 적재 확인을 생략한다. 인증은 기존 `FabricRnD-gd-mes` Windows 자격 증명을 쓴다.
+
+적재 성공 해시는 `out/normalized/cards-uploaded.json`에 남는다. 한 카드의 실패는 건너뛰지만 10건이 연속 실패하면 세션 오류로 보고 수집을 멈춘다.
+
 ## 한 번에 동기화
 
-수집, 정규화, 적재를 순서대로 실행한다. 어느 단계든 실패하면 다음 단계로 가지 않는다.
+수집, 정규화, 공정 카드, Hanger Tag 적재를 순서대로 실행한다. 공정 카드만 실패를 경고하고 다음 적재를 계속한다.
 
 ```text
 node tools/gd-mes/sync.mjs
 node tools/gd-mes/sync.mjs --months 3
 node tools/gd-mes/sync.mjs --yes
 node tools/gd-mes/sync.mjs --skip-collect
+node tools/gd-mes/sync.mjs --skip-cards
 ```
 
 - 기본 수집 범위는 현재 월을 포함한 최근 2개월이며 Hanger Tag 화면만 수집한다.
 - `--months <수>`로 수집 개월 수를 바꾼다.
 - `--yes`는 적재 확인을 생략하는 작업 스케줄러용 옵션이다.
 - `--skip-collect`는 기존 CSV를 정규화하는 단계부터 시작한다.
+- 정규화 뒤 공정 카드 수집·적재를 실행한다. 이 단계가 실패해도 Hanger Tag 적재는 계속한다.
+- `--skip-cards`는 공정 카드 단계를 건너뛴다.
 
 ## Windows 작업 스케줄러
 

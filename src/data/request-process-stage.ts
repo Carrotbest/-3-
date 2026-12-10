@@ -1,4 +1,4 @@
-import { isCompletedFlNo, isGdRecord } from "@/data/dd-workflow"
+import { isCompletedFlNo, isGdRecord, processDateOf } from "@/data/dd-workflow"
 import { toDate } from "@/data/format"
 import type { DevRecord, RequestOption } from "@/data/schema"
 
@@ -82,7 +82,7 @@ export function requestProcessStage(byLine: Map<string, DevRecord[]>, option: Re
     if (key === "received") return record.receivedDate
     if (key === "yds" || key === "fds") return record.tech?.sampleDates?.[key]
     if (key === "fl") return undefined
-    return record.tech?.processDates?.[key]
+    return processDateOf(record, key)
   }
   const reached = (key: ProcessStepKey): boolean => {
     if (key === "intake") return true

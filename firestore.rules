@@ -89,26 +89,6 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // 공정 일정 확정 목표(baseline). 개발 건 1건당 문서 1개이고 문서 ID가 고정이다.
-    // 한 번 확정하면 아무도 고치거나 지우지 못한다. 재설정 1회 제한이 이 규칙으로 선다.
-    // 레코드 안에 두면 행 전체 단위 병합에 덮이므로 권위값을 여기 둔다.
-    match /scheduleBaseline/{rowKey} {
-      allow read: if isApproved();
-      allow create: if isApproved()
-                    && request.resource.data.confirmedBy == request.auth.token.email
-                    && request.resource.data.rowKey == rowKey;
-      allow update, delete: if false;
-    }
-
-    // 일정 변경 이력. 덧붙이기 전용이고 보관 기간이 없다.
-    // auditLog(90일)보다 오래 남아야 담당자별 납기 준수율을 셀 수 있다.
-    match /scheduleLog/{docId} {
-      allow read: if isApproved();
-      allow create: if isApproved()
-                    && request.resource.data.by == request.auth.token.email;
-      allow update, delete: if false;
-    }
-
     // 버전 하나가 문서 하나다. 덮어쓰기는 그 버전을 만든 사람과 관리자만(2026-11-23 방향 확정).
     // 새 버전은 create라 누구나 만들 수 있고, create 때 남의 이름으로 못 만든다.
     // by, version, groupId를 못 바꾸게 묶어서 남의 버전이 되는 것으로 돌려놓고 고치는 길을 막는다.
@@ -134,6 +114,12 @@ service cloud.firestore {
 
     // GD MES 원단 정규화 자료. 승인 사용자는 읽고 소유자만 갱신한다.
     match /gdFabricData/{docId} {
+      allow read: if isApproved();
+      allow write: if isOwner();
+    }
+
+    // GD MES 공정 카드. 승인 사용자는 읽고 소유자만 갱신한다.
+    match /gdProcessCard/{docId} {
       allow read: if isApproved();
       allow write: if isOwner();
     }

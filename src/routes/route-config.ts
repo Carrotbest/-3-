@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react"
 import {
   BookOpenCheck,
+  BarChart3,
   Boxes,
   Building2,
   CalendarDays,
@@ -56,6 +57,7 @@ export const routeDefinitions: RouteDefinition[] = [
   { path: "/protocol", title: "BUYER PROTOCOLS", subtitle: "바이어별 시험 방법과 기준을 한 표에서 비교합니다." },
   { path: "/fabric-analysis", title: "FABRIC ANALYSIS", subtitle: "원단 분석 의뢰와 결과를 관리합니다." },
   { path: "/cost", title: "COST SHEET", subtitle: "국내 원단 원가계산서 보관과 검색" },
+  { path: "/gd", title: "GD DATA CENTER", subtitle: "GD MES 9년 자료로 작지 물량 추이를 봅니다." },
   { path: "/warehouse", title: "WAREHOUSE", subtitle: "완료 샘플의 입고·보관·소진·폐기 이력을 관리합니다." },
   { path: "/calendar", title: "CALENDAR", subtitle: "팀 일정과 주요 납기를 확인합니다." },
   { path: "/setting", title: "SETTING", subtitle: "사용자 권한, 데이터 보호, 작업 이력, 연동을 관리합니다." },
@@ -105,6 +107,7 @@ export const navigationGroups: NavigationGroup[] = [
       // 소유자 전용이 아니라 화면 권한으로 연다(R342). SETTING에서 사람별로 읽기를 준다.
       { label: "BUYER PROTOCOLS", path: "/protocol", icon: ShieldCheck },
       { label: "RDDA REPORT", path: "/rdda", icon: ClipboardList },
+      { label: "GD DATA CENTER", path: "/gd", icon: BarChart3 },
     ],
   },
   {

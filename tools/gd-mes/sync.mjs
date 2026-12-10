@@ -13,12 +13,13 @@ function usage() {
   --months <수>    수집할 최근 개월 수 (기본 2)
   --yes            업로드 확인 없이 실행
   --skip-collect   수집을 건너뛰고 정규화부터 실행
+  --skip-cards     공정 카드 수집과 적재를 건너뛰기
   --help           도움말 표시`)
 }
 
 function parseArgs() {
   const raw = process.argv.slice(2)
-  const args = { months: 2, yes: false, skipCollect: false, help: false }
+  const args = { months: 2, yes: false, skipCollect: false, skipCards: false, help: false }
   for (let index = 0; index < raw.length; index += 1) {
     const argument = raw[index]
     if (argument === "--months") {
@@ -32,6 +33,8 @@ function parseArgs() {
       args.yes = true
     } else if (argument === "--skip-collect") {
       args.skipCollect = true
+    } else if (argument === "--skip-cards") {
+      args.skipCards = true
     } else if (argument === "--help" || argument === "-h") {
       args.help = true
     } else {
@@ -89,6 +92,20 @@ async function main() {
   }
 
   await runScript("normalize.mjs")
+  let cardsReceived = "건너뜀"
+  if (!args.skipCards) {
+    try {
+      const cardsOutput = await runScript(
+        "cards.mjs",
+        args.yes ? ["--upload", "--yes"] : ["--upload"],
+      )
+      const cardsMatch = /^받은 공정 카드 수: (\d+)$/m.exec(cardsOutput)
+      cardsReceived = cardsMatch?.[1] ?? "확인 불가"
+    } catch (error) {
+      cardsReceived = "실패"
+      console.warn(`[경고] 공정 카드 단계를 건너뜁니다: ${error.message}`)
+    }
+  }
   const uploadOutput = await runScript(
     "upload.mjs",
     args.yes ? ["--upload", "--yes"] : ["--upload"],
@@ -99,7 +116,7 @@ async function main() {
   const meta = JSON.parse(await readFile(META_PATH, "utf8"))
   const collected = args.skipCollect ? "건너뜀" : `${range.from}~${range.to}`
   console.log(
-    `동기화 완료: 수집 ${collected}. 입력일 상한 ${meta.latestInputDate}. 쓴 문서 ${writtenMatch[1]}`,
+    `동기화 완료: 수집 ${collected}. 받은 공정 카드 ${cardsReceived}. 입력일 상한 ${meta.latestInputDate}. 쓴 문서 ${writtenMatch[1]}`,
   )
 }
 

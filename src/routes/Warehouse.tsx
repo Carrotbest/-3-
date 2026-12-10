@@ -33,7 +33,7 @@ import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/compon
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { firstWarehouseDenial, type WarehouseActor, type WarehouseRule } from "@/data/warehouse-policy"
 import { buildFabricLedger, FABRIC1_STORAGE_NO_MAX, FABRIC1_STORAGE_NO_MIN, fabricRecordIdentity, isFabric1Item, latestActiveOutbound, STORAGE_NO_MAX, STORAGE_NO_WRAP, storageNoLabel, storageNumberOf, warehouseOrderKey, warehouseSequenceStart, type FabricLedgerItem } from "@/data/fabric-ledger"
-import { arrangeNoOf, developmentNoOf, stoppedStatusLabel } from "@/data/dd-workflow"
+import { arrangeNoOf, developmentNoOf, processDateOf, stoppedStatusLabel } from "@/data/dd-workflow"
 import { backupFileName, buildExcelBackup } from "@/data/backup-export"
 import { currentUserCanEditKey, useAuthStore } from "@/data/auth"
 import { departmentMailLabel } from "@/data/departments"
@@ -427,13 +427,13 @@ function cellValue(item: FabricLedgerItem, id: WarehouseColumnId): string {
     case "priceLb": return item.fields.priceLb ?? ""
     case "dueDate": return first(record?.dueDate, led?.dueDate)
     case "yarnMill": return first(record?.tech?.mills?.yarn, led?.mills?.yarn)
-    case "yarnDate": return first(record?.tech?.processDates?.yarn, sam?.process.yarn)
+    case "yarnDate": return first((record ? processDateOf(record, "yarn") : undefined), sam?.process.yarn)
     case "knittingMill": return first(record?.tech?.mills?.knitting, led?.mills?.knitting)
-    case "knittingDate": return first(record?.tech?.processDates?.knitting, sam?.process.knit)
+    case "knittingDate": return first((record ? processDateOf(record, "knitting") : undefined), sam?.process.knit)
     case "dyeingMill": return first(record?.tech?.mills?.dyeing, led?.mills?.dyeing)
-    case "dyeingDate": return first(record?.tech?.processDates?.dyeing, sam?.process.dye)
+    case "dyeingDate": return first((record ? processDateOf(record, "dyeing") : undefined), sam?.process.dye)
     case "finishingMill": return first(record?.tech?.mills?.finishing, led?.mills?.finishing)
-    case "finishingDate": return first(record?.tech?.processDates?.finishing, sam?.process.finish)
+    case "finishingDate": return first((record ? processDateOf(record, "finishing") : undefined), sam?.process.finish)
     case "actualWidth": return first(record?.tech?.actual?.width, sam?.inhouse.widthCm) || (item.fields.actualWidth ?? "")
     case "actualWeight": return first(record?.tech?.actual?.weight, sam?.inhouse.weightGsm) || (item.fields.actualWeight ?? "")
     case "shrinkageLength": return first(record?.tech?.actual?.shrinkageLength, typeof sam?.inhouse.shrinkagePct === "object" ? sam?.inhouse.shrinkagePct.length : undefined)
@@ -1324,13 +1324,13 @@ export function Warehouse() {
     if (id === "dyeing") return <TextCell value={pick(record?.dyeing, led?.dyeingSide)} />
     if (id === "dueDate") { const v = pick(record?.dueDate, led?.dueDate); return <TextCell value={v ? fmtDateFull(v) : ""} /> }
     if (id === "yarnMill") return <TextCell value={pick(record?.tech?.mills?.yarn, led?.mills?.yarn)} />
-    if (id === "yarnDate") { const v = pick(record?.tech?.processDates?.yarn, sam?.process.yarn); return <TextCell value={v ? fmtDateFull(v) : String(v ?? "")} /> }
+    if (id === "yarnDate") { const v = pick((record ? processDateOf(record, "yarn") : undefined), sam?.process.yarn); return <TextCell value={v ? fmtDateFull(v) : String(v ?? "")} /> }
     if (id === "knittingMill") return <TextCell value={pick(record?.tech?.mills?.knitting, led?.mills?.knitting)} />
-    if (id === "knittingDate") { const v = pick(record?.tech?.processDates?.knitting, sam?.process.knit); return <TextCell value={v ? fmtDateFull(v) : String(v ?? "")} /> }
+    if (id === "knittingDate") { const v = pick((record ? processDateOf(record, "knitting") : undefined), sam?.process.knit); return <TextCell value={v ? fmtDateFull(v) : String(v ?? "")} /> }
     if (id === "dyeingMill") return <TextCell value={pick(record?.tech?.mills?.dyeing, led?.mills?.dyeing)} />
-    if (id === "dyeingDate") { const v = pick(record?.tech?.processDates?.dyeing, sam?.process.dye); return <TextCell value={v ? fmtDateFull(v) : String(v ?? "")} /> }
+    if (id === "dyeingDate") { const v = pick((record ? processDateOf(record, "dyeing") : undefined), sam?.process.dye); return <TextCell value={v ? fmtDateFull(v) : String(v ?? "")} /> }
     if (id === "finishingMill") return <TextCell value={pick(record?.tech?.mills?.finishing, led?.mills?.finishing)} />
-    if (id === "finishingDate") { const v = pick(record?.tech?.processDates?.finishing, sam?.process.finish); return <TextCell value={v ? fmtDateFull(v) : String(v ?? "")} /> }
+    if (id === "finishingDate") { const v = pick((record ? processDateOf(record, "finishing") : undefined), sam?.process.finish); return <TextCell value={v ? fmtDateFull(v) : String(v ?? "")} /> }
     if (id === "actualWidth") return <TextCell value={pick(record?.tech?.actual?.width, sam?.inhouse.widthCm) || item.fields.actualWidth || ""} />
     if (id === "actualWeight") return <TextCell value={pick(record?.tech?.actual?.weight, sam?.inhouse.weightGsm) || item.fields.actualWeight || ""} />
     if (id === "shrinkageLength") return <TextCell value={pick(record?.tech?.actual?.shrinkageLength, typeof sam?.inhouse.shrinkagePct === "object" ? sam?.inhouse.shrinkagePct.length : undefined)} />

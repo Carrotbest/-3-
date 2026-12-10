@@ -34,6 +34,7 @@ const TechnicalReferences = lazy(() => import("@/routes/TechnicalReferences").th
 const BuyerProtocols = lazy(() => import("@/routes/BuyerProtocols").then((module) => ({ default: module.BuyerProtocols })))
 const FabricAnalysis = lazy(() => import("@/routes/FabricAnalysis").then((module) => ({ default: module.FabricAnalysis })))
 const CostSheets = lazy(() => import("@/routes/CostSheets").then((module) => ({ default: module.CostSheets })))
+const GdDataCenter = lazy(() => import("@/routes/GdDataCenter").then((module) => ({ default: module.GdDataCenter })))
 const FabricDetail = lazy(() => import("@/routes/FabricDetail").then((module) => ({ default: module.FabricDetail })))
 const FabricRequest = lazy(() => import("@/routes/FabricRequest").then((module) => ({ default: module.FabricRequest })))
 const Warehouse = lazy(() => import("@/routes/Warehouse").then((module) => ({ default: module.Warehouse })))
@@ -44,7 +45,7 @@ const TrendFabric = lazy(() => import("@/routes/TrendFabric").then((module) => (
 const TrendMacro = lazy(() => import("@/routes/TrendMacro").then((module) => ({ default: module.TrendMacro })))
 const Meta = lazy(() => import("@/routes/Meta").then((module) => ({ default: module.Meta })))
 
-const IMPLEMENTED_ROUTES = new Set(["/", "/meta", "/request", "/development", "/rdda", "/ts", "/study", "/protocol", "/fabric-analysis", "/cost", "/fabric/:key", "/warehouse", "/calendar", "/setting", "/trend/portfolio", "/trend/fabric", "/trend/macro"])
+const IMPLEMENTED_ROUTES = new Set(["/", "/meta", "/request", "/development", "/rdda", "/ts", "/study", "/protocol", "/fabric-analysis", "/cost", "/gd", "/fabric/:key", "/warehouse", "/calendar", "/setting", "/trend/portfolio", "/trend/fabric", "/trend/macro"])
 
 function MetaFallback() {
   return (
@@ -216,6 +217,7 @@ function AppLayout() {
             <Route path="/protocol" element={<BuyerProtocols />} />
             <Route path="/fabric-analysis" element={<FabricAnalysis />} />
             <Route path="/cost" element={<CostSheets />} />
+            <Route path="/gd" element={<GdDataCenter />} />
             <Route path="/fabric/:key" element={<FabricDetail />} />
             <Route path="/request" element={<FabricRequest />} />
             <Route path="/warehouse" element={<Warehouse />} />
