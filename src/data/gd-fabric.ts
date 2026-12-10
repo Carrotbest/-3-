@@ -69,6 +69,12 @@ export interface GdFillRow {
   status: "matched" | "missing" | "duplicate"
   changes: GdFillChange[]
   differences: GdFillDifference[]
+  /** 22개 채우기 열 중 DD가 비어 있는 칸 수. */
+  blankCells: number
+  /** 그중 GD에도 값이 없어 영영 못 채우는 칸 수. */
+  noSourceCells: number
+  /** 그중 GD에 값이 있는데 잠겨서 못 채우는 칸 수. */
+  lockedCells: number
 }
 
 export interface GdFillPlan {
@@ -80,6 +86,8 @@ export interface GdFillPlan {
   blankArrangeRows: number
   fillCells: number
   differenceCells: number
+  noSourceCells: number
+  lockedCells: number
 }
 
 const isDdBlank = (value: CellValue): boolean => value === undefined || value === null || value === ""
@@ -140,6 +148,8 @@ export async function buildGdFillPlan<C extends GdFillColumn>(
   let duplicateRows = 0
   let fillCells = 0
   let differenceCells = 0
+  let totalNoSourceCells = 0
+  let totalLockedCells = 0
 
   for (const { record, arrangeNo } of targets) {
     const actualDocuments = documents.get(arrangeNo) ?? []
@@ -153,12 +163,12 @@ export async function buildGdFillPlan<C extends GdFillColumn>(
     }
     if (!actualDocuments.length) {
       missingRows += 1
-      rows.push({ ...base, status: "missing", changes: [], differences: [] })
+      rows.push({ ...base, status: "missing", changes: [], differences: [], blankCells: 0, noSourceCells: 0, lockedCells: 0 })
       continue
     }
     if (actualDocuments.length > 1) {
       duplicateRows += 1
-      rows.push({ ...base, status: "duplicate", changes: [], differences: [] })
+      rows.push({ ...base, status: "duplicate", changes: [], differences: [], blankCells: 0, noSourceCells: 0, lockedCells: 0 })
       continue
     }
 
@@ -166,21 +176,31 @@ export async function buildGdFillPlan<C extends GdFillColumn>(
     const document = actualDocuments[0]
     const changes: GdFillChange[] = []
     const differences: GdFillDifference[] = []
+    let blankCells = 0
+    let noSourceCells = 0
+    let lockedCells = 0
     for (const field of GD_FILL_FIELDS) {
       const column = columnsById.get(field.columnId)
       if (!column) throw new Error(`GD 채우기 열을 찾을 수 없습니다: ${field.columnId}`)
       const value = sourceValueOf(document, field.source, field.actualField)
-      if (value === undefined) continue
       const before = column.value(record, null)
       if (isDdBlank(before)) {
-        if (!isLocked(record, column)) changes.push({ rowId, columnId: field.columnId, before, value })
-      } else if ((typeof before === "string" || typeof before === "number") && !sameValue(before, value, field.kind)) {
+        blankCells += 1
+        if (value === undefined) { noSourceCells += 1; continue }
+        if (isLocked(record, column)) { lockedCells += 1; continue }
+        changes.push({ rowId, columnId: field.columnId, before, value })
+        continue
+      }
+      if (value === undefined) continue
+      if ((typeof before === "string" || typeof before === "number") && !sameValue(before, value, field.kind)) {
         differences.push({ columnId: field.columnId, label: field.label, before, value })
       }
     }
     fillCells += changes.length
     differenceCells += differences.length
-    rows.push({ ...base, status: "matched", changes, differences })
+    totalNoSourceCells += noSourceCells
+    totalLockedCells += lockedCells
+    rows.push({ ...base, status: "matched", changes, differences, blankCells, noSourceCells, lockedCells })
   }
 
   return {
@@ -192,5 +212,7 @@ export async function buildGdFillPlan<C extends GdFillColumn>(
     blankArrangeRows: records.length - targets.length,
     fillCells,
     differenceCells,
+    noSourceCells: totalNoSourceCells,
+    lockedCells: totalLockedCells,
   }
 }

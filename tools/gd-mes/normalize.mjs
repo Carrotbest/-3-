@@ -5,6 +5,39 @@ import { fileURLToPath } from "node:url"
 const TOOL_DIR = path.dirname(fileURLToPath(import.meta.url))
 const INPUT_DIR = path.join(TOOL_DIR, "out", "hangertag")
 const OUTPUT_PATH = path.join(TOOL_DIR, "out", "normalized", "hangertag.json")
+const META_PATH = path.join(path.dirname(OUTPUT_PATH), "meta.json")
+
+// 원장에 올리는 범위는 최근 2년이다(2026-12-08 박향근 확정, 갈림길 7).
+// 하한이 없으면 수집해 둔 9년 전량 88,502건이 올라간다. 59MB 에 쓰기 5일치이고
+// 구독자 한 명이 하루 읽기 한도를 넘긴다.
+//
+// 하한은 파일명이 아니라 arrange# 안의 발행일로 건다. 파일 하나는 그달 발행분만 담지 않는다.
+// 2019-08 발행 작지 97건이 201909.csv 에 실려 있었다. 파일명으로 자르면 경계 달이 통째로 어긋난다.
+// 그래서 CSV 는 전부 읽고 행 단위로 거른다. 파일을 덜 읽어 아끼는 시간은 몇 초뿐이다.
+const MONTHS_BACK = 24
+// 고정 하한이 필요하면 GD_NORMALIZE_FROM=YYYY-MM 으로 준다. 없으면 오늘 기준 최근 24개월이다.
+const FLOOR_MONTH = resolveFloorMonth()
+const ARRANGE_NO_PATTERN = /^GD(\d{2})(\d{2})\d{2}\d{3}-\d{2}$/
+
+function resolveFloorMonth() {
+  const override = (process.env.GD_NORMALIZE_FROM ?? "").trim()
+  if (override) {
+    if (!/^\d{4}-\d{2}$/.test(override)) {
+      throw new Error(`GD_NORMALIZE_FROM 은 YYYY-MM 형식이어야 합니다: ${override}`)
+    }
+    return override
+  }
+  const now = new Date()
+  const floor = new Date(now.getFullYear(), now.getMonth() - (MONTHS_BACK - 1), 1)
+  return `${floor.getFullYear()}-${String(floor.getMonth() + 1).padStart(2, "0")}`
+}
+
+// arrange# 는 GD + YYMMDD + 일련번호 3자리 + "-" + 꼬리 2자리다. 발행일이 번호 안에 들어 있다.
+function issueMonthOf(arrangeNo) {
+  const match = ARRANGE_NO_PATTERN.exec(arrangeNo)
+  if (!match) return null
+  return `20${match[1]}-${match[2]}`
+}
 
 const IDENTIFIER_COLUMNS = {
   arrangeNo: "Arrange No",
@@ -136,6 +169,11 @@ function dateRank(value) {
   return Number.isNaN(timestamp) ? null : timestamp
 }
 
+function inputDateOf(value) {
+  const match = /^(\d{4})\/(\d{2})\/(\d{2})$/.exec(value)
+  return match ? `${match[1]}-${match[2]}-${match[3]}` : null
+}
+
 function shouldReplace(previous, next) {
   const previousRank = dateRank(previous.inputDate)
   const nextRank = dateRank(next.inputDate)
@@ -175,6 +213,9 @@ async function main() {
   let totalRows = 0
   let mergedRows = 0
   let emptyValueRows = 0
+  let beforeFloorRows = 0
+  let unparsedArrangeNo = 0
+  let latestInputDate = ""
 
   for (const fileName of fileNames) {
     const rows = parseCsv(await readFile(path.join(INPUT_DIR, fileName), "utf8"))
@@ -184,6 +225,24 @@ async function main() {
     for (const row of rows.slice(2)) {
       if (row.every((value) => value === "")) continue
       totalRows += 1
+
+      const inputDate = inputDateOf(cell(row, indexes, IDENTIFIER_COLUMNS.inputDate))
+      if (inputDate !== null && inputDate > latestInputDate) latestInputDate = inputDate
+
+      // 하한 밖 행은 파싱하기 전에 버린다.
+      const arrangeNo = cell(row, indexes, IDENTIFIER_COLUMNS.arrangeNo)
+      const issueMonth = issueMonthOf(arrangeNo)
+      if (issueMonth === null) {
+        // 형식이 아닌 번호는 시점을 알 수 없어 범위를 판단할 수 없다. 버리고 건수를 알린다.
+        // 2026-12-08 실측 91,660행에서 0건이었다. 0 이 아니면 번호 체계가 바뀐 것이다.
+        unparsedArrangeNo += 1
+        continue
+      }
+      if (issueMonth < FLOOR_MONTH) {
+        beforeFloorRows += 1
+        continue
+      }
+
       const document = normalizeRow(row, indexes)
       if (document === null) {
         emptyValueRows += 1
@@ -229,9 +288,21 @@ async function main() {
   )
   await mkdir(path.dirname(OUTPUT_PATH), { recursive: true })
   await writeFile(OUTPUT_PATH, `${JSON.stringify(output, null, 2)}\n`, "utf8")
+  await writeFile(META_PATH, `${JSON.stringify({
+    generatedAt: new Date().toISOString(),
+    floorMonth: FLOOR_MONTH,
+    documentCount: documents.size,
+    latestInputDate,
+    sourceFileCount: fileNames.length,
+  }, null, 2)}\n`, "utf8")
 
+  console.log(`적재 범위: ${FLOOR_MONTH} 이후 발행분 (arrange# 기준, 최근 ${MONTHS_BACK}개월)`)
   console.log(`읽은 파일 수: ${fileNames.length}`)
   console.log(`전체 행: ${totalRows}`)
+  console.log(`범위 밖이라 버린 행: ${beforeFloorRows}`)
+  if (unparsedArrangeNo > 0) {
+    console.log(`[확인 필요] arrange# 형식이 아니라 버린 행: ${unparsedArrangeNo}`)
+  }
   console.log(`고유 키: ${documents.size}`)
   console.log(`다른 행과 합친 행: ${mergedRows}`)
   console.log(`값이 하나도 없어 건너뛴 행: ${emptyValueRows}`)

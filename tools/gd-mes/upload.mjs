@@ -1,4 +1,6 @@
-import { readFile } from "node:fs/promises"
+import { spawn } from "node:child_process"
+import { createHash } from "node:crypto"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 import process from "node:process"
 import { createInterface } from "node:readline/promises"
@@ -7,6 +9,9 @@ import { fileURLToPath } from "node:url"
 
 const TOOL_DIR = path.dirname(fileURLToPath(import.meta.url))
 const INPUT_PATH = path.join(TOOL_DIR, "out", "normalized", "hangertag.json")
+const META_PATH = path.join(TOOL_DIR, "out", "normalized", "meta.json")
+const UPLOADED_PATH = path.join(TOOL_DIR, "out", "normalized", "uploaded.json")
+const CREDENTIAL_TARGET = "FabricRnD-gd-mes"
 const API_KEY = "AIzaSyAIJ4hx0Ox809R2lfLvmRHwJbyNnlOfDC0"
 const PROJECT_ID = "fabric-rnd-20a6b"
 const AUTH_URL = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`
@@ -49,9 +54,21 @@ const ACTUAL_FIELDS = new Set([
 
 function parseArgs() {
   const args = process.argv.slice(2)
-  const unknown = args.filter((argument) => argument !== "--upload")
+  const allowed = new Set(["--upload", "--save-login", "--yes", "--full"])
+  const unknown = args.filter((argument) => !allowed.has(argument))
   if (unknown.length > 0) throw new Error(`알 수 없는 인자: ${unknown.join(", ")}`)
-  return { upload: args.includes("--upload") }
+  const upload = args.includes("--upload")
+  const saveLogin = args.includes("--save-login")
+  if (upload && saveLogin) throw new Error("--upload과 --save-login은 함께 쓸 수 없습니다.")
+  if (!upload && (args.includes("--yes") || args.includes("--full"))) {
+    throw new Error("--yes와 --full은 --upload과 함께 써야 합니다.")
+  }
+  return {
+    upload,
+    saveLogin,
+    yes: args.includes("--yes"),
+    full: args.includes("--full"),
+  }
 }
 
 async function loadDocuments() {
@@ -60,6 +77,38 @@ async function loadDocuments() {
     throw new Error("hangertag.json은 문서 ID를 키로 하는 객체여야 합니다.")
   }
   return payload
+}
+
+async function loadMeta() {
+  const meta = JSON.parse(await readFile(META_PATH, "utf8"))
+  const stringFields = ["generatedAt", "floorMonth", "latestInputDate"]
+  for (const field of stringFields) {
+    if (typeof meta?.[field] !== "string") throw new Error(`meta.json 형식 오류: ${field}`)
+  }
+  if (!Number.isSafeInteger(meta.documentCount) || meta.documentCount < 0) {
+    throw new Error("meta.json 형식 오류: documentCount")
+  }
+  return meta
+}
+
+async function loadUploaded() {
+  try {
+    const uploaded = JSON.parse(await readFile(UPLOADED_PATH, "utf8"))
+    if (!uploaded || typeof uploaded !== "object" || Array.isArray(uploaded)) {
+      throw new Error("uploaded.json은 문서 ID를 키로 하는 객체여야 합니다.")
+    }
+    for (const hash of Object.values(uploaded)) {
+      if (typeof hash !== "string") throw new Error("uploaded.json 해시 형식이 올바르지 않습니다.")
+    }
+    return uploaded
+  } catch (error) {
+    if (error?.code === "ENOENT") return {}
+    throw error
+  }
+}
+
+function documentHash(document) {
+  return createHash("sha1").update(JSON.stringify(document)).digest("hex")
 }
 
 function validateDocuments(documents) {
@@ -136,6 +185,15 @@ function makeWrite(documentId, document) {
   }
 }
 
+function makeMetaWrite(meta) {
+  return {
+    update: {
+      name: `${DOCUMENTS_PATH}/gdFabricMeta/sync`,
+      fields: firestoreFields(meta),
+    },
+  }
+}
+
 async function requestJson(url, { token, payload }) {
   const response = await fetch(url, {
     method: "POST",
@@ -198,19 +256,186 @@ async function promptPassword() {
   }
 }
 
-async function uploadDocuments(documents) {
-  if ((await promptLine("실제 업로드를 계속하려면 yes 입력: ")) !== "yes") {
+const CREDENTIAL_NATIVE_SOURCE = String.raw`
+using System;
+using System.Runtime.InteropServices;
+
+public static class CredentialNative {
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+  public struct Credential {
+    public UInt32 Flags;
+    public UInt32 Type;
+    [MarshalAs(UnmanagedType.LPWStr)]
+    public string TargetName;
+    [MarshalAs(UnmanagedType.LPWStr)]
+    public string Comment;
+    public System.Runtime.InteropServices.ComTypes.FILETIME LastWritten;
+    public UInt32 CredentialBlobSize;
+    public IntPtr CredentialBlob;
+    public UInt32 Persist;
+    public UInt32 AttributeCount;
+    public IntPtr Attributes;
+    [MarshalAs(UnmanagedType.LPWStr)]
+    public string TargetAlias;
+    [MarshalAs(UnmanagedType.LPWStr)]
+    public string UserName;
+  }
+
+  [DllImport("advapi32.dll", EntryPoint = "CredReadW", CharSet = CharSet.Unicode, SetLastError = true)]
+  public static extern bool CredRead(string target, UInt32 type, UInt32 flags, out IntPtr credential);
+
+  [DllImport("advapi32.dll", EntryPoint = "CredWriteW", CharSet = CharSet.Unicode, SetLastError = true)]
+  public static extern bool CredWrite(ref Credential credential, UInt32 flags);
+
+  [DllImport("advapi32.dll", SetLastError = false)]
+  public static extern void CredFree(IntPtr credential);
+}
+`
+
+function credentialPowerShell(body) {
+  return `
+[Console]::InputEncoding = [Text.UTF8Encoding]::new($false)
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+Add-Type -TypeDefinition @'
+${CREDENTIAL_NATIVE_SOURCE}
+'@
+${body}
+`
+}
+
+function runPowerShell(script, input = "") {
+  return new Promise((resolve, reject) => {
+    const child = spawn(
+      "powershell.exe",
+      ["-NoProfile", "-NonInteractive", "-Command", script],
+      { stdio: ["pipe", "pipe", "pipe"], windowsHide: true },
+    )
+    let stdout = ""
+    let stderr = ""
+    child.stdout.setEncoding("utf8")
+    child.stderr.setEncoding("utf8")
+    child.stdout.on("data", (chunk) => { stdout += chunk })
+    child.stderr.on("data", (chunk) => { stderr += chunk })
+    child.on("error", reject)
+    child.on("close", (code) => {
+      if (code === 0) resolve(stdout.trim())
+      else {
+        const error = new Error(stderr.trim() || `PowerShell 종료 코드 ${code}`)
+        error.exitCode = code
+        reject(error)
+      }
+    })
+    child.stdin.end(input, "utf8")
+  })
+}
+
+async function readCredential() {
+  const script = credentialPowerShell(String.raw`
+$pointer = [IntPtr]::Zero
+if (-not [CredentialNative]::CredRead("${CREDENTIAL_TARGET}", 1, 0, [ref]$pointer)) {
+  $code = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
+  if ($code -eq 1168) { [Console]::Error.Write("NOT_FOUND"); exit 2 }
+  [Console]::Error.Write("CredReadW 실패: " + $code)
+  exit 1
+}
+try {
+  $credential = [Runtime.InteropServices.Marshal]::PtrToStructure(
+    $pointer, [type][CredentialNative+Credential]
+  )
+  $password = if ($credential.CredentialBlobSize -eq 0) { "" } else {
+    [Runtime.InteropServices.Marshal]::PtrToStringUni(
+      $credential.CredentialBlob, [int]($credential.CredentialBlobSize / 2)
+    )
+  }
+  @{ email = $credential.UserName; password = $password } | ConvertTo-Json -Compress
+} finally {
+  [CredentialNative]::CredFree($pointer)
+}
+`)
+  let output
+  try {
+    output = await runPowerShell(script)
+  } catch (error) {
+    if (error?.exitCode === 2) {
+      throw new Error(
+        "저장된 로그인이 없습니다. node tools/gd-mes/upload.mjs --save-login 을 먼저 실행하십시오.",
+      )
+    }
+    throw new Error(`Windows 자격 증명 관리자를 읽지 못했습니다: ${error.message}`)
+  }
+  try {
+    const credential = JSON.parse(output)
+    if (typeof credential.email !== "string" || !credential.email
+      || typeof credential.password !== "string" || !credential.password) {
+      throw new Error("필드 누락")
+    }
+    return credential
+  } catch {
+    throw new Error("Windows 자격 증명 관리자 응답 형식이 올바르지 않습니다.")
+  }
+}
+
+async function writeCredential(email, password) {
+  const script = credentialPowerShell(String.raw`
+$inputValue = [Console]::In.ReadToEnd() | ConvertFrom-Json
+$passwordBytes = [Text.Encoding]::Unicode.GetBytes([string]$inputValue.password)
+$blob = [Runtime.InteropServices.Marshal]::AllocHGlobal($passwordBytes.Length)
+try {
+  [Runtime.InteropServices.Marshal]::Copy($passwordBytes, 0, $blob, $passwordBytes.Length)
+  $credential = [CredentialNative+Credential]::new()
+  $credential.Type = 1
+  $credential.TargetName = "${CREDENTIAL_TARGET}"
+  $credential.CredentialBlobSize = $passwordBytes.Length
+  $credential.CredentialBlob = $blob
+  $credential.Persist = 2
+  $credential.UserName = [string]$inputValue.email
+  if (-not [CredentialNative]::CredWrite([ref]$credential, 0)) {
+    $code = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
+    [Console]::Error.Write("CredWriteW 실패: " + $code)
+    exit 1
+  }
+} finally {
+  [Runtime.InteropServices.Marshal]::FreeHGlobal($blob)
+}
+`)
+  try {
+    await runPowerShell(script, JSON.stringify({ email, password }))
+  } catch (error) {
+    throw new Error(`Windows 자격 증명 관리자에 저장하지 못했습니다: ${error.message}`)
+  }
+}
+
+async function saveLogin() {
+  let email = await promptLine("소유자 이메일: ")
+  if (!email) throw new Error("소유자 이메일이 비어 있습니다.")
+  let password = await promptPassword()
+  if (!password) throw new Error("비밀번호가 비어 있습니다.")
+  try {
+    await writeCredential(email, password)
+    console.log("Windows 자격 증명 관리자에 로그인을 저장했습니다.")
+  } finally {
+    email = ""
+    password = ""
+  }
+}
+
+async function uploadDocuments(entries, uploadedHashes, meta, args) {
+  console.log(`올릴 문서 수: ${entries.length}`)
+  console.log(`프로젝트 id: ${PROJECT_ID}`)
+  if (!args.yes && !process.stdin.isTTY) {
+    throw new Error("무인 실행에는 --yes 가 필요합니다.")
+  }
+  if (!args.yes && (await promptLine("실제 업로드를 계속하려면 yes 입력: ")) !== "yes") {
     console.log("업로드를 취소했습니다.")
     return
   }
-  const email = await promptLine("소유자 이메일: ")
-  if (!email) throw new Error("소유자 이메일이 비어 있습니다.")
-  const password = await promptPassword()
-  if (!password) throw new Error("비밀번호가 비어 있습니다.")
+
+  const credential = await readCredential()
 
   const startedAt = Date.now()
-  const token = await signIn(email, password)
-  const entries = Object.entries(documents)
+  const token = await signIn(credential.email, credential.password)
+  credential.email = ""
+  credential.password = ""
   let uploaded = 0
   let failed = 0
 
@@ -222,11 +447,29 @@ async function uploadDocuments(documents) {
         payload: { writes: batch.map(([id, document]) => makeWrite(id, document)) },
       })
       uploaded += batch.length
+      for (const [id, document] of batch) uploadedHashes[id] = documentHash(document)
     } catch (error) {
       failed += batch.length
       console.error(`배치 ${Math.floor(start / BATCH_SIZE) + 1} 실패: ${error.message}`)
     }
   }
+
+  await mkdir(path.dirname(UPLOADED_PATH), { recursive: true })
+  await writeFile(UPLOADED_PATH, `${JSON.stringify(uploadedHashes, null, 2)}\n`, "utf8")
+  await requestJson(COMMIT_URL, {
+    token,
+    payload: {
+      writes: [makeMetaWrite({
+        collectionLatestInputDate: meta.latestInputDate,
+        normalizedAt: meta.generatedAt,
+        uploadedAt: new Date().toISOString(),
+        documentCount: meta.documentCount,
+        writtenCount: uploaded,
+        failedCount: failed,
+        floorMonth: meta.floorMonth,
+      })],
+    },
+  })
 
   const seconds = ((Date.now() - startedAt) / 1000).toFixed(1)
   console.log(`올린 문서 수: ${uploaded}`)
@@ -237,16 +480,33 @@ async function uploadDocuments(documents) {
 
 async function main() {
   const args = parseArgs()
+  if (args.saveLogin) {
+    await saveLogin()
+    return
+  }
   const documents = await loadDocuments()
   if (!validateDocuments(documents)) {
     process.exitCode = 1
     return
   }
+  const uploadedHashes = await loadUploaded()
+  const entries = Object.entries(documents).filter(([id, document]) => (
+    args.full || uploadedHashes[id] !== documentHash(document)
+  ))
+  console.log(`바뀐 문서 수: ${entries.length}`)
+  console.log(`건너뛴 문서 수: ${Object.keys(documents).length - entries.length}`)
   if (!args.upload) {
     console.log("점검만 완료했습니다. 네트워크를 사용하지 않았습니다.")
     return
   }
-  await uploadDocuments(documents)
+  if (entries.length > 15_000 && !args.full) {
+    throw new Error("바뀐 문서가 15,000건을 넘습니다. 확인 후 --full로만 적재할 수 있습니다.")
+  }
+  const meta = await loadMeta()
+  if (meta.documentCount !== Object.keys(documents).length) {
+    throw new Error("meta.json의 documentCount와 hangertag.json 문서 수가 다릅니다.")
+  }
+  await uploadDocuments(entries, uploadedHashes, meta, args)
 }
 
 main().catch((error) => {

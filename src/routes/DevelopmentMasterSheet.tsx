@@ -36,6 +36,7 @@ import { combineRangeTsv, formatStatNumber, MULTI_RANGE_COPY_BLOCKED, parseTsvGr
 import { dayToneText, holidayName } from "@/data/holidays"
 import { COST_STALE_DAYS } from "@/data/cost-sheets"
 import { buildGdFillPlan, type GdFillChange } from "@/data/gd-fabric"
+import { GD_SYNC_ALERT_DAYS, GD_SYNC_WARN_DAYS, gdSyncStaleDays, readGdSyncStatus } from "@/data/gd-sync-status"
 import type { AuditKind } from "@/data/audit"
 import { applyZajiHeader, applyZajiOption, fillZajiHeaderBlanks, parseZaji, zajiToRecord, type Zaji } from "@/data/zaji"
 import { MEMBERS, ownerDisplayName, ownerIncludes, ownerNames, type DevRecord, type DevTechnical, type RequestOption, type RequestStyle } from "@/data/schema"
@@ -3845,6 +3846,16 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   const [ownerCleanupOpen, setOwnerCleanupOpen] = useState(false)
   const [legacyFieldCleanupOpen, setLegacyFieldCleanupOpen] = useState(false)
   const [gdFillOpen, setGdFillOpen] = useState(false)
+  const [gdSyncStale, setGdSyncStale] = useState<number | null>(null)
+  useEffect(() => {
+    if (!isAdmin) return
+    let active = true
+    void readGdSyncStatus().then((status) => {
+      if (!active || !status) return
+      setGdSyncStale(gdSyncStaleDays(status.collectionLatestInputDate, new Date()))
+    }).catch(() => undefined)
+    return () => { active = false }
+  }, [isAdmin])
   const legacyFieldCounts = useMemo(() => countLegacyFields(records), [records])
   const loadGdFillPlan = useCallback(() => buildGdFillPlan(
     records,
@@ -3852,6 +3863,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     recordIdentity,
     (record, column) => isLockedCell(record, column, isAdmin),
   ), [isAdmin, records])
+  const loadGdSyncStatus = useCallback(() => readGdSyncStatus(), [])
   /**
    * 묶음 담당 행의 담당만 한 사람으로 바꾼다(R432). 담당 외의 칸은 건드리지 않는다.
    *
@@ -4400,7 +4412,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
           title={targetColumnsShown ? "공정 목표일 열 네 개를 접습니다" : "공정 목표일 열 네 개를 펼쳐 입력합니다"}
           onClick={toggleTargetColumns}><CalendarDays className="size-4" />목표일 {targetColumnsShown ? "접기" : "펼치기"}</Button>
         {isAdmin ? <Button type="button" size="sm" variant="outline" title="담당이 두 사람으로 적힌 행을 접수자 기준으로 한 사람씩 정리합니다" onClick={() => setOwnerCleanupOpen(true)}><Users className="size-4" />담당 묶음 정리</Button> : null}
-        {isAdmin ? <Button type="button" size="sm" variant="outline" title="Arrange#로 GD Hanger Tag와 대조해 DD의 빈칸만 채웁니다" onClick={() => setGdFillOpen(true)}><Database className="size-4" />GD 데이터 채우기</Button> : null}
+        {isAdmin ? <Button type="button" size="sm" variant="outline" className="relative" title={gdSyncStale !== null && gdSyncStale >= GD_SYNC_WARN_DAYS ? `GD 수집이 ${gdSyncStale}일 밀려 있습니다. 눌러서 확인하십시오.` : "Arrange#로 GD Hanger Tag와 대조해 DD의 빈칸만 채웁니다"} onClick={() => setGdFillOpen(true)}><Database className="size-4" />{gdSyncStale !== null && gdSyncStale >= GD_SYNC_WARN_DAYS ? <span className={`absolute right-1 top-1 size-1.5 rounded-full ${gdSyncStale >= GD_SYNC_ALERT_DAYS ? "bg-[var(--destructive)]" : "bg-amber-500"}`} /> : null}GD 데이터 채우기</Button> : null}
         {isAdmin && legacyFieldCounts.rows > 0 ? <Button type="button" size="sm" variant="outline" title="화면에서 뺀 폐기 열(Wash 폭·중량, 예전 Finish Brush·Chemical)의 저장값을 지웁니다" onClick={() => setLegacyFieldCleanupOpen(true)}><Eraser className="size-4" />DATA 열 정리</Button> : null}
         <Button type="button" size="sm" variant="outline" onClick={() => { setFdsYdsNotice(null); setFdsYdsOpen(true) }}><Mail className="size-4" />FDS/YDS 요청</Button>
         <Button type="button" size="sm" variant="outline" disabled={exporting} title="화면에 보이는 순서 그대로 DD 엑셀 양식으로 내보냅니다" onClick={() => void exportExcel()}>{exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}엑셀 내보내기</Button>
@@ -4794,7 +4806,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     <RequestPickerDialog open={requestPickerOpen} onOpenChange={setRequestPickerOpen} requests={requests} records={records} styleNo={sharedDraft?.styleNo ?? ""} initialReqId={requestPickerInitialReqId} onConfirm={importRequest} />
     <OwnerCleanupDialog open={ownerCleanupOpen} onOpenChange={setOwnerCleanupOpen} records={records} onApply={applyOwnerCleanup} />
     <LegacyFieldCleanupDialog open={legacyFieldCleanupOpen} onOpenChange={setLegacyFieldCleanupOpen} counts={legacyFieldCounts} onApply={applyLegacyFieldCleanup} />
-    <GdFillDialog open={gdFillOpen} onOpenChange={setGdFillOpen} loadPlan={loadGdFillPlan} onApply={applyGdFill} />
+    <GdFillDialog open={gdFillOpen} onOpenChange={setGdFillOpen} loadPlan={loadGdFillPlan} loadStatus={loadGdSyncStatus} onApply={applyGdFill} />
     <CostSheetDialog open={costRows.length > 0} onOpenChange={(open) => { if (!open) setCostRows([]) }} rows={costRows} canEdit={editEnabled} onSaved={(rowKey, ref) => void applyCostRef(rowKey, ref)} storageNoFor={(target) => { const item = ledgerByRecord.get(recordIdentity(target)); return item?.storageNo ? storageNoLabel(item) : "" }} />
 
     {/* 전체 항목 수정(64열) — 담당 칸의 확대 아이콘으로 진입. 데이터 입력 화면. */}
