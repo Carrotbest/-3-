@@ -89,7 +89,12 @@ export async function exportCostSheetWorkbook(doc: CostSheetDoc): Promise<Blob> 
   for (const [column, width] of Object.entries(template.cols)) sheet.getColumn(column).width = width
   for (const [row, height] of Object.entries(template.rows)) sheet.getRow(Number(row)).height = height
 
-  const edge = (style: Edge, color: string | null) => style ? { style, ...(color ? { color: { argb: color } } : {}) } : undefined
+  const THIN = { style: "thin" as const, color: { argb: "FF9CA3AF" } }
+  const MEDIUM = { style: "medium" as const, color: { argb: "FF374151" } }
+  const edge = (style: Edge) => {
+    if (style === null) return undefined
+    return style === "medium" || style === "thick" || style === "double" ? MEDIUM : THIN
+  }
   const applyStyles = () => {
     for (const entry of template.cells) {
       const style = template.styles[entry[1]]
@@ -97,8 +102,7 @@ export async function exportCostSheetWorkbook(doc: CostSheetDoc): Promise<Blob> 
       cell.font = { name: style.font[0] ?? undefined, size: style.font[1], bold: style.font[2], ...(style.font[3] ? { color: { argb: style.font[3] } } : {}) }
       if (style.fill) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: style.fill } }
       const [t, r, b, l] = style.bd
-      const [tc, rc, bc, lc] = style.bdc
-      cell.border = { top: edge(t, tc), right: edge(r, rc), bottom: edge(b, bc), left: edge(l, lc) }
+      cell.border = { top: edge(t), right: edge(r), bottom: edge(b), left: edge(l) }
       // 엑셀 XML 은 세로 가운데를 `center` 로 적지만 ExcelJS 는 `middle` 로 받는다.
       // 그대로 넘기면 조용히 버려져 글자가 칸 위쪽에 붙는다. 서식표는 원본 표기를 담고 있다.
       const vertical = style.al[1] === "center" ? "middle" : style.al[1]
@@ -126,7 +130,6 @@ export async function exportCostSheetWorkbook(doc: CostSheetDoc): Promise<Blob> 
     33, 34, 35, 36, 40,
   ]
   const GRID_COLS = ["C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"]
-  const THIN = { style: "thin" as const, color: { argb: "FF333333" } }
   for (const row of GRID_ROWS) {
     for (const column of GRID_COLS) {
       const cell = sheet.getCell(`${column}${row}`)
@@ -149,8 +152,7 @@ export async function exportCostSheetWorkbook(doc: CostSheetDoc): Promise<Blob> 
   for (const [range, box] of Object.entries(template.mergeBorders ?? {})) {
     const master = sheet.getCell(range.split(":")[0])
     const [t, r, b, l] = box.bd
-    const [tc, rc, bc, lc] = box.bdc
-    master.border = { top: edge(t, tc), right: edge(r, rc), bottom: edge(b, bc), left: edge(l, lc) }
+    master.border = { top: edge(t), right: edge(r), bottom: edge(b), left: edge(l) }
   }
 
   const { input, result } = doc.sheet
