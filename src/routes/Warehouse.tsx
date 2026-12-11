@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type MouseEvent, type ReactNode , type CSSProperties } from "react"
 import * as Popover from "@radix-ui/react-popover"
+import { useNavigate } from "react-router-dom"
 import { ArchiveRestore, ClipboardList, Copy, DatabaseBackup, Eye, FileDown, History, Info, LayoutGrid, ListX, Loader2, Mail, PackageCheck, PackageOpen, PackageX, Pencil, Plus, Rows3, Search, Send, Trash2 } from "lucide-react"
 import { Fabric1IntakeDialog } from "@/components/warehouse/Fabric1IntakeDialog"
 import { InboundRequestMailDialog } from "@/components/warehouse/InboundRequestMailDialog"
@@ -35,7 +36,7 @@ import { firstWarehouseDenial, type WarehouseActor, type WarehouseRule } from "@
 import { buildFabricLedger, FABRIC1_STORAGE_NO_MAX, FABRIC1_STORAGE_NO_MIN, fabricRecordIdentity, isFabric1Item, latestActiveOutbound, STORAGE_NO_MAX, STORAGE_NO_WRAP, storageNoLabel, storageNumberOf, warehouseOrderKey, warehouseSequenceStart, type FabricLedgerItem } from "@/data/fabric-ledger"
 import { arrangeNoOf, developmentNoOf, processDateOf, stoppedStatusLabel } from "@/data/dd-workflow"
 import { backupFileName, buildExcelBackup } from "@/data/backup-export"
-import { currentUserCanEditKey, useAuthStore } from "@/data/auth"
+import { currentUserCanEditKey, useAuthStore, useScreenAccess } from "@/data/auth"
 import { departmentMailLabel } from "@/data/departments"
 import { loadViewGroups, saveViewPref } from "@/data/view-prefs"
 import { downloadBlob } from "@/data/dd-export"
@@ -77,7 +78,7 @@ type WarehouseColumnId = "storageNo" | "styleNo" | "developmentNo" | "arrangeNo"
   | "yarnMill" | "yarnDate" | "knittingMill" | "knittingDate" | "dyeingMill" | "dyeingDate" | "finishingMill" | "finishingDate"
   | "actualWidth" | "actualWeight" | "shrinkageLength" | "shrinkageWidth"
   | "knitInch" | "knitGauge" | "knitNeedles" | "loopF" | "loopT" | "loopB"
-  | "greigeWidth" | "greigeWeight" | "note"
+  | "greigeWidth" | "greigeWeight" | "note" | "costSheet"
   | "perfGrade" | "perfCounts" | "perfRate"
 
 interface WarehouseColumn {
@@ -150,8 +151,11 @@ const COLUMN_GROUPS: readonly WarehouseGroup[] = [
     { id: "completedAt", label: "Finish Date", width: 88 },
     { id: "dueDate", label: "Due Date", width: 88 },
     { id: "note", label: "Remark/Issue", width: 200 },
+    // 그 원단의 원가계산서로 가는 링크(R494). 계산서가 없는 행은 빈칸이다.
+    // 1팀(8000번대) 표에는 넣지 않는다. 1팀 원단에는 해당이 없다.
+    { id: "costSheet", label: "원가 $/yd", width: 92 },
   ] },
-  // 수축률·편직 사양·Loop·Greige는 거의 보지 않는 열이라 기본 접힘으로 돌린다(R292, 2026-10-06 박향근 지시).
+  // 수축률·편직 사양·Loop·Greige는 거의 보지 않는 열이라 기본 접힘으로 돌린다(R292, 2026-10-06 지시).
   // 값은 그대로 저장되며 필요할 때 `결과 상세 +` 칩으로 펼친다.
   { key: "resultDetail", label: "결과 상세", color: "var(--chart-4)", collapsible: true, columns: [
     { id: "shrinkageLength", label: "Shrinkage L", width: 88 },
@@ -447,6 +451,10 @@ function cellValue(item: FabricLedgerItem, id: WarehouseColumnId): string {
     case "greigeWidth": return first(record?.tech?.stageData?.greige?.width, led?.greige?.width)
     case "greigeWeight": return first(record?.tech?.stageData?.greige?.weight, led?.greige?.weight)
     case "note": return item.note
+    case "costSheet": {
+      const ref = record?.tech?.costRef
+      return ref?.netPerYd != null ? ref.netPerYd.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ""
+    }
     case "perfGrade": { const perf = perfOf(item); return perf ? GRADE_META[perf.grade].label : "" }
     case "perfCounts": { const perf = perfOf(item); return perf ? `${perf.offers}/${perf.picks ?? "-"}/${perf.orders ?? "-"}` : "" }
     case "perfRate": { const perf = perfOf(item); return perf?.pickRate != null ? `${perf.pickRate.toFixed(1)}%` : "" }
@@ -505,6 +513,9 @@ function StatusMixBar({ counts, total, tabs, onPick }: { counts: Record<Warehous
 }
 
 export function Warehouse() {
+  const navigate = useNavigate()
+  // 자료실을 못 보는 사용자에게는 링크 대신 숫자만 보인다.
+  const costAccess = useScreenAccess("/cost")
   const perfIndex = usePerformanceIndex()
   perfIndexForCells = perfIndex
   const access = useAuthStore((state) => state.access)
@@ -761,6 +772,7 @@ export function Warehouse() {
       item.construction, item.lastOutbound?.to, item.lastOutbound?.division, item.note,
       item.record?.planner, item.record?.tech?.original?.brand, item.record?.tech?.yarnDetail,
       item.record?.color, item.record?.dyeing, item.record?.dueDate,
+      cellValue(item, "costSheet"),
       ...item.outbound.flatMap((outbound) => [outbound.to, outbound.division]),
     ].some((value) => String(value ?? "").toLocaleLowerCase("ko-KR").includes(query)))
   }, [hiddenLedger, hiddenOnly, scopedLedger, search, tab, unconfirmedOnly])
@@ -824,6 +836,15 @@ export function Warehouse() {
     }
     const direction = sortRule.dir === "asc" ? 1 : -1
     if (sortRule.col.startsWith("perf")) return [...filtered].sort((left, right) => direction * (perfSortValue(left, sortRule.col) - perfSortValue(right, sortRule.col)))
+    if (sortRule.col === "costSheet") return [...filtered].sort((left, right) => {
+      const leftRef = left.record?.tech?.costRef
+      const rightRef = right.record?.tech?.costRef
+      const leftAmount = leftRef?.groupId ? leftRef.netPerYd : undefined
+      const rightAmount = rightRef?.groupId ? rightRef.netPerYd : undefined
+      if (leftAmount == null) return rightAmount == null ? 0 : 1
+      if (rightAmount == null) return -1
+      return direction * (leftAmount - rightAmount)
+    })
     return [...filtered].sort((left, right) =>
       direction * cellValue(left, sortRule.col).localeCompare(cellValue(right, sortRule.col), "ko-KR", { numeric: true }))
   }, [rows, columnFilters, sortRule, tab, teamScope, sequenceStart, fabric1SequenceStart, perfIndex, historyEnteredAt])
@@ -1265,11 +1286,11 @@ export function Warehouse() {
     if (id === "developmentNo") return <TextCell value={cellValue(item, "developmentNo")} mono />
     if (id === "arrangeNo") return <TextCell value={cellValue(item, "arrangeNo")} mono />
     if (id === "flNo") {
-      // 멈춘 행은 번호 대신 상태를 비춘다(2026-10-07 박향근 확정). DD MASTER FL# 칸과 같은 글자다.
+      // 멈춘 행은 번호 대신 상태를 비춘다(2026-10-07 확정). DD MASTER FL# 칸과 같은 글자다.
       // 창고는 보기만 하는 화면이고 수정은 DD에서 한다. 표시 전용이라 원장 값은 빈칸 그대로다.
       // cellRawValue 는 손대지 말 것. 편집 초기값, 복사, 검색, 정렬, 창고팀 엑셀이 거기서 나온다.
       const stopped = item.flNo.trim() || !item.record ? null : stoppedStatusLabel(item.record)
-      // 붉은 글자는 2026-10-07 박향근 확정이다. DD MASTER 와 같은 모양으로 맞춘다.
+      // 붉은 글자는 2026-10-07 확정 사항이다. DD MASTER 와 같은 모양으로 맞춘다.
       if (stopped) return <span title={stopped} className="block truncate text-[var(--destructive)]">{stopped}</span>
       return <TextCell value={item.flNo} mono />
     }
@@ -1305,6 +1326,22 @@ export function Warehouse() {
     if (id === "category") return <TextCell value={cellValue(item, "category")} />
     if (id === "requestDate") return <TextCell value={item.requestDate ? fmtDateMd(item.requestDate) : ""} />
     if (id === "completedAt") return <TextCell value={item.completedAt ? fmtDateMd(item.completedAt) : ""} />
+    // 원가계산서로 가는 링크(R494). 자료실이 같은 groupId 의 최신 버전을 띄운다.
+    // 계산서가 없는 행은 빈칸이다. 다른 값으로 메우지 않는다.
+    if (id === "costSheet") {
+      const ref = item.record?.tech?.costRef
+      if (!ref?.groupId) return <TextCell value="" />
+      const label = cellValue(item, "costSheet")
+      if (costAccess !== "read" && costAccess !== "edit") return <TextCell value={label} />
+      return <button
+        type="button"
+        title={`원가계산서 v${ref.version} · ${new Date(ref.at).toLocaleDateString("ko-KR")} · 클릭하면 자료실에서 열립니다`}
+        onMouseDown={(event) => event.stopPropagation()}
+        onDoubleClick={(event) => event.stopPropagation()}
+        onClick={(event) => { event.stopPropagation(); navigate(`/cost?group=${encodeURIComponent(ref.groupId)}`) }}
+        className="block w-full truncate text-right tabular-nums text-[var(--primary)] underline decoration-dotted underline-offset-2"
+      >{label}</button>
+    }
     if (FABRIC1_ONLY_COLUMNS.has(id)) return <TextCell value={cellValue(item, id)} />
 
     // 대장 값이 기준이다. DD는 대장 칸이 비었을 때만 채운다.

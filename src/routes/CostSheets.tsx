@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Download, Pencil, Printer, Search, Trash2 } from "lucide-react"
 import { Link, useSearchParams } from "react-router-dom"
 
@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useAuthStore, useScreenAccess } from "@/data/auth"
 import { compareCostSheets, costSheetOwnerEmail, deleteCostSheetGroup, isCostSheetStale, latestByGroup, listCostSheets, type CostSheetDoc } from "@/data/cost-sheets"
 import { costSheetFileName, exportCostSheetWorkbook } from "@/data/cost-export"
+import { linkCostSheetDocs } from "@/data/cost-sheet-links"
 import { downloadBlob } from "@/data/dd-export"
 import type { DevRecord, DevTechnical } from "@/data/schema"
 import { useAppStore, writeDevelopmentRecords } from "@/store/useAppStore"
@@ -21,7 +22,7 @@ const LIMIT = 500
 const text = (value: string) => value || "-"
 const dateText = (at: number) => new Date(at).toLocaleDateString("ko-KR")
 const won = (value: number) => value.toLocaleString("ko-KR", { maximumFractionDigits: 0 })
-/** 단가는 소수점 둘째 자리까지 반올림해 보인다(2026-10-21 박향근 지시). */
+/** 단가는 소수점 둘째 자리까지 반올림해 보인다(2026-10-21 지시). */
 const usd = (value: number) => value.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const identity = (record: DevRecord): string => `${record._src.sheet}::${record._src.row}`
 
@@ -43,7 +44,7 @@ function ExcelButton({ doc, label = "엑셀" }: { doc: CostSheetDoc; label?: str
  * 한 건을 A4 모양 그대로 띄우는 팝업(R348).
  * 본문은 인쇄와 같은 `CostSheetBody` 다. 따로 그리면 보이는 것과 종이가 갈린다.
  */
-function SheetViewDialog({ doc, onClose, onPrint }: { doc: CostSheetDoc | null; onClose: () => void; onPrint: (doc: CostSheetDoc) => void }) {
+function SheetViewDialog({ doc, onClose, onPrint }: { doc: CostSheetDoc | null; onClose: () => void; onPrint: () => void }) {
   return <Dialog open={Boolean(doc)} onOpenChange={(open) => { if (!open) onClose() }}>
     <DialogContent className="w-[96vw] max-w-[840px]">
       {doc ? <>
@@ -58,8 +59,11 @@ function SheetViewDialog({ doc, onClose, onPrint }: { doc: CostSheetDoc | null; 
           </div>
         </DialogBody>
         <DialogFooter>
+          <Button asChild size="sm" variant="outline" className="h-6 px-2 text-[11px]">
+            <Link to={`/development/workspace?focus=${encodeURIComponent(doc.rowKey)}`}>DD 행 열기</Link>
+          </Button>
           <ExcelButton doc={doc} />
-          <Button type="button" size="sm" className="h-6 px-2 text-[11px]" onClick={() => onPrint(doc)}><Printer className="size-3" />인쇄 · PDF</Button>
+          <Button type="button" size="sm" className="h-6 px-2 text-[11px]" onClick={onPrint}><Printer className="size-3" />인쇄 · PDF</Button>
         </DialogFooter>
       </> : null}
     </DialogContent>
@@ -70,6 +74,8 @@ export function CostSheets() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [docs, setDocs] = useState<CostSheetDoc[]>([])
   const [search, setSearch] = useState(() => searchParams.get("fl") ?? "")
+  // 창고에서 넘어온 groupId. 목록을 받은 뒤에 그 그룹의 최신 버전을 띄운다.
+  const [initialGroup] = useState(() => searchParams.get("group") ?? "")
   const [staleOnly, setStaleOnly] = useState(false)
   const [selectedGroup, setSelectedGroup] = useState("")
   const [checked, setChecked] = useState<Set<string>>(new Set())
@@ -77,7 +83,7 @@ export function CostSheets() {
   const [afterId, setAfterId] = useState("")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
-  const [viewDoc, setViewDoc] = useState<CostSheetDoc | null>(null)
+  const [viewDoc, setRawViewDoc] = useState<CostSheetDoc | null>(null)
   const [printJob, setPrintJob] = useState<CostSheetDoc[] | null>(null)
   const [editRows, setEditRows] = useState<DevRecord[]>([])
   const [notice, setNotice] = useState("")
@@ -87,10 +93,17 @@ export function CostSheets() {
   const isOwner = useAuthStore((state) => state.isOwner)
   const canEdit = useScreenAccess("/cost") === "edit"
 
-  const showNotice = (message: string) => { setNotice(message); window.setTimeout(() => setNotice(""), 6000) }
+  const noticeTimer = useRef<number>()
+  const showNotice = useCallback((message: string) => {
+    window.clearTimeout(noticeTimer.current)
+    setNotice(message)
+    noticeTimer.current = window.setTimeout(() => setNotice(""), 6000)
+  }, [])
+
+  useEffect(() => () => window.clearTimeout(noticeTimer.current), [])
 
   useEffect(() => {
-    if (searchParams.has("fl")) setSearchParams({}, { replace: true })
+    if (searchParams.has("fl") || searchParams.has("group")) setSearchParams({}, { replace: true })
   }, [searchParams, setSearchParams])
 
   const reload = () => listCostSheets({ limit: LIMIT }).then((items) => {
@@ -100,19 +113,53 @@ export function CostSheets() {
 
   useEffect(() => {
     let live = true
-    void listCostSheets({ limit: LIMIT }).then((items) => {
-      if (!live) return
-      setDocs(items)
-      setSelectedGroup((current) => current || latestByGroup(items)[0]?.groupId || "")
-    }).catch(() => { if (live) setError("원가계산서 목록을 불러오지 못했습니다.") }).finally(() => { if (live) setLoading(false) })
+    const load = async () => {
+      try {
+        const items = await listCostSheets({ limit: LIMIT })
+        if (!live) return
+        const latestDocs = latestByGroup(items)
+        let latest: CostSheetDoc | undefined
+        let allDocs = items
+        if (initialGroup) {
+          try {
+            const groupDocs = await listCostSheets({ groupId: initialGroup })
+            if (!live) return
+            latest = latestByGroup(groupDocs)[0]
+            if (latest) allDocs = [...new Map([...items, ...groupDocs].map((doc) => [doc.id, doc])).values()]
+            else showNotice("이 원단의 원가계산서를 찾지 못했습니다. 지워졌을 수 있습니다.")
+          } catch {
+            if (!live) return
+            showNotice("이 원단의 원가계산서를 불러오지 못했습니다.")
+          }
+        }
+        setDocs(allDocs)
+        if (latest) setRawViewDoc(latest)
+        setSelectedGroup((current) => latest?.groupId || current || latestDocs[0]?.groupId || "")
+      } catch {
+        if (live) setError("원가계산서 목록을 불러오지 못했습니다.")
+      } finally {
+        if (live) setLoading(false)
+      }
+    }
+    // StrictMode의 첫 정리 이후에 실제 조회를 시작한다.
+    queueMicrotask(() => { if (live) void load() })
     return () => { live = false }
-  }, [])
+  }, [initialGroup, showNotice])
+
+  const linkedDocs = useMemo(() => linkCostSheetDocs(docs, records), [docs, records])
+  const linkedById = useMemo(() => new Map(linkedDocs.map((doc) => [doc.id, doc])), [linkedDocs])
+  const rawById = useMemo(() => new Map(docs.map((doc) => [doc.id, doc])), [docs])
+  const toRawDoc = (doc: CostSheetDoc) => rawById.get(doc.id) ?? doc
+  const toLinkedDoc = (doc: CostSheetDoc) => linkedById.get(doc.id) ?? linkCostSheetDocs([doc], records)[0]
+  const setViewDoc = (doc: CostSheetDoc) => setRawViewDoc(toRawDoc(doc))
+  const closePrint = useCallback(() => setPrintJob(null), [])
 
   const rows = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("ko-KR")
-    return latestByGroup(docs).filter((doc) => !staleOnly || isCostSheetStale(doc)).filter((doc) => !query || [doc.flNo, doc.styleNo, doc.project, doc.buyer, doc.owner, doc.construction].some((value) => value.toLocaleLowerCase("ko-KR").includes(query)))
-  }, [docs, search, staleOnly])
-  const versions = useMemo(() => docs.filter((doc) => doc.groupId === selectedGroup).sort((a, b) => b.version - a.version || b.at - a.at), [docs, selectedGroup])
+    return latestByGroup(linkedDocs).filter((doc) => !staleOnly || isCostSheetStale(doc)).filter((doc) => !query || [doc.flNo, doc.styleNo, doc.project, doc.buyer, doc.owner, doc.construction].some((value) => value.toLocaleLowerCase("ko-KR").includes(query)))
+  }, [linkedDocs, search, staleOnly])
+  const rawVersions = useMemo(() => docs.filter((doc) => doc.groupId === selectedGroup).sort((a, b) => b.version - a.version || b.at - a.at), [docs, selectedGroup])
+  const versions = rawVersions.map(toLinkedDoc)
 
   // 목록이 걸러지면 화면에 없는 줄의 체크를 들고 있지 않는다. 안 보이는 건이 삭제·출력에 섞인다.
   useEffect(() => {
@@ -124,9 +171,9 @@ export function CostSheets() {
   }, [rows])
 
   useEffect(() => {
-    setAfterId(versions[0]?.id ?? "")
-    setBeforeId(versions[1]?.id ?? "")
-  }, [selectedGroup, versions])
+    setAfterId(rawVersions[0]?.id ?? "")
+    setBeforeId(rawVersions[1]?.id ?? "")
+  }, [rawVersions])
 
   const before = versions.find((doc) => doc.id === beforeId)
   const after = versions.find((doc) => doc.id === afterId)
@@ -190,7 +237,7 @@ export function CostSheets() {
         </div>
         <div className="flex items-center gap-2">
           <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-[11px]" disabled={checkedDocs.length !== 1 || !canEdit} onClick={editSelected}><Pencil className="size-3" />수정</Button>
-          <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-[11px]" disabled={!checkedDocs.length} onClick={() => setPrintJob(checkedDocs)}><Printer className="size-3" />출력</Button>
+          <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-[11px]" disabled={!checkedDocs.length} onClick={() => setPrintJob(checkedDocs.map(toRawDoc))}><Printer className="size-3" />출력</Button>
           <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-[11px] text-[var(--destructive)]" disabled={!checkedDocs.length || busy || !isOwner} onClick={() => void deleteSelected()}><Trash2 className="size-3" />삭제</Button>
           <label className="ml-1 flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)]"><input type="checkbox" checked={staleOnly} onChange={(event) => setStaleOnly(event.target.checked)} />경과 건만</label>
         </div>
@@ -203,7 +250,7 @@ export function CostSheets() {
         {loading ? <TableRow><TableCell colSpan={13} className="h-28 text-center text-[var(--muted-foreground)]">불러오는 중…</TableCell></TableRow> : error ? <TableRow><TableCell colSpan={13} className="h-28 text-center text-[var(--destructive)]">{error}</TableCell></TableRow> : rows.length ? rows.map((doc) => {
           const staleDays = Math.floor((Date.now() - doc.at) / 86_400_000)
           // 한 번 클릭은 아래 버전 내역만 바꾸고, 두 번 클릭해야 계산서 팝업이 뜬다
-          // (2026-10-21 박향근 지시). 한 번에 팝업이 뜨면 버전 비교를 보려고 줄을 고를 수가 없다.
+          // (2026-10-21 지시). 한 번에 팝업이 뜨면 버전 비교를 보려고 줄을 고를 수가 없다.
           return <TableRow key={doc.id} className={`cursor-pointer hover:bg-teal-500/[0.06] ${selectedGroup === doc.groupId ? "bg-teal-500/10" : ""}`} onClick={() => setSelectedGroup(doc.groupId)} onDoubleClick={() => { setSelectedGroup(doc.groupId); setViewDoc(doc) }}>
             <TableCell onClick={(event) => event.stopPropagation()}><input type="checkbox" aria-label={`${doc.flNo || doc.styleNo} 선택`} checked={checked.has(doc.groupId)} onChange={() => toggle(doc.groupId)} /></TableCell>
             <TableCell className="font-mono">{text(doc.flNo)}</TableCell>
@@ -224,8 +271,8 @@ export function CostSheets() {
       </CardContent>
     </Card> : null}
 
-    <SheetViewDialog doc={viewDoc} onClose={() => setViewDoc(null)} onPrint={(doc) => { setViewDoc(null); setPrintJob([doc]) }} />
+    <SheetViewDialog doc={viewDoc ? toLinkedDoc(viewDoc) : null} onClose={() => setRawViewDoc(null)} onPrint={() => { setRawViewDoc(null); if (viewDoc) setPrintJob([viewDoc]) }} />
     <CostSheetDialog open={editRows.length > 0} onOpenChange={(open) => { if (!open) { setEditRows([]); void reload() } }} rows={editRows} canEdit={canEdit} onSaved={(rowKey, ref) => void applyCostRef(rowKey, ref)} />
-    {printJob?.length ? <CostSheetPrintDeck docs={printJob} onDone={() => setPrintJob(null)} /> : null}
+    {printJob?.length ? <CostSheetPrintDeck docs={printJob.map(toLinkedDoc)} onDone={closePrint} /> : null}
   </section>
 }

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from "react"
 import { Download, Plus, Printer, Save, Trash2, TriangleAlert } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 
 import { CostSheetPrintSheet } from "@/components/dd/CostSheetPrintSheet"
 import { Button } from "@/components/ui/button"
@@ -113,6 +114,7 @@ function defaultInput(row: DevRecord, yarns: CostYarnLine[]): CostInput {
 }
 
 export function CostSheetDialog({ open, onOpenChange, rows, canEdit, onSaved, storageNoFor }: CostSheetDialogProps) {
+  const navigate = useNavigate()
   const [active, setActive] = useState(0)
   const [input, setInput] = useState<CostInput | null>(null)
   const [note, setNote] = useState("")
@@ -262,7 +264,7 @@ export function CostSheetDialog({ open, onOpenChange, rows, canEdit, onSaved, st
   const closeDialog = () => { setPrinting(false); setConfirmNewVersion(false); onOpenChange(false) }
   const field = "h-8 px-2 text-xs"
   return <Dialog open={open} onOpenChange={(next) => { if (!next) { if (!saving) closeDialog() } else if (!saving) onOpenChange(next) }}>
-    <DialogContent className="flex max-h-[92vh] w-[96vw] max-w-none flex-col xl:w-[900px]">
+    <DialogContent className="flex h-[92vh] max-h-[92vh] w-[96vw] max-w-none flex-col xl:w-[900px]">
       <DialogHeader>
         <div className="flex flex-wrap items-center gap-2 pr-8"><DialogTitle className="flex flex-wrap items-baseline gap-2"><span className="text-[10px] font-normal tracking-[0.18em] text-[var(--muted-foreground)]">사전 원가계산서</span><span>{row.flNo?.trim() || "FL 미등록"}</span>{storageNo ? <span className="text-xs font-normal text-[var(--muted-foreground)]">R&amp;D No. {storageNo}</span> : null}{groupOwner ? <span className="text-xs font-normal text-[var(--muted-foreground)]">주인 {groupOwner}</span> : null}</DialogTitle>
           {current && isCostSheetStale(current) ? <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-300">계산일이 {Math.floor((Date.now() - current.at) / 86400000)}일 지났습니다</span> : null}
@@ -334,7 +336,7 @@ export function CostSheetDialog({ open, onOpenChange, rows, canEdit, onSaved, st
           <div><Label className="text-[11px]">메모</Label><textarea disabled={!canEdit} value={note} onChange={(event) => setNote(event.target.value)} rows={2} className="mt-1 w-full rounded border border-[var(--input)] bg-transparent px-3 py-2 text-sm disabled:opacity-50" /></div>
         </section>
       </DialogBody>
-      <DialogFooter>{confirmNewVersion ? <span className="mr-auto text-xs text-[var(--warning)]">{groupOwner}이(가) 만든 계산서입니다. 새 버전을 올리면 DD 행의 원가 표시가 바뀝니다. 버튼을 한 번 더 누르면 저장합니다.</span> : null}<span role="alert" className="mr-auto text-xs text-[var(--destructive)]">{error}</span><Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void saveExcel()}><Download className="size-4" />엑셀</Button><Button type="button" size="sm" variant="outline" onClick={() => setPrinting(true)}><Printer className="size-4" />인쇄</Button><Button type="button" size="sm" variant="outline" onClick={closeDialog}>닫기</Button>{current ? <Button type="button" size="sm" variant="outline" disabled={!canEdit || !canOverwrite || saving || !ratioValid} title={!canOverwrite ? `v${current.version}은 ${current.by || "다른 사람"}이 만든 버전이라 고칠 수 없습니다. 새 버전으로 저장해 주세요.` : undefined} onClick={() => void overwrite()}><Save className="size-4" />이 버전 고치기</Button> : null}<Button type="button" size="sm" disabled={!canEdit || saving || !ratioValid} onClick={() => void saveNew()}><Save className="size-4" />{confirmNewVersion ? "확인, 새 버전 저장" : current ? "새 버전으로 저장" : "저장"}</Button></DialogFooter>
+      <DialogFooter>{confirmNewVersion ? <span className="mr-auto text-xs text-[var(--warning)]">{groupOwner}이(가) 만든 계산서입니다. 새 버전을 올리면 DD 행의 원가 표시가 바뀝니다. 버튼을 한 번 더 누르면 저장합니다.</span> : null}<span role="alert" className="mr-auto text-xs text-[var(--destructive)]">{error}</span><Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void saveExcel()}><Download className="size-4" />엑셀</Button><Button type="button" size="sm" variant="outline" onClick={() => setPrinting(true)}><Printer className="size-4" />인쇄</Button><Button type="button" size="sm" variant="outline" onClick={() => { closeDialog(); navigate(`/development/workspace?focus=${encodeURIComponent(rowKeyOf(row))}`) }}>DD 행 열기</Button><Button type="button" size="sm" variant="outline" onClick={closeDialog}>닫기</Button>{current ? <Button type="button" size="sm" variant="outline" disabled={!canEdit || !canOverwrite || saving || !ratioValid} title={!canOverwrite ? `v${current.version}은 ${current.by || "다른 사람"}이 만든 버전이라 고칠 수 없습니다. 새 버전으로 저장해 주세요.` : undefined} onClick={() => void overwrite()}><Save className="size-4" />이 버전 고치기</Button> : null}<Button type="button" size="sm" disabled={!canEdit || saving || !ratioValid} onClick={() => void saveNew()}><Save className="size-4" />{confirmNewVersion ? "확인, 새 버전 저장" : current ? "새 버전으로 저장" : "저장"}</Button></DialogFooter>
       {printing ? <CostSheetPrintSheet doc={outputDoc()} onDone={() => setPrinting(false)} /> : null}
     </DialogContent>
   </Dialog>

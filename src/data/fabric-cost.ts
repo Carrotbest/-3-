@@ -76,16 +76,16 @@ export interface FabricCostSheet {
   calculatedBy?: string
 }
 
-const AREA_FACTOR = 1.3935
-const KG_PER_BALE = 181.44
-const LB_PER_KG = 2.2046
+export const AREA_FACTOR = 1.3935
+export const KG_PER_BALE = 181.44
+export const LB_PER_KG = 2.2046
 
 function round(value: number, digits = 0): number {
   const scale = 10 ** digits
   return Math.round((value + Number.EPSILON) * scale) / scale
 }
 
-function yarnPricePerKg(price: number, unit: YarnPriceUnit, fxRate: number): number {
+export function yarnPricePerKg(price: number, unit: YarnPriceUnit, fxRate: number): number {
   switch (unit) {
     case "USD/kg": return price
     case "USD/lb": return price * LB_PER_KG
@@ -94,7 +94,7 @@ function yarnPricePerKg(price: number, unit: YarnPriceUnit, fxRate: number): num
   }
 }
 
-function feeRatePerKg(rate: number, unit: FeeUnit, fxRate: number, grPerYd: number): number {
+export function feeRatePerKg(rate: number, unit: FeeUnit, fxRate: number, grPerYd: number): number {
   switch (unit) {
     case "KRW/kg": return fxRate > 0 ? rate / fxRate : 0
     case "KRW/yd": return fxRate > 0 && grPerYd > 0 ? rate / fxRate / grPerYd * 1000 : 0
