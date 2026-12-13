@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-12T10:50:00+00:00",
+"generated_at": "2026-12-13T08:56:00+00:00",
 "cards": [
 {
 "metric": "buyer_revenue_anf",
@@ -4141,6 +4141,13 @@
 ],
 "target": [
 {
+"d": "2026-12-10",
+"t": "Target, 인기 Netflix 시리즈에서 영감을 받은 독점 의류 컬렉션 출시",
+"o": "Target to launch exclusive apparel collection inspired by hit Netflix series",
+"u": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPYzdIOWlJNEN2aThRNE1ZRXhIOFNObUtXNk9wVGc0cnF1SVRZN3dEb3lKTHE4OC1wd1VPbDVPeG1aaWhNQXo5emZwZ2ZmM2JaS2dWUDRUcDJzSFpYSEVDaXhpYXEwMzhDbHNhbFFtYjNNdnNUQ2ZJY1pLcGdqZ3VQTHVWQ19tdDJRcDJpZS1iUGJJS1pFaG0yV25obmk?oc=5",
+"m": "바이어 · Target"
+},
+{
 "d": "2026-12-08",
 "t": "Target(TGT) 임원인 브라이언 코넬(Brian Cornell)은 두 번의 25,000주 매각 이후 또 다른 주식 매각을 계획하고 있습니다.",
 "o": "Target (TGT) officer Brian Cornell plans another stock sale after two 25,000-share sales.",
@@ -4188,13 +4195,6 @@
 "o": "UNIQLO India Builds Local Sourcing Base, Eyes 30% Target Under FDI Norms",
 "u": "https://apparelresources.com/business-news/retail/uniqlo-india-builds-local-sourcing-base-eyes-30-target-fdi-norms/",
 "m": "Apparel Resources"
-},
-{
-"d": "2026-11-25",
-"t": "Target, 3분기 매출 증가로 의류 감소를 상쇄하면서 FY26 가이던스 상향",
-"o": "Target raises FY26 guidance as Q3 sales growth offsets apparel decline",
-"u": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBXWXp5dGxqVzVkbTQzWWlISGszd21vWm9MYUpSMUtyVFNLRHpsWElQMUgzcEU5dTZIbVJwMDFIbVBfNVc3SkRaeGFiSWszZFVWOVJMSWRVMWxXTUFkaFZTNVlodVk?oc=5",
-"m": "Just Style"
 }
 ],
 "amazon": [
@@ -4374,9 +4374,23 @@
 "nike": [
 {
 "d": "2026-12-12",
+"t": "Nike 수입 2026년 12월 17일",
+"o": "Nike earnings December 17 2026",
+"u": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5kNFVaQ1VQMnFrS2dRSW00eklSSTBYNjdNWXd3ZEstamZuLTdzVmVSQVRRczkyN20tOEF2YjJLYXJWZ0Y3MFhacHJwd2dIYktrVzdYZXBOb0JERTVnYjBhc3RZUlNnN1pUWFpDY2VOaw?oc=5",
+"m": "바이어 · Nike"
+},
+{
+"d": "2026-12-12",
 "t": "수익 미리보기: Nike, 12월 17일 시판 후 재무 결과 보고 예정",
 "o": "Earnings Preview: Nike to Report Financial Results Post-market on December 17",
 "u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPN0Zyb2VuNU5QTmJyRHNrZkZUSUVySXNNSlZwZDR4Z0tEWFBtaGJ3UEpKN1VlZ1RlcE5vVlVKZ1gyT1ZOd0Y5V3FCV2lxLTd0ZnFod1lFdHU4Qk1MbTBQME1Xb0NwczkwNkpQSXNjOUxXRXZQYy1OWjQzQ181Y0ROWmVZTFR5dUEzeEtiY0N0TE84UEQ0MTRuTkt1aTNMUWYxUzhfT2g0OU1LN0lt?oc=5",
+"m": "바이어 · Nike"
+},
+{
+"d": "2026-12-12",
+"t": "Nike, Oracle 및 Micron은 12월 14일부터 혼잡한 실적 주간 헤드라인을 장식합니다.",
+"o": "Nike, Oracle and Micron headline a crowded earnings week starting December 14",
+"u": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOX1RNV2hqYVhWcTJHeURKbFVha2lKY3JReGg4VXpLYXRDbjdBMnlKVlhUdFhCY1NLaEhwTjFXMnoxOTlXWmlZYmkzSmhkanR2amZCWWFJT3ZNTHBIUTdEa0V2SENnVDZBY0hkenpqX0ZudzBFYW0temJJVm9xakV4bUhCSVRaSWhuNU5hUmYtcFNYRC1TQ3JVWXRIQkwtb2QxTkxJZDRVaw?oc=5",
 "m": "바이어 · Nike"
 },
 {
@@ -4402,30 +4416,16 @@
 },
 {
 "d": "2026-12-10",
+"t": "Nike(NKE)가 다음 수익 보고서에서 다시 추정치를 상회할 예정인가요?",
+"o": "Will Nike (NKE) Beat Estimates Again in Its Next Earnings Report?",
+"u": "https://news.google.com/rss/articles/CBMimgFBVV95cUxORkxTYVJ5WUdNUXdlem9VajF6LTVrY2VXMmRaVWtNd2RHMnlnUWNCZndYTkE1NnJhRUZkeTFWbzVPN1lPazNodUhIWG5DbjZzUHN5SzJTYjJfYVkzRkhQa3V6UHBnWkZObHRxZzgwX2tTU3BxVnhxajdWRlNVcmxWRHp5WkMyOTJGclNQaFJRbGFSUzFHYjlsSDVn?oc=5",
+"m": "바이어 · Nike"
+},
+{
+"d": "2026-12-10",
 "t": "Nike 옵션은 12월 17일 실적 전후로 8.1%의 주가 변동을 나타냅니다.",
 "o": "Nike options signal 8.1% stock move around Dec. 17 earnings",
 "u": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQSERBQ3pzbFJEeHVjMmhuTG9NQXl5YVBzYnhZWFFtNFFsbmpsRnktU2JIWkhzQXRUYjFia0llVGFvMUM3eXNVQWlWam1mTmZXb0xieVBZdU1ESzhGOVJDQWhvUnFYaEZYLXlRbzlVeVZzaEJFWWU5aFBJWnNOWDhaZWZ2UkJtZWNUX2hUNHIwSnJicy1EeDZkVm5WVEliRGJTSjZ2c0x3dTliVzlJT28xM0lBOTNQdDZrLUE?oc=5",
-"m": "바이어 · Nike"
-},
-{
-"d": "2026-12-10",
-"t": "SMU, Nike 의류 거래 연장, 'Nike 101' 학부 수업 공개",
-"o": "SMU to extend Nike apparel deal, unveil ‘Nike 101′ undergrad class",
-"u": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOTnZhaFIxcXNYa2tJRC1acFpOLWN0Sjl0MTV1QWIzX3lWQ2Znb1dnemdWNHRRTGQyRkFTLVNEMlVfSXJmSjR2UThncHgyOEFxX1RXVEE1TUlQeGE0NXBnRGxfc1FUbEtRVHU5Q3Y3bmN4dEJsQUhLd3lHU1hqOEdOcG54VTJfQ24xQndqdEoyY2haWWV4cTBMYjZTdGhsc0FCZEZ3MU94V1VEQUt4T09tUWdIYkhURDEzQjg5c19QUQ?oc=5",
-"m": "바이어 · Nike"
-},
-{
-"d": "2026-12-10",
-"t": "SMU, Nike 의류 거래 연장",
-"o": "SMU extends Nike apparel deal",
-"u": "https://news.google.com/rss/articles/CBMijgFBVV95cUxORmNfUURqM1AyeHhzb3dQcXNUMi1LcVIyVUFsZDdqTlZtU3UtamRuM1Z5U0g3UHA1Q1otNkIxZ0k1QTdvM2Frc0dGS2pjdG5QUjlKbzVHUS1PNzdhaDh6NTRrS3kzcF95VW80X1AtWEtLZUk5Q3NGbVhwYXhWWXJESmRPbExhUHVTblNYRjdB?oc=5",
-"m": "바이어 · Nike"
-},
-{
-"d": "2026-12-09",
-"t": "SMU, Nike를 학교 공식 의류 공급업체로 5년 연장 발표",
-"o": "SMU to announce five-year extension with Nike as official apparel provider for school",
-"u": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOZnQ2azlfekFoSk90QXAtNkhEYzRJc1F2WWwwbU1lNWgzNzhzZmY2Q3BaSDdiZ1JDY2Vfbm1ZMWYzaXg0Z2pxN3c0aGJ5UXBqVkRxUTZqdTAwRXNpNnZWM3ZuNlZieFF3UkNpVWJxbWo1N3RwRTBuZU0yUlEzMDZnS01KRnBaQnNhNzJnYTZDOUhxRFRuWnBYME5QU04zbE9FZlY2aHhSMERSUzU3bWtvbnZqaWk?oc=5",
 "m": "바이어 · Nike"
 }
 ],
@@ -4865,6 +4865,13 @@
 "m": "바이어 · Duluth Trading"
 },
 {
+"d": "2026-12-10",
+"t": "Duluth Holdings Inc., 2026년 3분기 재무 결과 발표",
+"o": "Duluth Holdings Inc. Announces Third Quarter 2026 Financial Results",
+"u": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQZ21NUmFMZ0Y5V0xlRHZ0R0RqNV9TLUd6TFBXS0xad1dsT01fZk1faTNUODR3SEZEM3B2SVBDQlJ0aTdBY0VqRXQ3aEJZckNEelBTanFfNnc5SU91N3A0Z0Rzd2h5SlJack1WVHVTQTJDNWoxRGtoQUxmd1NxUkJyWDlsVENSNXJQQlU0d29LaGdVQU1fV3NOenVpMnVWVFJ3TjBYWmFUdkhfNThjb3Zob0lWZEt6SGRIZjNXVlJ1TmtSUFgxWWNZdlZ0SEdXb1hYX2Z1Rw?oc=5",
+"m": "바이어 · Duluth Trading"
+},
+{
 "d": "2026-11-26",
 "t": "덜루스 2027년 3분기 수익 날짜 및 추정치",
 "o": "Duluth Q3 2027 Earnings Date and Estimates",
@@ -4883,13 +4890,6 @@
 "t": "Duluth Trading Company, 2026년 3분기 실적 컨퍼런스콜 및 웹캐스트 발표",
 "o": "Duluth Trading Company Announces Third Quarter 2026 Earnings Conference Call and Webcast",
 "u": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOMnJhTU9CcC1JME1iOWlTa3BYMEI3aFpUYWlIRmx1TkthM25FVkp3eXVaQ1N4TFF2ZW9fQk13YjFsZW04cEtLTEplZzExRUZ2cDR2aTBuaXJrNjhDNk9JUTdmdEpIMFg3dmlrazlWcWhJazhncm9CWnZCWlFPcUlIY0FtQ3JXXy1UY3JEeFVyckJHUXFkVlBGQm5jWTM3TzlIbWlXZFBFTlFCbkFDNnNDMGMzV2NiRmZpd3ZSZy1n?oc=5",
-"m": "바이어 · Duluth Trading"
-},
-{
-"d": "2026-10-19",
-"t": "WD-40® 브랜드와 Duluth Trading Company, 한정판 의류 및 액세서리 컬렉션을 위해 협력",
-"o": "WD-40® Brand and Duluth Trading Company Team Up for Limited-Edition Apparel and Accessories Collection",
-"u": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNTDY4YTJ3eXRPV09JeDhPSUR5SldCWnNoX3dqQ1ZyMWR0cGlqSTExWk5LMmZiV3pqR29lOVN0OER5cTltWlFKbjFaRVoxc3oyRnV0ZFdHSmluNkVaLXB6YmJqUV8zRHBybDF0YjQzTWlvVVNYUHh6RFYwN25nc2lkeE1sMnU4bUttSnU5bTYxZmtDWHpYeWhkSTFiNkZaTXhWSTNKbEQwYWpJNFFRQVA3TmNxOWxxT0xBSU9Halk2WUM5RjFsS1dRTXpOaF9IQQ?oc=5",
 "m": "바이어 · Duluth Trading"
 }
 ]

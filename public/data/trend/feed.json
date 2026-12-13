@@ -1,23 +1,23 @@
 {
-"generated_at": "2026-12-12T10:50:00+00:00",
+"generated_at": "2026-12-13T08:56:00+00:00",
 "window_days": 120,
 "total": 1500,
 "translated": 1500,
-"filtered_out": 8401,
+"filtered_out": 8400,
 "intake": {
 "source_total": 24,
 "days": {
 "7": {
 "sources": 22,
-"scanned": 533,
-"kept": 215,
-"material": 155
+"scanned": 514,
+"kept": 210,
+"material": 150
 },
 "30": {
 "sources": 22,
-"scanned": 2682,
-"kept": 1022,
-"material": 736
+"scanned": 2576,
+"kept": 984,
+"material": 706
 }
 }
 },
@@ -25,41 +25,41 @@
 "categories": [
 {
 "key": "RETAIL",
-"n": 409
+"n": 408
 },
 {
 "key": "MATERIAL",
-"n": 394
+"n": 395
 },
 {
 "key": "FABRIC",
-"n": 262
+"n": 261
 },
 {
 "key": "ETC",
-"n": 201
+"n": 202
 },
 {
 "key": "CHEMICAL",
-"n": 151
+"n": 150
 },
 {
 "key": "YARN",
-"n": 83
+"n": 84
 }
 ],
 "sources": [
 {
 "key": "한국섬유신문",
-"n": 438
+"n": 436
 },
 {
 "key": "Fibre2Fashion",
-"n": 235
+"n": 238
 },
 {
 "key": "Textile Focus",
-"n": 125
+"n": 126
 },
 {
 "key": "국제섬유신문",
@@ -67,15 +67,15 @@
 },
 {
 "key": "Ecotextile News",
-"n": 106
+"n": 105
 },
 {
 "key": "Textile Today",
-"n": 98
+"n": 99
 },
 {
 "key": "Innovation in Textiles",
-"n": 90
+"n": 89
 },
 {
 "key": "Indian Textile Magazine",
@@ -87,7 +87,7 @@
 },
 {
 "key": "주제검색 · 신소재",
-"n": 44
+"n": 43
 },
 {
 "key": "Textile World",
@@ -95,7 +95,7 @@
 },
 {
 "key": "주제검색 · 국내소재",
-"n": 30
+"n": 31
 },
 {
 "key": "Apparel Resources",
@@ -118,12 +118,12 @@
 "n": 3
 },
 {
-"key": "Just Style",
+"key": "The Interline",
 "n": 2
 },
 {
-"key": "The Interline",
-"n": 2
+"key": "Just Style",
+"n": 1
 }
 ],
 "tags": [
@@ -133,11 +133,11 @@
 },
 {
 "key": "방글라데시",
-"n": 87
+"n": 88
 },
 {
 "key": "리사이클",
-"n": 54
+"n": 52
 },
 {
 "key": "제직",
@@ -145,15 +145,15 @@
 },
 {
 "key": "데님",
-"n": 44
-},
-{
-"key": "부직포",
-"n": 31
+"n": 43
 },
 {
 "key": "보온",
 "n": 31
+},
+{
+"key": "부직포",
+"n": 30
 },
 {
 "key": "바이오소재",
@@ -161,7 +161,7 @@
 },
 {
 "key": "나일론",
-"n": 24
+"n": 25
 },
 {
 "key": "탄소",
@@ -173,7 +173,7 @@
 },
 {
 "key": "울",
-"n": 17
+"n": 18
 },
 {
 "key": "스판덱스",
@@ -189,7 +189,7 @@
 },
 {
 "key": "관세",
-"n": 15
+"n": 14
 },
 {
 "key": "경편",
@@ -232,7 +232,7 @@
 "n": 8
 },
 {
-"key": "코팅라미",
+"key": "ZDHC",
 "n": 7
 },
 {
@@ -244,7 +244,7 @@
 "n": 6
 },
 {
-"key": "ZDHC",
+"key": "코팅라미",
 "n": 6
 },
 {
@@ -280,11 +280,11 @@
 "n": 4
 },
 {
-"key": "케미컬리사이클",
+"key": "면가",
 "n": 3
 },
 {
-"key": "스트레치",
+"key": "케미컬리사이클",
 "n": 3
 }
 ],
@@ -322,18 +322,6 @@
 ]
 },
 "daily": [
-{
-"date": "2026-11-13",
-"total": 34,
-"by": {
-"MATERIAL": 13,
-"FABRIC": 3,
-"RETAIL": 11,
-"ETC": 4,
-"CHEMICAL": 2,
-"YARN": 1
-}
-},
 {
 "date": "2026-11-14",
 "total": 9,
@@ -606,9 +594,9 @@
 },
 {
 "date": "2026-12-08",
-"total": 41,
+"total": 42,
 "by": {
-"YARN": 2,
+"YARN": 3,
 "RETAIL": 15,
 "MATERIAL": 7,
 "FABRIC": 6,
@@ -630,9 +618,9 @@
 },
 {
 "date": "2026-12-10",
-"total": 26,
+"total": 29,
 "by": {
-"MATERIAL": 5,
+"MATERIAL": 8,
 "ETC": 4,
 "RETAIL": 10,
 "FABRIC": 4,
@@ -641,9 +629,9 @@
 },
 {
 "date": "2026-12-11",
-"total": 26,
+"total": 28,
 "by": {
-"MATERIAL": 3,
+"MATERIAL": 5,
 "ETC": 6,
 "RETAIL": 11,
 "YARN": 3,
@@ -660,6 +648,14 @@
 "FABRIC": 3,
 "YARN": 2
 }
+},
+{
+"date": "2026-12-13",
+"total": 3,
+"by": {
+"ETC": 2,
+"CHEMICAL": 1
+}
 }
 ],
 "momentum": [
@@ -667,8 +663,8 @@
 "tag": "방글라데시",
 "label_en": "bangladesh",
 "recent": 55,
-"prior": 32,
-"delta": 23,
+"prior": 33,
+"delta": 22,
 "weeks": [
 0,
 0,
@@ -681,7 +677,7 @@
 19,
 11,
 15,
-9
+10
 ]
 },
 {
@@ -709,15 +705,15 @@
 "tag": "데님",
 "label_en": "denim",
 "recent": 27,
-"prior": 17,
-"delta": 10,
+"prior": 16,
+"delta": 11,
 "weeks": [
 0,
 0,
 0,
 0,
 0,
-5,
+4,
 7,
 5,
 10,
@@ -790,32 +786,32 @@
 ]
 },
 {
-"tag": "렌징",
-"label_en": "lenzing",
-"recent": 9,
-"prior": 3,
-"delta": 6,
+"tag": "PFAS",
+"label_en": "pfas",
+"recent": 10,
+"prior": 5,
+"delta": 5,
 "weeks": [
 0,
 0,
 0,
 0,
 0,
-0,
+2,
 1,
-3,
 2,
 3,
-1,
-2
+3,
+3,
+1
 ]
 },
 {
-"tag": "추적성",
-"label_en": "traceability",
-"recent": 9,
-"prior": 3,
-"delta": 6,
+"tag": "BCI코튼",
+"label_en": "better cotton",
+"recent": 5,
+"prior": 0,
+"delta": 5,
 "weeks": [
 0,
 0,
@@ -824,11 +820,11 @@
 0,
 0,
 0,
-4,
-3,
 0,
-2,
-3
+1,
+1,
+1,
+2
 ]
 },
 {
@@ -980,6 +976,73 @@
 ],
 "articles": [
 {
+"id": "bfae5fc70825f460",
+"d": "2026-12-13",
+"t": "정책에서 전력까지: Bangladesh의 재생 에너지 부문 발전을 위한 BSREA의 주요 이니셔티브",
+"o": "From Policy to Power: BSREA’s Key Initiative in Advancing Bangladesh’s Renewable Energy Sector",
+"u": "https://textilefocus.com/from-policy-to-power-bsreas-key-initiative-in-advancing-bangladeshs-renewable-energy-sector/",
+"s": "On November 12, 2026, at the ICCB in Dhaka, the BSREA organized a seminar titled “From Policy to Power: Overcoming Regulatory Barriers to Bangladesh’s Renewable Energy Transition” during the 28th Power Series of Exhibitions. Policymakers, entrepreneurs, banking sector representatives, and experts fr",
+"c": "ETC",
+"x": "On November 12, 2026, at the ICCB in Dhaka, the BSREA organized a seminar titled “From Policy to Power: Overcoming Regulatory Barriers to Bangladesh’s Renewable Energy Transition” during the 28th Power Series of Exhibitions. Policymakers, entrepreneurs, banking sector representatives, and experts from the country’s renewable energy sector gathered for the event. The main objective was to identify existing policy and regulatory barriers and to find effective ways to accelerate the development of the renewable energy sector. In his welcome speech, BSREA President Mostafa Al Mahmud highlighted renewable energy’s importance to national energy security, economic stability, and sustainable development. He emphasized the need for coordinated initiatives among government agencies, private entrepreneurs, and financial institutions. The keynote paper was presented by Md. Mukit Alam Khan of Utility Business Development at Huawei Digital Power. He highlighted the need for the new solar ordinance and related policies, Battery Energy Storage Systems (BESS), smart energy management, and grid integration. The panel discussion titled “The New Solar Ordinance and Beyond” was moderated by BSREA Director Imran Chowdhury. Panelists included: Barrister Redwan Hossain, MD, New Nation Solar Limited — Policy consistency and resolving legal complexities. Tashmim Muntazir Chowdhury, BRAC Bank — Prospects of green bonds and long-term green financing. Md. Nahiduzzaman, Joules Power Limited — Land acquisition, approval processes, and project implementation barriers. Rubia Binta Mustafiz, KfW — International experiences and potential action items for the development of the renewable energy sector. Dr. Ashraful Alam, Member and Joint Secretary of the Sustainable and Renewable Energy Development Author",
+"i": "https://textilefocus.com/wp-content/uploads/2026/12/CEMS.jpeg",
+"g": [
+"방글라데시"
+],
+"m": "Textile Focus",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Focus"
+]
+},
+{
+"id": "3087be8202e593f7",
+"d": "2026-12-13",
+"t": "ZDHC, 섬유 제품 안전성 강화를 위해 프로그레시브 화학 제품 출시",
+"o": "ZDHC launches Progressive chemical tier to strengthen textile product safety",
+"u": "https://textiletoday.com.bd/zdhc-launches-progressive-chemical-tier-to-strengthen-textile-product-safety",
+"s": "The ZDHC Foundation has launched the Progressive Level of its Chemicals to Zero (CtZ) framework. This new tier evaluates how textile chemical formulations affect finished products, moving beyond input...",
+"c": "CHEMICAL",
+"x": "The ZDHC Foundation has launched the Progressive Level of its Chemicals to Zero (CtZ) framework. This new tier evaluates how textile chemical formulations affect finished products, moving beyond input-only screening to reduce the risk of restricted substances reaching final garments. Figure: ZDHC launches Progressive chemical tier to strengthen textile product safety.Courtesy: Collected While the existing Foundational Level checks if chemicals meet the ZDHC Manufacturing Restricted Substances List (MRSL), MRSL compliance alone does not always guarantee that finished goods will pass brand Restricted Substances Lists (RSLs). Chemical reactions, heat curing, or fiber interactions during production can still leave restricted residues on fabric. Chemicals to Zero Progressive (CtZ-P) closes this gap by assessing finished-product risks before chemicals enter the factory. Under CtZ-P, qualified chemical experts use a Risk Evaluation Grid (REG) to identify high-risk substance groups. They analyze two scenarios: Linear Correlation (S1), which tracks substances that transfer directly onto fabric, and Non-Linear Correlation (S2), which evaluates substances formed through chemical reactions or heat during processing. Experts also review Safety Data Sheets (SDS), Technical Data Sheets (TDS), formulation details, and test reports to decide if extra laboratory testing is needed. The framework also enforces stricter rules for chemical manufacturers and Certification Bodies (CBs). Formulators must maintain tight quality and formulation controls, while assessors must pass mandatory ZDHC training and exams. Approved CBs will conduct ongoing market surveillance, risk-based sampling, and record audits, and ZDHC can require corrective actions if compliance issues arise. For chemical suppliers",
+"i": "/storage/uploads/2026/12/zdhclaunchesprogre_17971339226846.png",
+"g": [
+"ZDHC"
+],
+"m": "Textile Today",
+"r": "해외",
+"v": 9,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Today"
+]
+},
+{
+"id": "06aa4c5a45ebfb2d",
+"d": "2026-12-13",
+"t": "우즈베키스탄, 수출액 33억 달러 달성으로 섬유 투자 확대",
+"o": "Uzbekistan boosts textile investment as exports reach $3.3 billion",
+"u": "https://textiletoday.com.bd/uzbekistan-boosts-textile-investment-as-exports-reach-33-billion",
+"s": "Uzbekistan’s textile exports increased 26.9% to $3.3 billion in 2026, up from $2.6 billion in the previous year. The country is now targeting further expansion in the European Union (EU) and United St...",
+"c": "ETC",
+"x": "Uzbekistan’s textile exports increased 26.9% to $3.3 billion in 2026, up from $2.6 billion in the previous year. The country is now targeting further expansion in the European Union (EU) and United States markets in 2027. Figure: Uzbekistan plans to increase its presence in the EU and US markets in 2027.Courtesy: Collected. The export growth generated an additional $700 million despite global economic uncertainty, weak consumer demand and strong competition in international textile and apparel markets. According to Uzbekistan’s Light Industry Development Agency, the sector attracted $3.2 billion in investment during the first nine months of 2026. It also commissioned 27 major industrial projects worth $245 million, creating 6,600 new jobs. The industry established partnerships with 20 new international brands, including H&M, LPP, Disney and Marvel. It also expanded exports into seven new markets. The Light Industry Support Fund provided $209 million in financial assistance to textile enterprises to support industrial development. Uzbekistan is shifting its focus from yarn production towards higher-value textile products, including finished fabrics, knitwear and garments. The country aims to strengthen its manufacturing capabilities, increase digitalization, develop national brands and expand its presence in international supply chains. Its integrated cotton-to-garment production model could support this strategy by offering buyers a more connected sourcing network. Uzbekistan plans to increase its presence in the EU and US markets in 2027. However, it will face strong competition from established textile and apparel exporters, including China, Bangladesh, India and Pakistan. To expand in these markets, the country will need to improve production efficiency, maintain com",
+"i": "/storage/uploads/2026/12/uzbekistanboostste_17971341613924.png",
+"g": [],
+"m": "Textile Today",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Textile Today"
+]
+},
+{
 "id": "f1d2aaf9786faf45",
 "d": "2026-12-12",
 "t": "단편화된 디지털 시스템으로 인해 EU 섬유 제품 여권이 위협받음",
@@ -1016,11 +1079,12 @@
 "m": "Textile Today",
 "r": "해외",
 "v": 11,
-"h": 1,
+"h": 2,
 "w": "material",
 "e": [],
 "ms": [
-"Textile Today"
+"Textile Today",
+"주제검색 · 신소재"
 ]
 },
 {
@@ -1352,6 +1416,27 @@
 ]
 },
 {
+"id": "8c7393c0faa3d79c",
+"d": "2026-12-11",
+"t": "| 모로코의 30억 달러 규모의 섬유 수입: 중국 투자가 무역을 재편할 수 있을까?",
+"o": "| Morocco's $3 bn textile imports: Can Chinese investment reshape trade?",
+"u": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxQQzZsOUdKWm8tUVBmSFY0ektnLV8wSmJTNlpDLTFVRnF4UjV1M1FzSGx6OTVtZmNuVk1henVIenoyM21QbURqdjVBOWNKdHRhUlU5bEotZFI0QTNlYmNLbEdyQkdYd1VIUTNxV1dnb2NxcmY4R044UlFZaTRrM25Wd2x4dmczc0p1d01uWVFRTkxWUmlxcWR4OFlQNXZhNGJLT1NnTmNJUWs0VzBrYjBMZHZ5ZC11VWc3ZWJvLU4tdTVDeEdZQmhpdHQwc01IVWU3MWFhQXJJaDhZTmRma2hrVjBpcklzU25US2lWQUpIMDlLWVRZ?oc=5",
+"s": "| Morocco's $3 bn textile imports: Can Chinese investment reshape trade? Fibre2Fashion",
+"c": "MATERIAL",
+"x": "| Morocco's $3 bn textile imports: Can Chinese investment reshape trade? Fibre2Fashion",
+"i": "",
+"g": [],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
+]
+},
+{
 "id": "80a60c1b4766ac25",
 "d": "2026-12-11",
 "t": "미국 패션 브랜드 Lucky 브랜드, 인도 데뷔",
@@ -1414,6 +1499,29 @@
 "e": [],
 "ms": [
 "Retail Dive"
+]
+},
+{
+"id": "5a8a900be5d622bd",
+"d": "2026-12-11",
+"t": "| 한국의 6,500만 달러 폴리에스터 수출 손실: 나일론이 그 격차를 메울 수 있을까?",
+"o": "| South Korea's $65 mn polyester export loss: Can nylon fill the gap?",
+"u": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxNT1luMlhuSEFTYVFvT1J4U1BCcnI1cEZGZ1NsQURYSmR0SVB4ZHViejBiSEJ6aHNzOElDYk1MNXdQQ09iQnZuOHRHejBoU3ZPblh3OE4yalJnREswcHpFSVVyNFRmbG1uLW16ZEI5c2s3NUxpMTBWalowOFktRWt5bHJXdGM4ci14a05EdHhaSF9mdldLd2Q5WnhzQ2VUaTh1ZHR0M29feHNoTV83b0VUQjFLU0N4bzBIM2hkRHUyUTN4VUY1ZXdTWGNvbzBIWE9TVm5VSUszUHVCUlFaLWRsekRoWQ?oc=5",
+"s": "| South Korea's $65 mn polyester export loss: Can nylon fill the gap? Fibre2Fashion",
+"c": "MATERIAL",
+"x": "| South Korea's $65 mn polyester export loss: Can nylon fill the gap? Fibre2Fashion",
+"i": "",
+"g": [
+"나일론"
+],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 10,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
 ]
 },
 {
@@ -1789,6 +1897,29 @@
 ]
 },
 {
+"id": "ca53c98dc4b24836",
+"d": "2026-12-10",
+"t": "| 고급 양모는 폴리에스테르보다 가격이 12배 더 비쌉니다. 밀스는 적응할 수 있을까?",
+"o": "| Fine wool costs 12 times as much as polyester. Can mills adapt?",
+"u": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxNbVlrby1sZU9LU3VPNHhwUF9BVTJ2SGx2N05tbzZoV204dTZ2ZEVpRGtRMXF0YXZZSXlzY1BNMXNrY2V1R3QydXhmV3l1Rm9rOUNtbDBmNTdTY29NdzdiMHlTYXZCbGlIeXZ4WmJHaklXdFZoQk1wNDIydWJ3ZkxsU3RWQ3RYRERwRm1HT25Ebm5wRlpRckhyYV9RMnV5ZkJRNUc0NXJyQm9laGtPQnZuSXFuUGN2WTl2ejd6WTVZYzU0YUhmZi1WTHdyU0NmNjY5alpESXg3dl9iWTZhalhOdA?oc=5",
+"s": "| Fine wool costs 12 times as much as polyester. Can mills adapt? Fibre2Fashion",
+"c": "MATERIAL",
+"x": "| Fine wool costs 12 times as much as polyester. Can mills adapt? Fibre2Fashion",
+"i": "",
+"g": [
+"울"
+],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 10,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
+]
+},
+{
 "id": "c39f0e9bc2cde3cb",
 "d": "2026-12-10",
 "t": "오들리새티스파인, 뉴욕 첫 단독 팝업 성료",
@@ -1958,6 +2089,27 @@
 "e": [],
 "ms": [
 "Textile World"
+]
+},
+{
+"id": "76600e144d831f06",
+"d": "2026-12-10",
+"t": "[우수중소벤처기업상] ㈜에이엔폴리, 농업부산물서 섬유 뽑아 산업용 소재 개발",
+"o": "[우수중소벤처기업상] ㈜에이엔폴리, 농업부산물서 섬유 뽑아 산업용 소재 개발",
+"u": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9RYzhHMWVCTmNZR0hXNENKZVA4SHp6T0REODFBeUpxWDVTbXRsMU1HWXNlUUxTVWswOE5TSU9HZlhPOHRKVEg3UWpvZkliVjJSUnEzTnRRY1VGSFhPTnZzWGltaG5IY2hBVXlJ?oc=5",
+"s": "[우수중소벤처기업상] ㈜에이엔폴리, 농업부산물서 섬유 뽑아 산업용 소재 개발 대구신문",
+"c": "MATERIAL",
+"x": "[우수중소벤처기업상] ㈜에이엔폴리, 농업부산물서 섬유 뽑아 산업용 소재 개발 대구신문",
+"i": "",
+"g": [],
+"m": "주제검색 · 국내소재",
+"r": "국내",
+"v": 10,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"주제검색 · 국내소재"
 ]
 },
 {
@@ -2201,6 +2353,29 @@
 ],
 "ms": [
 "한국섬유신문"
+]
+},
+{
+"id": "1991d44fb39568d4",
+"d": "2026-12-10",
+"t": "| 북인도 면사는 꾸준한; 면화 가격 상승은 정서를 뒷받침",
+"o": "| North India cotton yarn steady; rising cotton prices support sentiment",
+"u": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxNajk1WXV0YkRlQzN1ZGRJTTRhVVF0ZTEtOGlhLXdVNWVFaWJVWjdzOV9jYUdLeUIzVWJVV2tfUUhreEdxRkwzSm9BeDlTa2gydjRFNEhWUWtaYzNnNjB6SkxuTjRpMEhkdGRIZGc4R1ZoRHc1eXhyNVVBckVfZ3kwWHBITTBUOW83VU5OYVltNmctS0t1bHY5WU9WVzdWS181cW5QS2JCUnFaMlVnaE1zRkdnblpTNEhhcGJlYlNFUnpkaVRUWEdqdDU2X3cwMHNrTVBwUEtlT1NyRUNQNElXeml4QjJ4WDBkdnZlWTQxeGNJNXA0TlE?oc=5",
+"s": "| North India cotton yarn steady; rising cotton prices support sentiment Fibre2Fashion",
+"c": "MATERIAL",
+"x": "| North India cotton yarn steady; rising cotton prices support sentiment Fibre2Fashion",
+"i": "",
+"g": [
+"면가"
+],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 10,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
 ]
 },
 {
@@ -3697,6 +3872,27 @@
 "e": [],
 "ms": [
 "Textile Focus"
+]
+},
+{
+"id": "33c542bfd2936a8e",
+"d": "2026-12-08",
+"t": "Savio는 인도에서 유연하고 비용 효율적인 공기 회전을 목표로 합니다.",
+"o": "Savio targets flexible, cost-efficient air spinning in India",
+"u": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxQRlZQS1czOE9YZTkxcW9GcEtRQ0V2VnRsY1Eya1VvdW43MHE5SGpxcHJuLWduNW1wMHJ5ZnBJUmpHMzMya0JpdlV3Z2F2ZFhTZGdkNWZPazE1RkVvTjM4dHU0bHZFcUNJVklJZEVkRHZNVUptMmZkSjRfS0VoamRta1gwTGU5U0RFcUhVTkN6aEdfMVB6V0JsZ1hkOTRFRGl2dWpFSmRPaGxUNUtTMXJsMU5LVXlCOHRZYWhYelJ3eDRHQ2lEd2t0SUN0MVBGQlEwNWViSU1Tdw?oc=5",
+"s": "Savio targets flexible, cost-efficient air spinning in India Fibre2Fashion",
+"c": "YARN",
+"x": "Savio targets flexible, cost-efficient air spinning in India Fibre2Fashion",
+"i": "",
+"g": [],
+"m": "Fibre2Fashion",
+"r": "해외",
+"v": 7,
+"h": 1,
+"w": "material",
+"e": [],
+"ms": [
+"Fibre2Fashion"
 ]
 },
 {
@@ -14230,11 +14426,12 @@
 "m": "Fibre2Fashion",
 "r": "해외",
 "v": 7,
-"h": 1,
+"h": 2,
 "w": "material",
 "e": [],
 "ms": [
-"Fibre2Fashion"
+"Fibre2Fashion",
+"주제검색 · 신소재"
 ]
 },
 {
@@ -33750,206 +33947,6 @@
 "e": [],
 "ms": [
 "한국섬유신문"
-]
-},
-{
-"id": "05487ba1490eb313",
-"d": "2026-10-28",
-"t": "에스엠테크코리아, 실리콘 가죽 소재로 친환경 자동차 내장재 시장 공략",
-"o": "에스엠테크코리아, 실리콘 가죽 소재로 친환경 자동차 내장재 시장 공략",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149717",
-"s": "에스엠테크코리아(대표 모동환)가 지속가능한 실리콘 소재를 활용한 자동차 내장재와 다양한 응용 제품을 선보이며 소재 사업 확대에 나섰다.경북 구미시에 본사를 둔 에스엠테크코리아는 정밀부품 가공과 자동화 설비, 금형 부품 및 산업용 장비 제작 기술을 축적해온 기업이다. 최근에는 실리콘을 적용한 고기능성 가죽 원단 브랜드 ‘에코실리타일(ECOSILITILE)’을 통해 자동차 내장재와 가구 인테리어 등으로 사업 영역을 넓히고 있다. 에코실리타일은 폴리에스터 원단이나 극세사 부직포 등에 실리콘을 코팅해 소재의 기능성을 높인 실리콘 가죽 원단",
-"c": "CHEMICAL",
-"x": "에스엠테크코리아(대표 모동환)가 지속가능한 실리콘 소재를 활용한 자동차 내장재와 다양한 응용 제품을 선보이며 소재 사업 확대에 나섰다.경북 구미시에 본사를 둔 에스엠테크코리아는 정밀부품 가공과 자동화 설비, 금형 부품 및 산업용 장비 제작 기술을 축적해온 기업이다. 최근에는 실리콘을 적용한 고기능성 가죽 원단 브랜드 ‘에코실리타일(ECOSILITILE)’을 통해 자동차 내장재와 가구 인테리어 등으로 사업 영역을 넓히고 있다. 에코실리타일은 폴리에스터 원단이나 극세사 부직포 등에 실리콘을 코팅해 소재의 기능성을 높인 실리콘 가죽 원단",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149717_132705_4643_v150.jpg",
-"g": [
-"부직포",
-"코팅라미"
-],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 11,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "013117850d3d067c",
-"d": "2026-10-28",
-"t": "보광아이엔티 손영익 사장 “K-메이드가 경쟁력…국방 피복안전은 우리 손으로”",
-"o": "보광아이엔티 손영익 사장 “K-메이드가 경쟁력…국방 피복안전은 우리 손으로”",
-"u": "http://www.ktnews.com/news/articleView.html?idxno=149746",
-"s": "국내 섬유·봉제산업의 생산 여건이 갈수록 어려워지는 가운데 보광아이엔티는 대구 생산시설을 유지하고 있다. 해외 생산을 통한 비용 절감과 국내 생산 기반 유지 사이에서, 국방 피복의 안정적인 공급과 품질 확보를 고려한 필수다. 손영익 보광아이엔티 사장은 국내 생산의 의미를 단순한 원산지 구분보다 제조 역량과 품질 책임의 관점에서 설명했다.보광아이엔티는 원단과 소재, 가공, 봉제를 연계한 생산 기반을 바탕으로 군용 피복과 기능성 의류, 의료용 제품 등을 개발·생산해 왔다. 최근에는 화재 등 위험 환경에서 장병의 안전을 높이기 위한 기능",
-"c": "CHEMICAL",
-"x": "국내 섬유·봉제산업의 생산 여건이 갈수록 어려워지는 가운데 보광아이엔티는 대구 생산시설을 유지하고 있다. 해외 생산을 통한 비용 절감과 국내 생산 기반 유지 사이에서, 국방 피복의 안정적인 공급과 품질 확보를 고려한 필수다. 손영익 보광아이엔티 사장은 국내 생산의 의미를 단순한 원산지 구분보다 제조 역량과 품질 책임의 관점에서 설명했다.보광아이엔티는 원단과 소재, 가공, 봉제를 연계한 생산 기반을 바탕으로 군용 피복과 기능성 의류, 의료용 제품 등을 개발·생산해 왔다. 최근에는 화재 등 위험 환경에서 장병의 안전을 높이기 위한 기능",
-"i": "http://www.ktnews.com/news/thumbnail/202610/149746_132765_175_v150.jpg",
-"g": [],
-"m": "한국섬유신문",
-"r": "국내",
-"v": 14,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"한국섬유신문"
-]
-},
-{
-"id": "fbe328328db32cf1",
-"d": "2026-10-27",
-"t": "신원, 글로벌 의류 사업 통합",
-"o": "ShinWon integrates global apparel operations",
-"u": "https://innovationintextiles.com/shinwon-integrates-global-apparel-operations/",
-"s": "South Korean apparel manufacturer ShinWon Corporation has introduced Sphere, a new integrated enterprise resource planning (ERP) system designed to connect its global manufacturing operations, improve data management and provide a foundation for the wider adoption of artificial intelligence (AI). Sp",
-"c": "ETC",
-"x": "South Korean apparel manufacturer ShinWon Corporation has introduced Sphere, a new integrated enterprise resource planning (ERP) system designed to connect its global manufacturing operations, improve data management and provide a foundation for the wider adoption of artificial intelligence (AI). Sphere integrates key business systems including product lifecycle management (PLM), supplier relationship management (SRM), manufacturing execution (MES), e-accounting and SAP Analytics Cloud (SAC). The platform connects the entire apparel manufacturing process, from order management and sample development to costing, sourcing, procurement, production, logistics, shipment and settlement. By consolidating workflows and data previously managed through spreadsheets, emails and standalone applications, ShinWon has established standardised business processes across its operations. The system also improves data consistency and accessibility at the product level, enabling the more systematic management of bills of materials (BOM) and production processes for individual garment styles. The integration of sales, product development, procurement, production, logistics and financial data provides a common operational framework across ShinWon’s headquarters and overseas manufacturing subsidiaries, allowing the company to follow consistent processes and data standards. In particular, connecting MES with ERP enables the company to manage production status and costs more effectively, while identifying and responding to manufacturing issues more quickly. Sphere also strengthens ShinWon’s business intelligence capabilities. Through SAP Analytics Cloud, the company can analyse operational data, including orders, production and costs, across subsidiaries, customers and products. Beyond conventio",
-"i": "https://innovationintextiles.com/wp-content/uploads/2026/10/Sphere.jpg",
-"g": [],
-"m": "Innovation in Textiles",
-"r": "해외",
-"v": 12,
-"h": 2,
-"w": "material",
-"e": [],
-"ms": [
-"Innovation in Textiles",
-"Knitting Industry"
-]
-},
-{
-"id": "fadb5c14e59c91ee",
-"d": "2026-10-27",
-"t": "Outlast Technologies, Ventura 열 조절 라이닝 출시",
-"o": "Outlast Technologies introduces Ventura thermal-regulating Lining",
-"u": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxORW1CYjV3cDkyejhHalY2UmRJWVl3VjNGTmppYVQyZmpjV0RBWWsxdlUzMzNBYkxPSTNpNzl4aXltNVE5dVU1MVNJRXRjRTlRamhUaDA0NDhvMmVORGlubnR2NzIyb2kzOXZjSzJIRmk5LWg3U256SzBkMWJCVFZIQUlFQ0RVQmVCalk1a2RuWmNiaE8tY1pXWlFlTEdKa1M2dmlWdjdqVGFmUVlmSkFyWXdxX0ZBZU5RQW9idEtLT1ZmRXhPbUN3aEZlWkFPRlM4S1F3Tmd6VzhtTlNSZHZjVGQ5S1M?oc=5",
-"s": "Outlast Technologies introduces Ventura thermal-regulating Lining Fibre2Fashion",
-"c": "MATERIAL",
-"x": "Outlast Technologies introduces Ventura thermal-regulating Lining Fibre2Fashion",
-"i": "",
-"g": [],
-"m": "Fibre2Fashion",
-"r": "해외",
-"v": 9,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Fibre2Fashion"
-]
-},
-{
-"id": "f619029ebdd977b4",
-"d": "2026-10-27",
-"t": "Primark, 재활용 코튼 데님 이니셔티브에 합류",
-"o": "Primark joins recycled cotton denim initiative",
-"u": "https://www.ecotextile.com/2026102766764/news/fashion-retail/primark-joins-recycled-cotton-denim-initiative/",
-"s": "Retailer joins industry collaboration to increase post-consumer recycled cotton use, following its first collection made with reclaimed denim DUBLIN — […] The post Primark joins recycled cotton denim initiative appeared first on Ecotextile News .",
-"c": "MATERIAL",
-"x": "Retailer joins industry collaboration to increase post-consumer recycled cotton use, following its first collection made with reclaimed denim DUBLIN — […] The post Primark joins recycled cotton denim initiative appeared first on Ecotextile News .",
-"i": "https://www.ecotextile.com/wp-content/uploads/2026/10/Primark.jpg",
-"g": [
-"리사이클",
-"데님"
-],
-"m": "Ecotextile News",
-"r": "해외",
-"v": 11,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Ecotextile News"
-]
-},
-{
-"id": "f50dcfc11fb5e5c9",
-"d": "2026-10-27",
-"t": "관세 압력으로 인해 더 많은 미국 쇼핑객이 재판매로 향하고 있습니다.",
-"o": "Tariff pressures push more US shoppers towards resale",
-"u": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1PUU1ia3ZJR1dHc2hMbnhFZ2ZnU3RiZnhIbVRFUTRoUWhVaVZ0RloxVDF4TkhLRFJ3NDc5ckowUzBRcFZSYmJhajRGbnUtS3VCRWlaZlZxVzVTTUtpazBUS3FOb19PSnhK?oc=5",
-"s": "Tariff pressures push more US shoppers towards resale Just Style",
-"c": "RETAIL",
-"x": "Tariff pressures push more US shoppers towards resale Just Style",
-"i": "",
-"g": [
-"관세"
-],
-"m": "Just Style",
-"r": "해외",
-"v": 6,
-"h": 1,
-"w": "retail",
-"e": [],
-"ms": [
-"Just Style"
-]
-},
-{
-"id": "f0efc8b53905d27d",
-"d": "2026-10-27",
-"t": "오라클, Oracle Media Fabric 플랫폼 출시",
-"o": "Oracle introduces Oracle Media Fabric platform",
-"u": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNU0ExRWx0Yl9yVGhxMEcxRGNBXzhBby1HUzluNzdxZDNEeF9SVEIyZzZ4ZVE3R25VMlEyRGZPQmVMVnYtSURIOE1rQmlPNktwRzdyYko3SHJsM3k1bnQ5bUpQR1dhT1BoU21ReTRvU3Yyay05ZW5rSDZHWVkxejhGVWxVNEtTeDZMM2VRM2RQYk5kMVhCcXpaWDhaYm4?oc=5",
-"s": "Oracle introduces Oracle Media Fabric platform TipRanks",
-"c": "FABRIC",
-"x": "Oracle introduces Oracle Media Fabric platform TipRanks",
-"i": "",
-"g": [],
-"m": "주제검색 · 신소재",
-"r": "해외",
-"v": 7,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"주제검색 · 신소재"
-]
-},
-{
-"id": "e9a66cf6b2e4ac51",
-"d": "2026-10-27",
-"t": "중국 POY가 4.05% 하락함에 따라 폴리에스테르 투입량 증가: 누가 충격을 흡수합니까?",
-"o": "Polyester Inputs Rise as China POY Drops 4.05%: Who Absorbs the Shock?",
-"u": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQaVJNb3hyb0hvT3VoMjFkX3I0cFdUMWRlRVI0RnpYaVUyblA1VUdTS0lkZFhUTGN4VkRRZ1JRUWxGUFVKTllodXc2UmRISFo3WDh3T3VtX1VaSW1ZMVdUc3FWaHktcnVzd1hreHV3eG5sc1VGN0MzUTNoWThVM1cwRHR2UTJ3eVV4VkQxZXZ1azJYTzBxSUZjLWRMRDZES1EyRV9yM1FfUjFRbFlhSlZ4RExyQndyS1Rha053R1J2VkxDVjIwQS11bGRDeFdwRVg0SlNoamFZYzN6SXh3?oc=5",
-"s": "Polyester Inputs Rise as China POY Drops 4.05%: Who Absorbs the Shock? Fibre2Fashion",
-"c": "MATERIAL",
-"x": "Polyester Inputs Rise as China POY Drops 4.05%: Who Absorbs the Shock? Fibre2Fashion",
-"i": "",
-"g": [],
-"m": "Fibre2Fashion",
-"r": "해외",
-"v": 7,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Fibre2Fashion"
-]
-},
-{
-"id": "e787d137ab855b88",
-"d": "2026-10-27",
-"t": "섬유 재활용 혁신으로 은퇴한 소방복을 새로운 패션 원사로 전환",
-"o": "Textile recycling innovation turns retired fire uniforms into new fashion yarns",
-"u": "https://textiletoday.com.bd/textile-recycling-innovation-turns-retired-fire-uniforms-into-new-fashion-yarns",
-"s": "Textile recycling innovation is turning discarded garments into valuable raw materials. A pilot project at RMIT University in Australia is transforming retired Western Australian fire-service uniforms...",
-"c": "MATERIAL",
-"x": "Textile recycling innovation is turning discarded garments into valuable raw materials. A pilot project at RMIT University in Australia is transforming retired Western Australian fire-service uniforms into new yarns and fashion garments. Figure: Less than 1% of global fiber production came from textile-to-textile recycling in 2023. The project, called Walking in Circles , is led by researcher Lisa Piller. It combines recovered technical fibers from used uniforms with cotton grown in Western Australia’s Kimberley region. The project demonstrates how textile waste can support new product development and local circular production. According to the United Nations Environment Program (UNEP), the world generates around 92 million tons of textile waste annually. Less than 1% of global fiber production came from textile-to-textile recycling in 2023. This gap highlights the need for technologies that can recover fibers from used garments and return them to production. Recycling technical textiles can be challenging because of blended fibers, chemical finishes, and demanding material performance requirements. Bangladesh is also exploring ways to turn textile waste into commercial products. A pilot involving UNIDO, Circ, Lenzing, and industry partners processed 2.6 tons of cotton-polyester waste from Fakir Knitwear. The project recovered cotton and polyester for new applications. H&M subsequently used recycled materials from the initiative in commercial products, demonstrating how factory waste can become a resource for global fashion supply chains. For Bangladesh, such innovation could reduce production waste, create additional value from factory scraps, and help manufacturers meet brands’ growing demand for circular materials. The Australian pilot and Bangladesh initiative show ",
-"i": "/storage/uploads/2026/10/textilerecyclingin_17930739832185.png",
-"g": [
-"리사이클"
-],
-"m": "Textile Today",
-"r": "해외",
-"v": 8,
-"h": 1,
-"w": "material",
-"e": [],
-"ms": [
-"Textile Today"
 ]
 }
 ]
