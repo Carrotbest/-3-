@@ -5,7 +5,8 @@ import { AREA_FACTOR, feeRatePerKg, KG_PER_BALE, LB_PER_KG, yarnFeeBasis, yarnPr
  * 원가계산서 엑셀 내보내기.
  *
  * **팀이 쓰던 수기 양식을 그대로 재현한다**(2026-10-21 지시).
- * 칸 배치, 병합, 글꼴과 크기, 테두리, 열 너비와 행 높이, 인쇄 배율까지 원본과 같다.
+ * 칸 배치, 병합, 글꼴과 크기, 열 너비와 행 높이, 인쇄 배율은 원본과 같다.
+ * 테두리는 얇은 회색 실선으로 통일한다.
  * 그 서식을 손으로 옮기면 반드시 어긋나므로 원본에서 **떠낸** 것을 쓴다.
  * 서식표는 `public/templates/cost-sheet-form.json` 이고 값이 들어가는 칸은 비워 두었다.
  * 그 파일에는 단가도 협력사명도 없다. 공개 저장소라 라벨과 서식만 남겼다.
@@ -89,12 +90,8 @@ export async function exportCostSheetWorkbook(doc: CostSheetDoc): Promise<Blob> 
   for (const [column, width] of Object.entries(template.cols)) sheet.getColumn(column).width = width
   for (const [row, height] of Object.entries(template.rows)) sheet.getRow(Number(row)).height = height
 
-  const THIN = { style: "thin" as const, color: { argb: "FF9CA3AF" } }
-  const MEDIUM = { style: "medium" as const, color: { argb: "FF374151" } }
-  const edge = (style: Edge) => {
-    if (style === null) return undefined
-    return style === "medium" || style === "thick" || style === "double" ? MEDIUM : THIN
-  }
+  const THIN = { style: "thin" as const, color: { argb: "FF7C8798" } }
+  const edge = (style: Edge) => style === null ? undefined : THIN
   const applyStyles = () => {
     for (const entry of template.cells) {
       const style = template.styles[entry[1]]
@@ -120,8 +117,8 @@ export async function exportCostSheetWorkbook(doc: CostSheetDoc): Promise<Blob> 
    * 표가 표로 보이게 데이터 줄의 빠진 선만 메운다.
    *
    * 원본 양식 자체가 투입% 칸(J)과 Price+Loss 칸(K)의 가로선을 빠뜨리고 있어 그대로
-   * 떠내면 숫자가 허공에 뜬다. **이미 있는 선은 건드리지 않는다.** 원본의 굵기와 색이
-   * 자리마다 다른데 덮으면 그 구분이 사라진다. 병합 칸은 `mergeBorders` 가 병합 뒤에
+   * 떠내면 숫자가 허공에 뜬다. 빠진 선도 같은 얇은 회색 실선으로 채운다.
+   * 병합 칸은 `mergeBorders` 가 병합 뒤에
    * 다시 입히므로 여기서 손대도 그쪽이 이긴다.
    */
   const GRID_ROWS = [
@@ -144,7 +141,7 @@ export async function exportCostSheetWorkbook(doc: CostSheetDoc): Promise<Blob> 
    *
    * 엑셀은 병합 칸의 테두리를 범위를 이루는 칸들의 테두리로 그린다. 원본은 그 테두리를
    * 네 모서리에 나눠 들고 있는데, ExcelJS 는 병합하면서 딸린 칸을 전부 대표 칸 서식으로 덮는다.
-   * 그래서 원본 네 모서리에서 합성해 둔 바깥 테두리를 대표 칸에 입혀야 선 굵기가 원본과 같아진다.
+   * 원본 네 모서리에서 합성한 선의 위치를 대표 칸에 적용하고, 선은 같은 얇은 회색 실선으로 그린다.
    *
    * **서식을 병합 뒤에 통째로 다시 입히면 안 된다.** ExcelJS 는 병합된 칸의 `getCell` 을
    * 대표 칸으로 연결하므로, 딸린 칸에 쓴다고 생각한 서식이 대표 칸을 덮어 글꼴과 정렬까지 날아간다.
