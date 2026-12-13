@@ -3823,7 +3823,20 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     const cleared = counts.washWidth + counts.washWeight + counts.finishBrush + counts.finishChemical
     notify(cleared ? `폐기 열 ${cleared.toLocaleString("ko-KR")}칸을 지웠습니다.` : "지울 것이 없었습니다.")
   }
+  /**
+   * GD 자료로 DD 빈칸을 채운다(R466, R488).
+   *
+   * **관리자 전용이다. 담당자에게 열지 말 것**(2026-12-14 박향근 확정). 한 번 누르면
+   * 여러 담당의 여러 행을 한꺼번에 덮는 일괄 쓰기라, 행 단위 담당 규칙(R319)으로는
+   * 막을 수 없고 되돌리기도 작업 한 걸음에 묶인다. GD 값과 사람이 적은 값이 다를 때
+   * 어느 쪽이 맞는지는 사람이 판단할 일이라(R490 공정 칸 사고가 그것이다) 그 판단을
+   * 한 사람이 쥔다. 담당자는 「GD 공정」 열 묶음에서 MES 값을 보기만 한다.
+   *
+   * 게이트가 둘이다. 도구줄 버튼과 대화상자 마운트(`isAdmin`), 그리고 이 함수 앞머리다.
+   * **셋 중 하나만 남기지 말 것.** 버튼만 숨기면 쓰기 경로가 그대로 열려 있다.
+   */
   const applyGdFill = async (picks: readonly GdFillChange[]) => {
+    if (!isAdmin) return
     if (!picks.length) return
     const byRow = new Map<string, GdFillChange[]>()
     for (const pick of picks) {
@@ -4263,6 +4276,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
         {/* 밖으로 내보내는 동작 둘. 테두리를 남겨 편집 도구와 구분한다. */}
         <Button type="button" size="sm" variant="outline" title="주간 업무 보고에 붙일 현황 문장을 만듭니다. 진행은 HOME과 같고 완료는 Received date 기준입니다" onClick={openWeeklyReport}><ClipboardList className="size-4" />주간 보고</Button>
         {isAdmin ? <Button type="button" size="sm" variant="outline" title="담당이 두 사람으로 적힌 행을 접수자 기준으로 한 사람씩 정리합니다" onClick={() => setOwnerCleanupOpen(true)}><Users className="size-4" />담당 묶음 정리</Button> : null}
+        {/* GD 데이터 채우기는 관리자 전용이다. 이 `isAdmin` 을 풀지 말 것. 이유는 `applyGdFill` 주석에 있다. */}
         {isAdmin ? <Button type="button" size="sm" variant="outline" className="relative" title={gdSyncStale !== null && gdSyncStale >= GD_SYNC_WARN_DAYS ? `GD 수집이 ${gdSyncStale}일 밀려 있습니다. 눌러서 확인하십시오.` : "Arrange#로 GD Hanger Tag와 대조해 DD의 빈칸만 채웁니다"} onClick={() => setGdFillOpen(true)}><Database className="size-4" />{gdSyncStale !== null && gdSyncStale >= GD_SYNC_WARN_DAYS ? <span className={`absolute right-1 top-1 size-1.5 rounded-full ${gdSyncStale >= GD_SYNC_ALERT_DAYS ? "bg-[var(--destructive)]" : "bg-amber-500"}`} /> : null}GD 데이터 채우기</Button> : null}
         {isAdmin && legacyFieldCounts.rows > 0 ? <Button type="button" size="sm" variant="outline" title="화면에서 뺀 폐기 열(Wash 폭·중량, 예전 Finish Brush·Chemical)의 저장값을 지웁니다" onClick={() => setLegacyFieldCleanupOpen(true)}><Eraser className="size-4" />DATA 열 정리</Button> : null}
         <Button type="button" size="sm" variant="outline" onClick={() => { setFdsYdsNotice(null); setFdsYdsOpen(true) }}><Mail className="size-4" />FDS/YDS 요청</Button>
@@ -4622,7 +4636,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     <RequestPickerDialog open={requestPickerOpen} onOpenChange={setRequestPickerOpen} requests={requests} records={records} styleNo={sharedDraft?.styleNo ?? ""} initialReqId={requestPickerInitialReqId} onConfirm={importRequest} />
     <OwnerCleanupDialog open={ownerCleanupOpen} onOpenChange={setOwnerCleanupOpen} records={records} onApply={applyOwnerCleanup} />
     <LegacyFieldCleanupDialog open={legacyFieldCleanupOpen} onOpenChange={setLegacyFieldCleanupOpen} counts={legacyFieldCounts} onApply={applyLegacyFieldCleanup} />
-    <GdFillDialog open={gdFillOpen} onOpenChange={setGdFillOpen} loadPlan={loadGdFillPlan} loadStatus={loadGdSyncStatus} onApply={applyGdFill} />
+    {isAdmin ? <GdFillDialog open={gdFillOpen} onOpenChange={setGdFillOpen} loadPlan={loadGdFillPlan} loadStatus={loadGdSyncStatus} onApply={applyGdFill} /> : null}
     <CostSheetDialog open={costRows.length > 0} onOpenChange={(open) => { if (!open) setCostRows([]) }} rows={costRows} canEdit={editEnabled} onSaved={(rowKey, ref) => void applyCostRef(rowKey, ref)} storageNoFor={(target) => { const item = ledgerByRecord.get(recordIdentity(target)); return item?.storageNo ? storageNoLabel(item) : "" }} />
 
     {/* 전체 항목 수정(64열) — 담당 칸의 확대 아이콘으로 진입. 데이터 입력 화면. */}
