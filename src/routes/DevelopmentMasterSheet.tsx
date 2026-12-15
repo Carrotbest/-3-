@@ -12,6 +12,7 @@ import { ShinyActionButton } from "@/components/ui/shiny-action-button"
 import { ColumnFilterMenu } from "@/components/data-table/ColumnFilterMenu"
 import { RequestPickerDialog } from "@/components/dd/RequestPickerDialog"
 import { OwnerCleanupDialog } from "@/components/dd/OwnerCleanupDialog"
+import { OrphanRowCleanupDialog } from "@/components/dd/OrphanRowCleanupDialog"
 import { LegacyFieldCleanupDialog } from "@/components/dd/LegacyFieldCleanupDialog"
 import { GdFillDialog } from "@/components/dd/GdFillDialog"
 import { CostSheetDialog } from "@/components/dd/CostSheetDialog"
@@ -27,6 +28,7 @@ import { createBlankDevRecord, DD_CATEGORY_OPTIONS, DD_COMPANY_OPTIONS, DD_DYEIN
 import { buildDdWorkbook, ddExportFileName, downloadBlob, type DdExportSheet } from "@/data/dd-export"
 import { countLegacyFields, stripLegacyFields } from "@/data/dd-legacy-cleanup"
 import { optionSequenceText, styleTimeline } from "@/data/derive"
+import { orphanOwnerRows, removeOrphanRows } from "@/data/orphan-rows"
 import { bodyLabel, buildFdsYdsWorkbook, collectFdsYdsRows, copyFdsYdsTable, FDS_YDS_COLUMNS, fdsYdsFileName } from "@/data/fds-yds-request"
 import { fillSeriesValues } from "@/data/fill-series"
 import { fmtDate, fmtDateMd, isDateValue, normalizeDateInput, toDate } from "@/data/format"
@@ -933,6 +935,28 @@ function isAcceptableCellValue(column: MasterColumn, raw: string, allowed?: read
   return true
 }
 
+/**
+ * 붙여넣기와 행 삽입처럼 **기계가 한 번에 여러 칸을 쓰는 길** 전용 검사.
+ *
+ * `suggest` 열(담당·Buyer)은 타자로는 목록 밖 값을 받는다. 병행 담당의 새 조합을
+ * 만들 길이 그것뿐이라 의도한 것이다(R430). 그런데 담당이 목록 밖이면 그 행은
+ * 담당 탭 어디에도 안 뜨고 전체 미리보기는 읽기 전용이라(R310) 손댈 길이 없어진다.
+ * 2026-12-14 에 메일 본문 한 통이 그렇게 360행으로 들어가 조용히 쌓였다(R500·R501).
+ *
+ * 그래서 담당 열만, 사람이 한 칸씩 보면서 치지 않는 길에서 목록을 지킨다.
+ * **다른 suggest 열로 넓히지 마라.** Buyer 는 새 이름이 수시로 들어온다.
+ * **셀 편집(`isAcceptableCellValue` 의 `!column.suggest`)에 걸지도 마라.**
+ * 새 병행 담당 조합을 만들 길이 막힌다.
+ */
+function isBulkAcceptableCellValue(column: MasterColumn, raw: string, allowed?: readonly string[]): boolean {
+  if (!isAcceptableCellValue(column, raw, allowed)) return false
+  if (column.id !== "owner") return true
+  const value = raw.trim()
+  if (!value) return true
+  const list = allowed ?? column.options
+  return !list || list.some((option) => option === value)
+}
+
 /** 이 값이 왜 거부되는가. 그리드 토스트와 모달·접수 그리드의 안내가 같은 문구를 쓴다. */
 function cellRejectMessage(column: MasterColumn, raw: string): string {
   if (column.id === "flNo") return FL_TYPING_HINT
@@ -1534,6 +1558,7 @@ function EditorGroup({ label, color, columns, draft, onChange, optionsById, layo
 export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope?: string | null }) {
   const navigate = useNavigate()
   const records = useAppStore((state) => state.records)
+  const orphanRows = useMemo(() => orphanOwnerRows(records), [records])
   const requests = useAppStore((state) => state.requests)
   const requestIndex = useMemo(() => requestLinkIndex(requests), [requests])
   const canBackup = useAuthStore((state) => state.isOwner || state.screenPermissions.excelBackup)
@@ -3149,15 +3174,27 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     // 담당 열이 복사 범위에 없으면 담당이 빈 행이 생겨 담당 탭 어디에도 안 뜬다.
     const blankOwner = owner === ALL ? "" : owner
     const grid = parseTsvGrid(text)
+    let skippedOwnerCells = 0
     const created = grid.map((line) => {
       let draft = createBlankDevRecord(blankOwner)
       line.forEach((value, index) => {
         const column = displayedColumns[rect.left + index]
-        if (column && !isFixedColumn(column)) draft = updateRecordCell(draft, column, value, allowedFor(column, optionsById))
+        if (!column || isFixedColumn(column)) return
+        const allowed = allowedFor(column, optionsById)
+        if (column.id === "owner" && !isBulkAcceptableCellValue(column, value, allowed)) { skippedOwnerCells += 1; return }
+        draft = updateRecordCell(draft, column, value, allowed)
       })
       return draft
     })
     if (!created.length) return
+    const preview = grid.slice(0, 3).map((line) => {
+      const value = line.join("\t").replace(/\s+/g, " ").trim()
+      return value ? value.slice(0, 30) : "(빈 줄)"
+    }).join("\n")
+    const plainTextWarning = grid.every((line) => line.length === 1)
+      ? "\n탭으로 나뉜 표가 아닙니다. 메일이나 메모를 복사한 것일 수 있습니다."
+      : ""
+    if (!window.confirm(`${created.length}개 행을 새로 만들어 아래에 끼워 넣습니다. 계속할까요?\n\n${preview}${plainTextWarning}\n\n값만 채우려면 취소하고 Ctrl+V 를 쓰십시오.`)) return
 
     const before = useAppStore.getState().records
     const rank = rankOf(before)
@@ -3171,7 +3208,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     const applied = await writeDevelopmentRecords(merged.map((record, index) => ({ ...record, sortOrder: index })))
     if (applied) pushUndoEntry(before, applied)
     setRange(null)
-    notify(`${created.length}개 행을 아래에 삽입했습니다.`)
+    notify(`${created.length}개 행을 아래에 삽입했습니다.${skippedOwnerCells ? ` 담당 ${skippedOwnerCells}칸은 목록에 없는 값이라 현재 담당으로 두었습니다.` : ""}`)
   }
 
   const selectedRows = (): DevRecord[] => rect ? filtered.slice(rect.top, rect.bottom + 1) : []
@@ -3404,7 +3441,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
           for (let c = area.left; c <= area.right; c += 1) {
             const column = displayedColumns[c]
             if (!column || isLockedCell(record, column, isAdmin)) continue
-            if (!isAcceptableCellValue(column, value, allowedFor(column, optionsById))) continue
+            if (!isBulkAcceptableCellValue(column, value, allowedFor(column, optionsById))) continue
             targets += 1
           }
         }
@@ -3425,7 +3462,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
           for (let c = area.left; c <= area.right; c += 1) {
             const column = displayedColumns[c]
             if (!column || isLockedCell(record, column, isAdmin)) continue
-            if (!isAcceptableCellValue(column, value, allowedFor(column, optionsById))) { invalid += 1; continue }
+            if (!isBulkAcceptableCellValue(column, value, allowedFor(column, optionsById))) { invalid += 1; continue }
             const next = updateRecordCell(draft, column, value, allowedFor(column, optionsById))
             if (next !== draft) { draft = next; filled += 1 }
           }
@@ -3478,7 +3515,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
         if (!column) break
         if (isLockedCell(record, column, isAdmin)) { skipped += 1; continue }
         const raw = grid[r % gridHeight][c % gridWidth] ?? ""
-        if (!isAcceptableCellValue(column, raw, allowedFor(column, optionsById))) { invalid += 1; continue }
+        if (!isBulkAcceptableCellValue(column, raw, allowedFor(column, optionsById))) { invalid += 1; continue }
         draft = updateRecordCell(draft, column, raw, allowedFor(column, optionsById))
         filled += 1
       }
@@ -3762,6 +3799,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     }
   }
   const [ownerCleanupOpen, setOwnerCleanupOpen] = useState(false)
+  const [orphanCleanupOpen, setOrphanCleanupOpen] = useState(false)
   const [legacyFieldCleanupOpen, setLegacyFieldCleanupOpen] = useState(false)
   const [gdFillOpen, setGdFillOpen] = useState(false)
   const [gdSyncStale, setGdSyncStale] = useState<number | null>(null)
@@ -3808,6 +3846,20 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     notify(skipped
       ? `담당 ${changed}행을 바꿨습니다. ${skipped}행은 그 사이 담당이 바뀌어 건너뛰었습니다.`
       : `담당 ${changed}행을 한 사람으로 바꿨습니다.`)
+  }
+  const applyOrphanCleanup = async (plan: Map<string, string>) => {
+    if (!isAdmin || !plan.size) return
+    let removed = 0
+    let skipped = 0
+    setCopyMark(null)
+    await commitRecords((rows) => {
+      const result = removeOrphanRows(rows, plan)
+      removed = result.removed
+      skipped = result.skipped
+      return result.next
+    }, false)
+    setRange(null)
+    notify(skipped ? `${removed}개 행을 지웠습니다. ${skipped}행은 그 사이 값이 바뀌어 건너뛰었습니다.` : `${removed}개 행을 지웠습니다.`)
   }
   /**
    * 화면에서 뺀 폐기 열(Wash 폭·중량, 예전 Finish Brush·Chemical)의 저장값만 지운다.
@@ -4280,6 +4332,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
         {/* 밖으로 내보내는 동작 둘. 테두리를 남겨 편집 도구와 구분한다. */}
         <Button type="button" size="sm" variant="outline" title="주간 업무 보고에 붙일 현황 문장을 만듭니다. 진행은 HOME과 같고 완료는 Received date 기준입니다" onClick={openWeeklyReport}><ClipboardList className="size-4" />주간 보고</Button>
         {isAdmin ? <Button type="button" size="sm" variant="outline" title="담당이 두 사람으로 적힌 행을 접수자 기준으로 한 사람씩 정리합니다" onClick={() => setOwnerCleanupOpen(true)}><Users className="size-4" />담당 묶음 정리</Button> : null}
+        {isAdmin && orphanRows.length ? <Button type="button" size="sm" variant="outline" title="담당 칸에만 글이 있고 나머지가 전부 빈 행입니다. 담당이 명단 밖이라 어느 담당 탭에도 안 떠서 여기서만 지울 수 있습니다" onClick={() => setOrphanCleanupOpen(true)}><Trash2 className="size-4" />담당만 찬 행 {orphanRows.length}</Button> : null}
         {/* GD 데이터 채우기는 관리자 전용이다. 이 `isAdmin` 을 풀지 말 것. 이유는 `applyGdFill` 주석에 있다. */}
         {isAdmin ? <Button type="button" size="sm" variant="outline" className="relative" title={gdSyncStale !== null && gdSyncStale >= GD_SYNC_WARN_DAYS ? `GD 수집이 ${gdSyncStale}일 밀려 있습니다. 눌러서 확인하십시오.` : "Arrange#로 GD Hanger Tag와 대조해 DD의 빈칸만 채웁니다"} onClick={() => setGdFillOpen(true)}><Database className="size-4" />{gdSyncStale !== null && gdSyncStale >= GD_SYNC_WARN_DAYS ? <span className={`absolute right-1 top-1 size-1.5 rounded-full ${gdSyncStale >= GD_SYNC_ALERT_DAYS ? "bg-[var(--destructive)]" : "bg-amber-500"}`} /> : null}GD 데이터 채우기</Button> : null}
         {isAdmin && legacyFieldCounts.rows > 0 ? <Button type="button" size="sm" variant="outline" title="화면에서 뺀 폐기 열(Wash 폭·중량, 예전 Finish Brush·Chemical)의 저장값을 지웁니다" onClick={() => setLegacyFieldCleanupOpen(true)}><Eraser className="size-4" />DATA 열 정리</Button> : null}
@@ -4639,6 +4692,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
 
     <RequestPickerDialog open={requestPickerOpen} onOpenChange={setRequestPickerOpen} requests={requests} records={records} styleNo={sharedDraft?.styleNo ?? ""} initialReqId={requestPickerInitialReqId} onConfirm={importRequest} />
     <OwnerCleanupDialog open={ownerCleanupOpen} onOpenChange={setOwnerCleanupOpen} records={records} onApply={applyOwnerCleanup} />
+    {isAdmin ? <OrphanRowCleanupDialog open={orphanCleanupOpen} onOpenChange={setOrphanCleanupOpen} rows={orphanRows} onApply={applyOrphanCleanup} /> : null}
     <LegacyFieldCleanupDialog open={legacyFieldCleanupOpen} onOpenChange={setLegacyFieldCleanupOpen} counts={legacyFieldCounts} onApply={applyLegacyFieldCleanup} />
     {isAdmin ? <GdFillDialog open={gdFillOpen} onOpenChange={setGdFillOpen} loadPlan={loadGdFillPlan} loadStatus={loadGdSyncStatus} onApply={applyGdFill} /> : null}
     <CostSheetDialog open={costRows.length > 0} onOpenChange={(open) => { if (!open) setCostRows([]) }} rows={costRows} canEdit={editEnabled} onSaved={(rowKey, ref) => void applyCostRef(rowKey, ref)} storageNoFor={(target) => { const item = ledgerByRecord.get(recordIdentity(target)); return item?.storageNo ? storageNoLabel(item) : "" }} />
