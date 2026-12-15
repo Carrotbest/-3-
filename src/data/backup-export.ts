@@ -29,6 +29,17 @@ function flattenRow(value: unknown, prefix = "", result: FlatRow = {}): FlatRow 
   return result
 }
 
+/**
+ * 복원용 JSON 백업. `CACHE_KEYS` 25개뿐이고 서버가 아니라 이 브라우저 스토어에서 뜬다.
+ *
+ * 다음은 들어가지 않는다. 별도 컬렉션이거나 `state/` 밖이거나 파일이다.
+ * `users`(사용자와 화면 권한), `costSheets`, `referenceItems`, `auditLog`, `gdFabricData`,
+ * `presence`, `state/mailRecipients`, `state/teamsWebhook`, Firebase Storage 사진.
+ *
+ * 범위를 넓히지 말 것. `users`는 권한을 평문으로 내려받는 일이고
+ * Storage 사진까지 담으면 파일이 수백 MB가 된다. 화면에 빠지는 범위를 알린다.
+ * 이 목록은 `DataProtectionPanel`의 `EXTRA_COLLECTIONS`와 같이 고쳐야 한다.
+ */
 export async function buildJsonBackup(): Promise<Blob> {
   const state = useAppStore.getState()
   const data = Object.fromEntries(CACHE_KEYS.map((key) => [key, state[key]]))

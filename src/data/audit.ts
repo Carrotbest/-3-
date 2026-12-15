@@ -90,6 +90,27 @@ const KIND_LABEL: Record<AuditKind, string> = {
 export const auditScreenLabel = (screen: AuditScreen): string => SCREEN_LABEL[screen] ?? screen
 export const auditKindLabel = (kind: AuditKind): string => KIND_LABEL[kind] ?? kind
 
+/** 작업 이력 화면의 화면 필터 목록. `AuditScreen` 전부를 담는다. */
+export const AUDIT_SCREENS: readonly AuditScreen[] = ["dd", "ts", "request", "warehouse", "analysis", "rdda"]
+
+/**
+ * 값을 실제로 되돌릴 수 있는 화면. 지금은 DD MASTER 하나다.
+ * `applyAuditRevert`가 `plans.find((plan) => plan.screen === "dd")`로 그 화면만 적용한다.
+ * 창고는 이력이 곧 원장이라 반대 작업(입고 취소·폐기 복구)을 화면에서 하는 것이 맞고,
+ * TS·REQUEST·FABRIC ANALYSIS·RDDA는 되돌리기 경로 자체가 없다.
+ * **이 목록과 `applyAuditRevert`가 실제로 처리하는 화면을 따로 두지 말 것.**
+ */
+export const REVERTABLE_SCREENS: readonly AuditScreen[] = ["dd"]
+export const isRevertableScreen = (screen: AuditScreen): boolean => REVERTABLE_SCREENS.includes(screen)
+
+/**
+ * 행이 통째로 늘거나 준 변경. `diffByKey`가 `c: "*"`로 남긴다.
+ * **되돌릴 수 없다.** `planRevert`가 보는 현재 값은 칸 값인데 이 변경의 `a`는
+ * `(추가)`·`(삭제)`라는 표시라 절대 같아지지 않아 늘 충돌로 빠진다.
+ * 그래서 화면은 이것을 충돌과 따로 세어 「행 추가·삭제라 되돌릴 수 없는 칸」으로 적는다(R506).
+ */
+export const isRowChange = (change: AuditChange): boolean => change.c === "*"
+
 const text = (value: unknown): string =>
   value === null || value === undefined ? "" : typeof value === "string" ? value : String(value)
 
@@ -207,20 +228,35 @@ export async function logAction(input: {
 // ─────────────────────────────────────────────── 조회
 
 export interface AuditQuery {
-  /** ISO 날짜(yyyy-mm-dd). 이 날짜 00:00부터 */
+  /** 날짜(yyyy-mm-dd). 그 날 **지역 시각** 00:00부터 */
   from?: string
-  /** ISO 날짜(yyyy-mm-dd). 이 날짜 23:59:59까지 */
+  /** 날짜(yyyy-mm-dd). 그 날 **지역 시각** 23:59:59까지 */
   to?: string
   by?: string
   screen?: AuditScreen
   max?: number
 }
 
+/**
+ * 화면의 날짜 칸은 그 사람이 있는 시간대의 날짜다. `at`은 UTC(`toISOString`)라
+ * 날짜 글자 뒤에 `Z`를 그냥 붙이면 한국에서 창이 9시간 밀린다. 고른 첫날 00:00~09:00 작업이
+ * 빠지고 마지막 날 다음 날 오전 9시까지가 끼어든다.
+ * **`${day}T00:00:00.000Z` 로 되돌리지 말 것**(R506).
+ */
+const localDayStart = (day: string): string => {
+  const [year, month, date] = day.split("-").map(Number)
+  return new Date(year, month - 1, date, 0, 0, 0, 0).toISOString()
+}
+const localDayEnd = (day: string): string => {
+  const [year, month, date] = day.split("-").map(Number)
+  return new Date(year, month - 1, date, 23, 59, 59, 999).toISOString()
+}
+
 /** 최신순으로 읽는다. 보관 기간을 넘은 것은 조회하지 않는다. */
 export async function listActions(input: AuditQuery = {}): Promise<AuditAction[]> {
   const retention = new Date(Date.now() - AUDIT_RETENTION_DAYS * 86400000).toISOString()
-  const from = input.from ? `${input.from}T00:00:00.000Z` : retention
-  const to = input.to ? `${input.to}T23:59:59.999Z` : new Date(Date.now() + 86400000).toISOString()
+  const from = input.from ? localDayStart(input.from) : retention
+  const to = input.to ? localDayEnd(input.to) : new Date(Date.now() + 86400000).toISOString()
   try {
     const snapshot = await getDocs(query(
       collection(db, COLLECTION),

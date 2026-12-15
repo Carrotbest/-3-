@@ -13,8 +13,10 @@ import { ChevronRight, ShieldCheck, UserPlus } from "lucide-react"
 import { PendingApprovalDialog } from "@/components/settings/PendingApprovalDialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { useAuthStore } from "@/data/auth"
 import { DEPARTMENTS, departmentById, matchesDepartment } from "@/data/departments"
+import { fmtDateFull, fmtTime } from "@/data/format"
 import {
   ACCESS_GROUPS,
   ACCESS_LABELS,
@@ -124,6 +126,7 @@ export function UserApprovalPanel() {
   const [message, setMessage] = useState("")
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set())
   const [showRejected, setShowRejected] = useState(false)
+  const [search, setSearch] = useState("")
   const [pendingOpen, setPendingOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<string>(TAB_LABELS[0] ?? "")
 
@@ -134,7 +137,17 @@ export function UserApprovalPanel() {
   }, [isOwner])
 
   const pending = useMemo(() => managedUsers.filter((member) => member.status === "pending"), [managedUsers])
-  const rows = useMemo(() => managedUsers.filter((member) => member.status === "approved" || (showRejected && member.status === "rejected")), [managedUsers, showRejected])
+  const counts = useMemo(() => ({
+    approved: managedUsers.filter((member) => member.status === "approved").length,
+    pending: managedUsers.filter((member) => member.status === "pending").length,
+    rejected: managedUsers.filter((member) => member.status === "rejected").length,
+  }), [managedUsers])
+  const rows = useMemo(() => {
+    const needle = search.trim().toLowerCase()
+    return managedUsers.filter((member) =>
+      (member.status === "approved" || (showRejected && member.status === "rejected"))
+      && (!needle || `${member.name ?? ""} ${member.email}`.toLowerCase().includes(needle)))
+  }, [managedUsers, showRejected, search])
   const groups = useMemo(() => {
     const order = [...DEPARTMENTS.map((department) => department.id as string), NO_DEPARTMENT]
     const byKey = new Map<string, ManagedUser[]>(order.map((key) => [key, []]))
@@ -231,6 +244,8 @@ export function UserApprovalPanel() {
         <p className="mt-1 text-sm text-[var(--muted-foreground)]">가로가 화면, 세로가 사람입니다. 칸을 누르면 바로 저장되고 그 사용자 화면에 실시간 반영됩니다.</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
+        <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="이름·메일 검색"
+          className="h-8 w-44 text-xs" aria-label="사용자 검색" />
         <label className="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
           <input type="checkbox" checked={showRejected} onChange={(event) => setShowRejected(event.target.checked)} />거부됨도 보기
         </label>
@@ -239,6 +254,12 @@ export function UserApprovalPanel() {
         </Button>
       </div>
     </div>
+
+    <p className="mt-2 text-xs text-[var(--muted-foreground)]">
+      승인 <strong className="tabular-nums text-[var(--foreground)]">{counts.approved}</strong>명
+      · 대기 <strong className="tabular-nums text-[var(--foreground)]">{counts.pending}</strong>명
+      · 거부 <strong className="tabular-nums text-[var(--foreground)]">{counts.rejected}</strong>명
+    </p>
 
     <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 rounded-[10px] bg-[var(--muted)] px-3 py-2 text-[11px] text-[var(--muted-foreground)]">
       <span><strong className="text-[var(--foreground)]">없음</strong> 메뉴에 안 보임</span>
@@ -308,6 +329,12 @@ export function UserApprovalPanel() {
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5"><strong className="truncate text-xs font-semibold">{nameOf(member)}</strong>{member.status === "rejected" ? <Badge variant="secondary" className="shrink-0 text-[10px]">거부됨</Badge> : null}</span>
                         <span className="block truncate text-[11px] text-[var(--muted-foreground)]">{member.email}</span>
+                        <span className="block truncate text-[10px] text-[var(--muted-foreground)]"
+                          title={member.permissionsUpdatedAt
+                            ? `권한 수정 ${fmtDateFull(member.permissionsUpdatedAt)} ${fmtTime(member.permissionsUpdatedAt)}${member.permissionsUpdatedBy ? ` · ${member.permissionsUpdatedBy}` : ""}`
+                            : "소유자가 아직 이 사용자의 권한을 고친 적이 없습니다"}>
+                          {member.permissionsUpdatedAt ? `권한 ${fmtDateFull(member.permissionsUpdatedAt)}` : "권한 미수정"}
+                        </span>
                       </span>
                       {member.status === "approved"
                         ? <button type="button" disabled={busy} onClick={() => reject(member)} className="shrink-0 text-[10px] text-[var(--muted-foreground)] underline-offset-2 hover:text-[var(--destructive)] hover:underline">승인 취소</button>

@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react"
 import { DatabaseBackup, FileSpreadsheet, RefreshCw, RotateCcw } from "lucide-react"
+import { collection, getCountFromServer } from "firebase/firestore"
 
 import { SectionCard } from "@/components/dashboard/SectionCard"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { backupFileName, buildJsonBackup } from "@/data/backup-export"
 import { CACHE_KEYS, clearSyncedCache } from "@/data/cache"
 import { downloadBlob } from "@/data/dd-export"
 import { parseFabric1LedgerFile } from "@/data/fabric1-ledger-import"
+import { db } from "@/data/firebase"
 import { getFailingSyncKeys, readStateMetas, syncModeOf } from "@/data/firestore-sync"
 import { fmtDateFull, fmtTime } from "@/data/format"
 import { FABRIC1_INTAKE_SHEET } from "@/data/schema"
@@ -14,6 +17,21 @@ import { replaceFabric1Ledger, useAppStore, type Fabric1IntakeInput } from "@/st
 
 /** Firestore 커밋 한 번의 요청 크기 한도. 한 키가 이것을 넘으면 서버에 저장할 수 없다. */
 const COMMIT_LIMIT_BYTES = 10 * 1024 * 1024
+
+/** 화면이 더 읽지 않는 키. 지우지 않고 표에 쓰지 않는다고만 적는다(R321에서 referenceItems로 옮겼다). */
+const RETIRED_KEYS = new Set(["study", "studyFiles"])
+
+/**
+ * `state/{key}` 밖에 사는 데이터. JSON 백업에 들어가지 않는다.
+ * `buildJsonBackup`의 주석과 같이 고쳐야 한다.
+ */
+const EXTRA_COLLECTIONS: { id: string; label: string; note: string }[] = [
+  { id: "users", label: "사용자와 화면 권한", note: "문서 하나가 사람 하나입니다" },
+  { id: "costSheets", label: "원가계산서", note: "문서 하나가 버전 하나입니다" },
+  { id: "referenceItems", label: "자료 라이브러리", note: "문서 하나가 자료 하나입니다" },
+  { id: "auditLog", label: "작업 이력", note: "90일이 지나면 사라집니다" },
+  { id: "gdFabricData", label: "GD MES 원본", note: "최근 2년치입니다. 다시 수집할 수 있습니다" },
+]
 
 const KEY_LABELS: Record<string, string> = {
   records: "DD MASTER",
@@ -64,6 +82,8 @@ export function DataProtectionPanel({ isOwner }: { isOwner: boolean }) {
   const [loadingMeta, setLoadingMeta] = useState(false)
   const [failing, setFailing] = useState<string[]>(() => getFailingSyncKeys())
   const [backupMessage, setBackupMessage] = useState("")
+  const [extraCounts, setExtraCounts] = useState<Record<string, number | null>>({})
+  const [counting, setCounting] = useState(false)
   const fabric1InputRef = useRef<HTMLInputElement>(null)
   const [fabric1Preview, setFabric1Preview] = useState<Fabric1Preview | null>(null)
   const [fabric1Message, setFabric1Message] = useState("")
@@ -118,6 +138,25 @@ export function DataProtectionPanel({ isOwner }: { isOwner: boolean }) {
       setBackupMessage("JSON 백업을 내려받았습니다.")
     } catch {
       setBackupMessage("JSON 백업에 실패했습니다.")
+    }
+  }
+
+  const countExtras = async () => {
+    setCounting(true)
+    try {
+      const entries = await Promise.all(EXTRA_COLLECTIONS.map(async (item) => {
+        try {
+          // **`getDocs` 로 바꾸지 말 것.** 집계 질의라 문서를 하나도 돌려주지 않는다.
+          // `gdFabricData` 를 `getDocs` 로 세면 한 번에 읽기 17,401회다(무료 한도 하루 50,000).
+          const snap = await getCountFromServer(collection(db, item.id))
+          return [item.id, snap.data().count] as const
+        } catch {
+          return [item.id, null] as const
+        }
+      }))
+      setExtraCounts(Object.fromEntries(entries))
+    } finally {
+      setCounting(false)
     }
   }
 
@@ -180,6 +219,11 @@ export function DataProtectionPanel({ isOwner }: { isOwner: boolean }) {
         <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-[var(--muted)] text-left text-xs text-[var(--muted-foreground)]">
             <tr>
+              <th className="px-4 py-1" />
+              <th className="px-3 py-1 text-left text-[10px] font-medium" colSpan={4}>이 브라우저</th>
+              <th className="px-3 py-1 text-left text-[10px] font-medium" colSpan={2}>서버</th>
+            </tr>
+            <tr>
               <th className="px-4 py-2 font-medium">데이터</th>
               <th className="px-3 py-2 font-medium">저장 방식</th>
               <th className="px-3 py-2 text-right font-medium">항목 수</th>
@@ -194,7 +238,12 @@ export function DataProtectionPanel({ isOwner }: { isOwner: boolean }) {
               const meta = serverMeta?.[row.key] ?? null
               const ratioClass = row.ratio >= 90 ? "font-semibold text-[var(--destructive)]" : row.ratio >= 70 ? "font-semibold text-amber-600" : ""
               return <tr key={row.key} className="border-t border-[var(--border)]">
-                <td className="px-4 py-2 font-medium text-[var(--foreground)]">{row.label}</td>
+                <td className={`px-4 py-2 font-medium ${RETIRED_KEYS.has(row.key) ? "text-[var(--muted-foreground)]" : "text-[var(--foreground)]"}`}>
+                  {row.label}
+                  {RETIRED_KEYS.has(row.key)
+                    ? <Badge variant="secondary" className="ml-1.5 text-[10px]" title="화면이 더 읽지 않습니다. 옛 값만 남아 있습니다.">사용 안 함</Badge>
+                    : null}
+                </td>
                 <td className="px-3 py-2">
                   {row.mode === "merge"
                     ? <span title="여러 명이 동시에 저장해도 항목이 빠지지 않습니다">병합 저장</span>
@@ -210,7 +259,24 @@ export function DataProtectionPanel({ isOwner }: { isOwner: boolean }) {
           </tbody>
         </table>
       </div>
-      <p className="px-4 py-3 text-xs text-[var(--muted-foreground)]">한 데이터의 크기가 10 MiB를 넘으면 서버에 저장할 수 없습니다. 샘플대장은 1팀 입고가 쌓일수록 커집니다.</p>
+      <p className="px-4 py-3 text-xs text-[var(--muted-foreground)]">한 데이터의 크기가 10 MiB를 넘으면 서버에 저장할 수 없습니다. 샘플대장은 1팀 입고가 쌓일수록 커집니다. 항목 수와 크기는 지금 이 브라우저에 있는 값입니다. 서버 값과 다르면 아직 전송 중이거나 저장이 실패한 것입니다.</p>
+    </SectionCard>
+
+    <SectionCard title="별도 컬렉션" subtitle="state 문서 밖에 따로 사는 데이터입니다. 위 표에도 JSON 백업에도 들어가지 않습니다. 건수는 누를 때만 셉니다.">
+      <div className="space-y-3">
+        <Button type="button" size="sm" variant="outline" disabled={counting} onClick={() => void countExtras()}>
+          <RefreshCw className={counting ? "animate-spin" : ""} aria-hidden="true" />{counting ? "건수 확인 중…" : "건수 확인"}
+        </Button>
+        <ul className="divide-y divide-[var(--border)] text-sm">
+          {EXTRA_COLLECTIONS.map((item) => {
+            const count = extraCounts[item.id]
+            return <li key={item.id} className="flex items-center justify-between gap-3 py-2">
+              <div><span className="font-medium">{item.label}</span><p className="text-xs text-[var(--muted-foreground)]">{item.note}</p></div>
+              <span className="shrink-0 tabular-nums">{count === undefined ? "—" : count === null ? "확인 실패" : `${count.toLocaleString("ko-KR")}건`}</span>
+            </li>
+          })}
+        </ul>
+      </div>
     </SectionCard>
 
     <SectionCard title="저장 실패" subtitle="서버에 아직 반영되지 않은 저장을 보여 줍니다.">
@@ -257,7 +323,10 @@ export function DataProtectionPanel({ isOwner }: { isOwner: boolean }) {
       <div className="space-y-4">
         <div>
           <Button type="button" variant="outline" onClick={() => void exportJsonBackup()}><DatabaseBackup aria-hidden="true" />JSON 백업 내려받기</Button>
-          <p className="mt-1 text-xs text-[var(--muted-foreground)]">전체 데이터를 복원용 JSON 한 파일로 내려받습니다. 주간 자동 백업은 이 PC 작업 스케줄러가 따로 돌립니다.</p>
+          <p className="mt-1 text-xs text-[var(--muted-foreground)]">
+            이 브라우저에 있는 위 표의 데이터만 담습니다. 사용자와 화면 권한, 원가계산서, 자료 라이브러리,
+            작업 이력, 의뢰·분석 사진은 들어가지 않습니다. 주간 자동 백업도 범위가 같습니다.
+          </p>
         </div>
         <div>
           <Button type="button" variant="outline" onClick={() => void resetLocalCache()}><RotateCcw aria-hidden="true" />이 PC 캐시 비우고 새로 고침</Button>
