@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-15T15:10:59+00:00",
+"generated_at": "2026-12-15T15:34:48+00:00",
 "cards": [
 {
 "metric": "buyer_revenue_anf",
@@ -3607,10 +3607,6 @@
 "source_url": "https://fred.stlouisfed.org/series/DEXKOUS",
 "points": [
 {
-"period": "2025-11",
-"value": 1459.879
-},
-{
 "period": "2025-12",
 "value": 1465.355
 },
@@ -3656,14 +3652,18 @@
 },
 {
 "period": "2026-11",
-"value": 1341.767
+"value": 1340.889
+},
+{
+"period": "2026-12",
+"value": 1321.867
 }
 ],
-"value": 1341.767,
-"period": "2026-11",
+"value": 1321.867,
+"period": "2026-12",
 "period_end": null,
-"prev": 0.3,
-"yoy": -8.1,
+"prev": -1.4,
+"yoy": -9.8,
 "stale": false
 },
 {
@@ -3753,10 +3753,6 @@
 "source_url": "https://fred.stlouisfed.org/series/CPIAPPSL",
 "points": [
 {
-"period": "2025-09",
-"value": 132.411
-},
-{
 "period": "2025-11",
 "value": 131.883
 },
@@ -3803,13 +3799,17 @@
 {
 "period": "2026-10",
 "value": 136.985
+},
+{
+"period": "2026-11",
+"value": 136.872
 }
 ],
-"value": 136.985,
-"period": "2026-10",
+"value": 136.872,
+"period": "2026-11",
 "period_end": null,
-"prev": 0.1,
-"yoy": null,
+"prev": -0.1,
+"yoy": 3.8,
 "stale": false
 },
 {
