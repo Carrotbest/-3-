@@ -9,6 +9,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { useAuthStore } from "@/data/auth"
 import { navBadgeKeyForPath, useNavBadges, type NavBadge as NavBadgeValue } from "@/data/nav-badges"
 import { canAccessScreenPath } from "@/data/screen-permissions"
+import { usePendingUserCount } from "@/data/users-admin"
 import { cn } from "@/lib/utils"
 import { navigationGroups, type NavigationItem } from "@/routes/route-config"
 
@@ -85,8 +86,11 @@ export function AppSidebar({ collapsed, mobileOpen, onMobileClose, onToggleColla
   const [openMap, setOpenMap] = useState<Record<string, boolean>>({})
   const [revealed, setRevealed] = useState(false)
   const badges = useNavBadges()
+  const pendingUsers = usePendingUserCount(isOwner)
   // 하위 메뉴(children)에는 달지 않는다. 상위 항목만 센다.
   const badgeOf = (path: string): NavBadgeValue | undefined => {
+    // SETTING 뱃지는 승인 전까지 남는 대기 건수다.
+    if (path === "/setting") return pendingUsers ? { kind: "count", count: pendingUsers } : undefined
     const key = navBadgeKeyForPath(path)
     return key ? badges[key] : undefined
   }

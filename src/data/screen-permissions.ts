@@ -70,10 +70,16 @@ export type ScreenAccessMap = Record<ScreenPermissionKey, ScreenAccess>
 
 export const ACCESS_LABELS: Record<ScreenAccess, string> = { none: "없음", read: "읽기", edit: "편집" }
 
-/** 권한 표에 보이는 묶음. SETTING은 소유자 전용이라 표에 넣지 않는다. excelBackup은 기능이라 허용/차단 두 단계다. */
+/**
+ * 권한 표에 보이는 묶음. SETTING은 소유자 전용이라 표에 넣지 않는다. excelBackup은 기능이라 허용/차단 두 단계다.
+ *
+ * **`SCREEN_PERMISSION_OPTIONS` 에 키를 더하면 여기에도 반드시 더한다.** 빠지면 소유자가
+ * 그 권한을 화면에서 볼 수도 고칠 수도 없는데, `normalizeScreenAccess` 의 fallback 이 `edit` 이라
+ * **저장값 없는 사용자 전원에게 편집으로 열려 있다.** `gdDataCenter` 가 그렇게 묻혀 있었다(R507).
+ */
 export const ACCESS_GROUPS: { label: string; keys: ScreenPermissionKey[] }[] = [
   { label: "업무", keys: ["home", "metaOffice", "fabricRequest", "development", "ddMaster", "warehouse", "warehouseFabric1", "calendar"] },
-  { label: "분석·자료", keys: ["rdda", "fabricAnalysis", "costSheet", "fabricTrend", "portfolio", "processInnovation", "ts", "study", "protocol"] },
+  { label: "분석·자료", keys: ["rdda", "fabricAnalysis", "costSheet", "gdDataCenter", "fabricTrend", "portfolio", "processInnovation", "ts", "study", "protocol"] },
   { label: "기능", keys: ["excelBackup", "warehouseOutbound"] },
 ]
 

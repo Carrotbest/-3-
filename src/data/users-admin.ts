@@ -1,4 +1,5 @@
-import { collection, doc, onSnapshot, serverTimestamp, updateDoc, type Unsubscribe } from "firebase/firestore"
+import { useEffect, useState } from "react"
+import { collection, doc, onSnapshot, query, serverTimestamp, updateDoc, where, type Unsubscribe } from "firebase/firestore"
 
 import { auth, db } from "./firebase"
 import { departmentById } from "./departments"
@@ -14,9 +15,16 @@ export interface ManagedUser {
   access: ScreenAccessMap
   department: string | null
   requestedAt: string | null
+  /** 소유자가 마지막으로 권한을 고친 시각(ISO). 없으면 한 번도 안 고친 것이다. */
+  permissionsUpdatedAt: string | null
+  permissionsUpdatedBy: string | null
 }
 
 const STATUS_ORDER: Record<ManagedUserStatus, number> = { pending: 0, approved: 1, rejected: 2 }
+const stamp = (value: unknown): string | null => {
+  const date = (value as { toDate?: () => Date } | null | undefined)?.toDate
+  return typeof date === "function" ? date.call(value).toISOString() : null
+}
 
 /** 전체 가입자의 승인 상태와 화면 권한을 실시간 구독한다(소유자 전용). */
 export function listenManagedUsers(onData: (users: ManagedUser[]) => void): Unsubscribe {
@@ -32,6 +40,7 @@ export function listenManagedUsers(onData: (users: ManagedUser[]) => void): Unsu
           access?: unknown
           department?: string | null
           permissionsUpdatedAt?: unknown
+          permissionsUpdatedBy?: string
           requestedAt?: { toDate?: () => Date }
         }
         const status: ManagedUserStatus = data.status === "approved"
@@ -48,7 +57,9 @@ export function listenManagedUsers(onData: (users: ManagedUser[]) => void): Unsu
             ? { ...departmentById(data.department)!.access }
             : normalizeScreenAccess(data.access, data.screenPermissions),
           department: typeof data.department === "string" ? data.department : null,
-          requestedAt: data.requestedAt?.toDate ? data.requestedAt.toDate().toISOString() : null,
+          requestedAt: stamp(data.requestedAt),
+          permissionsUpdatedAt: stamp(data.permissionsUpdatedAt),
+          permissionsUpdatedBy: typeof data.permissionsUpdatedBy === "string" ? data.permissionsUpdatedBy : null,
         }
       })
       users.sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]
@@ -57,6 +68,28 @@ export function listenManagedUsers(onData: (users: ManagedUser[]) => void): Unsu
     },
     () => onData([]),
   )
+}
+
+/**
+ * 승인 대기 건수. 소유자만 구독한다.
+ *
+ * **`NAV_BADGE_SOURCES`(R341) 에 넣지 마라.** 그쪽은 「마지막으로 그 화면을 본 뒤로 새것」을
+ * 세는 장치라 읽음 기준선이 붙는다. 승인 대기는 **승인하기 전까지 남아 있어야 한다.**
+ *
+ * `isOwner` 를 인자로 받는다. 여기서 `./auth` 를 import 하면 순환 참조가 생길 자리다.
+ * `firestore.rules` 는 고칠 것이 없다. `match /users/{uid}` 의 read 가 소유자를 이미 통과시킨다.
+ */
+export function usePendingUserCount(isOwner: boolean): number {
+  const [count, setCount] = useState(0)
+  useEffect(() => {
+    if (!isOwner) { setCount(0); return }
+    return onSnapshot(
+      query(collection(db, "users"), where("status", "==", "pending")),
+      (snap) => setCount(snap.size),
+      () => setCount(0),
+    )
+  }, [isOwner])
+  return count
 }
 
 export async function approveUser(uid: string, access: ScreenAccessMap, department: string | null): Promise<void> {

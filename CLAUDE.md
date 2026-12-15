@@ -349,6 +349,9 @@
 - **`firestore.rules`는 수동 배포다.** `.github/workflows`에 firebase 배포가 없다. 고쳐 놓고 안 올리면 파일과 돌아가는 규칙이 다르다. `firebase deploy --only firestore:rules`.
 - **BUYER PROTOCOLS는 읽기만 연다**(R342, 2026-10-21 박향근 확정). 바이어 기밀 문서다. 예전에는 여섯 군데(`ownerOnly`, 라우트 하드 게이트, 두 구독 훅, 규칙 두 컬렉션)로 소유자만 보게 막혀 있었고 권한 키 자체가 없어 SETTING에서 조정할 수단이 없었다. 지금은 `protocol` 키가 생겨 사람별로 준다. **`READ_ONLY_KEYS`라 권한 표에 없음·읽기 두 단계만 뜬다.** 규칙이 쓰기를 소유자로 막으므로 편집을 열면 화면만 열리고 저장이 거부된다. 기준표 개정(REVIEW 탭)은 편집 권한자에게만 보인다. `protocolReview`는 소유자 전용 그대로다.
 - **권한 키를 새로 더할 때 `normalizeScreenAccess`의 fallback이 `edit`인 것을 기억할 것**(R342). 저장값이 없으면 전원이 그 화면을 **편집으로** 갖는다. COST SHEET가 그래서 바로 열렸다. 기밀 화면은 `DEFAULT_NONE_KEYS`에 넣어 "없음"으로 시작시킨다. 넣지 않으면 키를 더하는 순간 승인 사용자 전원에게 열린다.
+- **권한 키를 `SCREEN_PERMISSION_OPTIONS`에 더하면 `ACCESS_GROUPS`에도 반드시 더한다**(R507, 2026-12-16). 빠지면 소유자가 그 권한을 **권한 표에서 보지도 고치지도 못하는데**, `normalizeScreenAccess`의 fallback이 `edit`이라 저장값 없는 사용자 전원에게 편집으로 열려 있다. `gdDataCenter`(`/gd`)가 그렇게 묻혀 있었다. R507은 「분석·자료」 묶음에 열만 더했다. **기존 `users/{uid}` 문서를 일괄로 내리는 이관은 하지 않았다.** 사람마다 소유자가 보고 정한다.
+- **SETTING 권한 표가 권한 변경 시각과 사람을 보인다**(R507). `users/{uid}`의 `permissionsUpdatedAt`·`permissionsUpdatedBy`는 `updateUserAccess`·`approveUser`가 쓰는데 `ManagedUser`가 읽지 않아 **화면 어디에도 안 나왔다.** 작업 이력(`auditLog`)도 권한 변경은 안 남긴다. `logAction`이 저장 길목 다섯 곳만 보기 때문이다. 그래서 권한 사고가 나면 이 표시가 유일한 단서다. **`listenManagedUsers` 안에서 승인 대기 사용자의 부서 기본값을 쓸지 정하는 판정(R218)은 `data.permissionsUpdatedAt` 원본을 그대로 본다. `stamp`를 거친 값으로 바꾸지 말 것.**
+- **사이드바 SETTING 뱃지는 승인 대기 건수다**(R507, `usePendingUserCount`). **`NAV_BADGE_SOURCES`(R341)에 `setting`을 넣지 말 것.** 그쪽은 「그 화면을 본 뒤로 새것」을 세는 장치라 읽음 기준선이 붙는데, 승인 대기는 **승인하기 전까지 남아 있어야 한다.** 구독은 `where("status","==","pending")`이고 소유자일 때만 붙는다. `isOwner`를 인자로 받는 것은 `users-admin.ts`에서 `./auth`를 import 하면 순환 참조가 될 자리라서다. `firestore.rules`는 고칠 것이 없다. `match /users/{uid}`의 read가 소유자를 이미 통과시킨다.
 - R223: 창고 권한은 세 축으로 갈린다. `warehouse`가 3팀 스코프와 라우팅, `warehouseFabric1`이 1팀 스코프, `warehouseOutbound`가 출고 요청 메일(데이터를 저장하지 않는 기능이라 별도 축)이다. 1팀은 3팀 화면에서 읽기와 출고 요청만, 1팀 화면에서는 편집한다. 창고팀은 두 팀을 모두 편집한다. **라우팅 `ReadOnlyGuard`는 `/warehouse`에서 두 권한 중 높은 쪽을 보도록 `useScreenAccess`가 합치고, 스코프별 방어는 `Warehouse.tsx`의 `canEditScope` 하나로 한다.** 버튼이나 표 편집에 새 진입점을 만들 때 이 값을 빠뜨리면 1팀과 3팀 판단이 섞인다.
 
 ## 주간 백업 (`tools/backup`)
@@ -424,6 +427,9 @@
 - **캐시 비우기는 동기화 캐시(parsed)만 비우고 새로 고친다(R241, `clearSyncedCache`).** 스토어를 예시 데이터로 바꾼 채 동기화를 켜 두면 병합이 서버 행을 삭제로 읽을 수 있고, `clearCache`는 이 PC에만 있는 화학 첨부까지 지운다. SETTING은 사용자와 권한, 데이터 보호(키별 저장 방식, 크기, 10 MiB 대비, 서버 마지막 저장, 저장 실패), 작업 이력, 연동 네 탭이다. 브라우저에만 저장되고 아무 데서도 읽지 않는 설정 카드를 다시 만들지 말 것.
 
 ## 백업 (`src/data/backup-export.ts`)
+- **JSON 백업은 「전체 데이터」가 아니다**(R510, 2026-12-16). `CACHE_KEYS` 25개뿐이고 서버가 아니라 **이 브라우저 스토어**에서 뜬다. 안 담기는 것이 여덟이다. `users`(사용자와 화면 권한), `costSheets`, `referenceItems`, `auditLog`, `gdFabricData`, `presence`, `state/mailRecipients`, `state/teamsWebhook`, 그리고 Firebase Storage 사진이다. 소유자가 이 버튼 하나로 전부 지킨다고 믿고 있던 것이 문제였다. **범위를 넓혀서 풀지 말 것.** `users`를 담는 것은 권한을 평문으로 내려받는 일이고 사진까지 담으면 파일이 수백 MB가 된다. 화면이 무엇이 빠지는지 적는 쪽으로 풀었다. 그 목록은 `buildJsonBackup` 주석과 `DataProtectionPanel`의 `EXTRA_COLLECTIONS` 두 곳에 있다. **같이 고쳐야 한다.**
+- **`state/` 밖 컬렉션 건수는 `getCountFromServer`로만 센다**(R510). `getDocs`로 바꾸지 말 것. 집계 질의라 문서를 하나도 돌려주지 않는다. `gdFabricData`를 `getDocs`로 세면 **한 번에 읽기 17,401회**다(무료 한도 하루 50,000). **화면을 열 때 저절로 세게 하지도 말 것.** 버튼을 누를 때만이다. 다섯 컬렉션 모두 `firestore.rules`가 이미 소유자에게 read를 주므로 **규칙은 고칠 것이 없다.**
+- **`CACHE_KEYS`에서 죽은 키를 빼지 말 것**(R510). `study`와 `studyFiles`는 R321에서 `referenceItems`로 옮겨 가 호출처가 없지만, `tools/backup`의 `KEYS`와 짝이라 빼면 그 키의 서버 문서가 동기화에서 빠져 옛 값을 다시 볼 길이 없어진다. 표에 `RETIRED_KEYS`로 「사용 안 함」만 적는다.
 - JSON은 SETTING 데이터 보호 탭(소유자 전용)에서 내려받고 복원의 원본이다.
 - 엑셀은 `excelBackup` 권한이 있는 사람이 읽는 용도이며 복원에는 쓰지 않는다.
 - 엑셀 셀은 32,000자에서 자르지만 JSON은 자르지 않는다.
@@ -444,6 +450,13 @@
 - 되돌리기는 관리자만. 실제 값 복원은 DD MASTER만 한다. 창고는 이력이 곧 원장이라 반대 작업(입고 취소·폐기 복구)을 화면에서 하는 것이 맞다.
 - `firestore.rules`의 `auditLog`는 `update`·`delete`를 막는다. 되돌리기의 근거라 사후 편집이 가능하면 의미가 없다.
 - 보관 90일. 일자 스냅샷(전체 상태 복원)은 미구현이다.
+- **SETTING 작업 이력 화면은 변경 내용을 펼쳐 보인다**(R506, 2026-12-15). 「N칸」을 누르면 그 작업의 `AuditChange`가 대상·필드·이전·이후로 열린다. 한 작업에 200칸(`DETAIL_LIMIT`), 한 칸 값에 200자(`VALUE_LIMIT`)까지다. **상한을 빼지 말 것.** 붙여넣기 하나가 2,000칸이고 `flatten`이 배열을 통째로 JSON으로 만들어 한 칸이 길어질 수 있다. 대상(`k`)은 DD면 `records`에서 Style No.를 찾아 바꿔 보인다. 저장 키가 `sheet::row`라 그대로는 뜻이 없다. 못 찾거나 다른 화면이면 키 그대로다.
+- **되돌릴 수 있는 화면은 `REVERTABLE_SCREENS` 하나가 정한다**(R506). 지금 `["dd"]`뿐이고 화면이 그것으로 체크박스를 막는다. 예전에는 창고·TS·REQUEST 작업도 고를 수 있었고, `applyAuditRevert`가 DD 계획만 적용한 뒤 **「이후 다른 사람이 고쳐서 건너뛰었습니다」라는 거짓 사유**를 돌려줬다. `conflicted`는 이제 DD 계획만 센다. **그 둘을 다시 벌려 놓지 말 것.**
+- **되돌리기 미리보기는 `planAuditRevert`(`useAppStore.ts`) 하나에서 나온다**(R506). 화면과 `applyAuditRevert`가 같은 계획을 본다. R506 전에는 화면이 `planRevert(chosen, () => null)`로 제 계획을 세우고 **결과를 그대로 버렸다**(`void plan`). 현재 값을 못 읽는 계획이라 쓸 수도 없었다. 미리보기 memo의 의존성에 `records`를 둔다. 그 함수가 스토어를 직접 읽어서, 빼면 남이 고친 뒤에도 옛 계획이 남는다.
+- **행 추가·삭제(`c: "*"`)는 되돌릴 수 없다**(R506, `isRowChange`). `planRevert`가 보는 현재 값은 칸 값인데 이 변경의 `a`는 `(추가)`·`(삭제)`라는 표시라 절대 같아지지 않아 늘 충돌로 빠진다. 화면은 그래서 이것을 충돌과 **따로 세어** 「행 추가·삭제라 되돌릴 수 없는 칸」으로 적는다. **행을 무더기로 잘못 넣은 사고는 여전히 이력으로 못 푼다.** 정리 도구(R500·R503)가 그래서 필요했다.
+- **기간 경계는 지역 시각이다**(R506). `listActions`가 `${day}T00:00:00.000Z`로 만들던 것을 `localDayStart`·`localDayEnd`로 바꿨다. 날짜 칸은 한국 날짜인데 `at`은 UTC라 **창이 9시간 밀려** 고른 첫날 00:00~09:00 작업이 빠지고 마지막 날 다음 날 오전 9시까지가 끼어들었다. 화면 기본값 `isoDay`도 `toISOString()`을 걷었다. **둘 다 되돌리지 말 것.**
+- **목록은 400건에서 자르고 그 사실을 알린다**(R506). `PAGE_SIZE` 400, `MAX_PAGE_SIZE` 2000이고 사람이 버튼으로 늘린다. **처음부터 2000으로 올리지 말 것.** 감사 문서 하나에 셀 변경이 2000개까지 들어가 용량이 크다. **작업자·화면 필터는 읽어 온 뒤에 건다. `listActions`의 `where`에 `by`나 `screen`을 넣지 말 것.** Firestore 복합 색인이 필요한데 이 저장소는 색인을 수동 배포한다. 그래서 화면이 "읽어 온 것 안에서만 거른다"고 적어 둔다.
+- 화면 필터 목록은 `AUDIT_SCREENS` 하나다. R506 전에는 화면이 제 목록을 들고 있어 `analysis`와 `rdda`가 빠져 있었다.
 
 ## 데이터 소스 규칙
 | 화면 | 원본 | 기준 |

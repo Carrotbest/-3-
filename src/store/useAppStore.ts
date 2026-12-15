@@ -1,7 +1,7 @@
 import { create } from "zustand"
 
 import { saveCache, saveCacheLocal } from "@/data/cache"
-import { diffByKey, diffDevRecords, diffFabricEvents, diffRequestBoards, diffRequests, diffTsRecords, logAction, planRevert, type AuditAction, type AuditChange, type AuditKind } from "@/data/audit"
+import { diffByKey, diffDevRecords, diffFabricEvents, diffRequestBoards, diffRequests, diffTsRecords, logAction, planRevert, type AuditAction, type AuditChange, type AuditKind, type RevertPlan } from "@/data/audit"
 import { useAuthStore } from "@/data/auth"
 import { auth } from "@/data/firebase"
 import { mergeChemicalPortfolio, type ChemicalItem, type ChemicalPortfolio } from "../data/chemical"
@@ -626,17 +626,14 @@ if (typeof window !== "undefined") {
 }
 
 /**
- * 고른 작업을 되돌린다. 관리자 화면에서만 부른다.
+ * 지금 DD 값으로 되돌리기 계획을 세운다.
  *
- * **현재 값이 그 작업의 결과와 다르면 건너뛴다.** 그 사이 다른 사람이 같은 칸을 고쳤다는 뜻이라,
- * 그냥 덮으면 그 사람 작업이 지워진다. 되돌린 사실 자체도 이력에 남긴다.
- *
- * 지금은 DD MASTER만 실제로 되돌린다. 창고 입출고는 이력이 곧 원장이라
- * 값을 되돌리는 대신 반대 작업(입고 취소·폐기 복구)을 화면에서 하는 것이 맞다.
+ * SETTING 작업 이력 화면이 미리보기에 쓰고 `applyAuditRevert`도 같은 것을 쓴다.
+ * **두 곳이 다른 계획을 보면 안 된다.** 예전에는 화면이 `planRevert(chosen, () => null)`로
+ * 제 계획을 따로 세웠는데, 현재 값을 못 읽는 계획이라 결과를 그대로 버렸다(R506).
  */
-export async function applyAuditRevert(actions: readonly AuditAction[]): Promise<{ applied: number; conflicted: number }> {
-  const state = useAppStore.getState()
-  const records = state.records
+export function planAuditRevert(actions: readonly AuditAction[]): RevertPlan[] {
+  const records = useAppStore.getState().records
   const byKey = new Map(records.map((record) => [`${record._src.sheet}::${record._src.row}`, record]))
   const readCell = (key: string, field: string): string | null => {
     const record = byKey.get(key)
@@ -645,10 +642,29 @@ export async function applyAuditRevert(actions: readonly AuditAction[]): Promise
       node && typeof node === "object" ? (node as Record<string, unknown>)[part] : undefined, record)
     return value === null || value === undefined ? "" : String(value)
   }
+  return planRevert(actions, readCell)
+}
 
-  const plans = planRevert(actions, readCell)
+/**
+ * 고른 작업을 되돌린다. 관리자 화면에서만 부른다.
+ *
+ * **현재 값이 그 작업의 결과와 다르면 건너뛴다.** 그 사이 다른 사람이 같은 칸을 고쳤다는 뜻이라,
+ * 그냥 덮으면 그 사람 작업이 지워진다. 되돌린 사실 자체도 이력에 남긴다.
+ *
+ * **지금은 DD MASTER만 실제로 되돌린다.** 창고 입출고는 이력이 곧 원장이라
+ * 값을 되돌리는 대신 반대 작업(입고 취소·폐기 복구)을 화면에서 하는 것이 맞고,
+ * TS·REQUEST·FABRIC ANALYSIS·RDDA는 되돌리기 경로 자체가 없다.
+ * 그 사실은 `REVERTABLE_SCREENS`(`audit.ts`)가 들고 있고 화면이 그것으로 체크를 막는다.
+ * **`conflicted`에 DD 아닌 화면의 칸을 더하지 말 것.** R506 전에는 모든 계획을 더해서,
+ * 창고 작업을 고르면 「이후 다른 사람이 고쳐서 건너뛰었습니다」라는 거짓 사유가 나갔다.
+ */
+export async function applyAuditRevert(actions: readonly AuditAction[]): Promise<{ applied: number; conflicted: number }> {
+  const state = useAppStore.getState()
+  const records = state.records
+  const byKey = new Map(records.map((record) => [`${record._src.sheet}::${record._src.row}`, record]))
+  const plans = planAuditRevert(actions)
   const ddPlan = plans.find((plan) => plan.screen === "dd")
-  const conflicted = plans.reduce((sum, plan) => sum + plan.conflicted, 0)
+  const conflicted = ddPlan?.conflicted ?? 0
   if (!ddPlan || ddPlan.applicable === 0) return { applied: 0, conflicted }
 
   const drafts = new Map<string, DevRecord>()
