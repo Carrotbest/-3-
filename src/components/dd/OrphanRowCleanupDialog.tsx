@@ -46,14 +46,14 @@ export function OrphanRowCleanupDialog({ open, onOpenChange, rows, onApply }: Or
   return <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="w-[94vw] max-w-3xl">
       <DialogHeader>
-        <DialogTitle>담당 칸만 찬 행 {rows.length}건</DialogTitle>
-        <p className="text-sm text-[var(--muted-foreground)]">담당 외 모든 칸이 비어 있고 담당 글이 팀원 명단 밖인 행입니다. 지우면 되돌리기로 복구할 수 있습니다.</p>
+        <DialogTitle>내용이 없는 행 {rows.length}건</DialogTitle>
+        <p className="text-sm text-[var(--muted-foreground)]">담당이 비었거나 팀원 명단 밖이고, 나머지 칸이 전부 빈 행입니다. 지우면 되돌리기로 복구할 수 있습니다.</p>
       </DialogHeader>
       <DialogBody>
         <div className="max-h-[50vh] overflow-auto rounded-md border">
           <table className="w-full table-fixed text-xs">
             <thead className="sticky top-0 bg-[var(--card)]"><tr className="border-b text-left"><th className="w-32 px-2 py-2">접수일</th><th className="px-2 py-2">담당 칸 글</th></tr></thead>
-            <tbody>{rows.map((row) => <tr key={row.key} className="border-b last:border-b-0"><td className="px-2 py-1.5 whitespace-nowrap">{row.requestDate}</td><td className="px-2 py-1.5"><div className="truncate" title={row.owner}>{row.owner}</div></td></tr>)}</tbody>
+            <tbody>{rows.map((row) => <tr key={row.key} className="border-b last:border-b-0"><td className="px-2 py-1.5 whitespace-nowrap">{row.requestDate}</td><td className="px-2 py-1.5"><div className="truncate" title={row.owner}>{row.owner.trim() ? row.owner : "(담당 없음)"}</div></td></tr>)}</tbody>
           </table>
         </div>
       </DialogBody>

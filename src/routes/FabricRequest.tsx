@@ -54,6 +54,7 @@ import { MEMBERS, REQUEST_RESULTS, styleRemarkText, type AnalysisRequest, type D
 import { loadViewGroups, loadViewNumbers, saveViewPref } from "@/data/view-prefs"
 import { saveAnalysisRequests, saveRequestArchive, saveRequestBoards, saveRequests, saveRequestsAndBoards, useAppStore, writeDevelopmentRecords } from "@/store/useAppStore"
 import { dragScrollSpeed, dragScrollStep } from "@/lib/drag-scroll"
+import { attachGridClipboard } from "@/lib/grid-clipboard"
 import { useViewportAnchor } from "@/lib/useViewportAnchor"
 
 // ─────────────────────────────────────────────── 열 정의
@@ -997,7 +998,8 @@ export function FabricRequest() {
   const fillPreviewRef = useRef<CellRect | null>(null)
   const [fillPreview, setFillPreview] = useState<CellRect | null>(null)
   const commitFillRef = useRef<(source: CellRect, target: CellRect) => void>(() => undefined)
-  const clipRef = useRef<{ text: string; cut: boolean; rect: CellRect } | null>(null)
+  const clipRef = useRef<{ text: string; cut: boolean; rect: CellRect; inOs: boolean } | null>(null)
+  const nativeClipPendingRef = useRef<"copy" | "cut" | "paste" | null>(null)
   const [colWidths, setColWidths] = useState<Record<string, number>>(loadColumnWidths)
   const [rowHeights, setRowHeights] = useState<Record<string, number>>(() => loadViewNumbers(ROW_HEIGHTS_KEY, 0, MAX_ROW_HEIGHT))
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(loadOpenGroups)
@@ -1982,8 +1984,8 @@ export function FabricRequest() {
     scrollCellIntoView({ row, col: visibleColumns[col].id })
   }
   const beginCellEdit = (cell: CellRef, seed?: string) => { if (readOnly) { commitRequests(requests); return } if (editableCell(cell)) setEditCell({ ...cell, seed }) }
-  const copyRange = async (cut = false) => {
-    if (!rect) return
+  const buildCopyText = (cut = false): string | null => {
+    if (!rect) return null
     const lines: string[] = []
     for (let r = rect.top; r <= rect.bottom; r += 1) {
       const values: string[] = []
@@ -1994,13 +1996,29 @@ export function FabricRequest() {
       }
       lines.push(values.join("\t"))
     }
-    const value = lines.join("\n"); clipRef.current = { text: value, cut, rect }
-    try { await navigator.clipboard.writeText(value) } catch { /* 내부 클립보드로 계속 쓴다. */ }
+    const value = lines.join("\n"); clipRef.current = { text: value, cut, rect, inOs: false }
+    return value
   }
-  const pasteRange = async () => {
+  const copyRange = async (cut = false) => {
+    const value = buildCopyText(cut)
+    if (value === null) return
+    try {
+      await navigator.clipboard.writeText(value)
+      if (clipRef.current?.text === value) clipRef.current.inOs = true
+    } catch {
+      setNotice({ kind: "error", text: "브라우저 클립보드에 넣지 못했습니다. 이 화면 안에서는 붙여넣을 수 있습니다." })
+      if (clipRef.current?.text === value) clipRef.current.inOs = false
+    }
+  }
+  const clipboardText = async (): Promise<string> => {
+    const mine = clipRef.current
+    if (mine && !mine.inOs) return mine.text
+    try { const os = await navigator.clipboard.readText(); if (os) return os } catch { /* 권한 없음 */ }
+    return mine?.text ?? ""
+  }
+  const pasteRange = async (nativeText?: string) => {
     if (!rect) return
-    let value = ""; try { value = await navigator.clipboard.readText() } catch { value = "" }
-    if (!value) value = clipRef.current?.text ?? ""; if (!value) return
+    const value = nativeText ?? await clipboardText(); if (!value) return
     let next = requests
     const skipCounts: SkipCounts = { number: 0, construction: 0, company: 0, result: 0 }
     if (clipRef.current?.cut) cellsInRect(clipRef.current.rect).forEach((cell) => { if (editableCell(cell)) next = updateCell(next, cell, "").next })
@@ -2052,9 +2070,9 @@ export function FabricRequest() {
     if (active instanceof HTMLElement && active.closest("input,textarea,select,[contenteditable=true],[role=dialog]")) return
     const mod = event.ctrlKey || event.metaKey, key = event.key.toLowerCase()
     if (mod && key === "h") { event.preventDefault(); setReplaceScope(rect ? "selection" : "all"); setReplaceOpen(true); return }
-    if (mod && key === "c") { event.preventDefault(); void copyRange(); return }
-    if (mod && key === "x") { event.preventDefault(); void copyRange(true); return }
-    if (mod && key === "v") { event.preventDefault(); void pasteRange(); return }
+    if (mod && key === "c") { nativeClipPendingRef.current = "copy"; setTimeout(() => { if (nativeClipPendingRef.current === "copy") { nativeClipPendingRef.current = null; void copyRange() } }, 0); return }
+    if (mod && key === "x") { nativeClipPendingRef.current = "cut"; setTimeout(() => { if (nativeClipPendingRef.current === "cut") { nativeClipPendingRef.current = null; void copyRange(true) } }, 0); return }
+    if (mod && key === "v") { nativeClipPendingRef.current = "paste"; setTimeout(() => { if (nativeClipPendingRef.current === "paste") { nativeClipPendingRef.current = null; void pasteRange() } }, 0); return }
     if (mod && key === "d") { event.preventDefault(); fillDown(); return }
     if (mod && key === "z" && event.shiftKey) { event.preventDefault(); redoLast(); return }
     if (mod && key === "z") { event.preventDefault(); undoLast(); return }
@@ -2071,6 +2089,23 @@ export function FabricRequest() {
   }
   const keyHandlerRef = useRef(onKey); keyHandlerRef.current = onKey
   useEffect(() => { const listener = (event: KeyboardEvent) => keyHandlerRef.current(event); window.addEventListener("keydown", listener); return () => window.removeEventListener("keydown", listener) }, [])
+  const clipboardHandlerRef = useRef({ buildCopyText, pasteRange, hasRect: Boolean(rect), confirmPrompt })
+  clipboardHandlerRef.current = { buildCopyText, pasteRange, hasRect: Boolean(rect), confirmPrompt }
+  useEffect(() => attachGridClipboard({
+    onCopy: (cut) => {
+      nativeClipPendingRef.current = null
+      if (clipboardHandlerRef.current.confirmPrompt) return null
+      const text = clipboardHandlerRef.current.buildCopyText(cut)
+      if (text !== null && clipRef.current) clipRef.current.inOs = true
+      return text
+    },
+    onPaste: (text) => {
+      nativeClipPendingRef.current = null
+      if (clipboardHandlerRef.current.confirmPrompt || !clipboardHandlerRef.current.hasRect) return false
+      void clipboardHandlerRef.current.pasteRange(text)
+      return true
+    },
+  }), [])
   const menuLine = rowMenu ? cellLine(rowMenu.cell) : null
 
   /** 양식 내려받기. 원장이 있으면 현재 값을 채워 준다. 받아서 고쳐 올리기 쉽다. */

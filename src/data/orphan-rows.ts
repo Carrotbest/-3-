@@ -22,9 +22,9 @@ function isDeepEmpty(value: unknown): boolean {
 }
 
 export function isOrphanOwnerRow(record: DevRecord): boolean {
-  return record.owner.trim() !== ""
-    && Object.entries(record).every(([key, value]) => ignoredFields.has(key) || isDeepEmpty(value))
-    && ownerNames(record.owner).every((name) => !memberNames.has(name))
+  if (!Object.entries(record).every(([key, value]) => ignoredFields.has(key) || isDeepEmpty(value))) return false
+  const names = ownerNames(record.owner)
+  return names.length === 0 || names.every((name) => !memberNames.has(name))
 }
 
 export function orphanOwnerRows(records: readonly DevRecord[]): OrphanRow[] {

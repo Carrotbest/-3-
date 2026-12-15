@@ -47,6 +47,7 @@ import { buildWeeklyReport, reportOwnerNames as reportOwnersOf, weeklyReportText
 import { saveDevelopmentIntakeRecords, saveDevelopmentRecord, saveRequests, useAppStore, flushDevelopmentRecords, writeDevelopmentRecords } from "@/store/useAppStore"
 import { buildRowOffsets, mergeRowHeights, pruneRowHeights, rowWindow, scrollTopToReveal } from "@/data/row-offsets"
 import { dragScrollSpeed, dragScrollStep } from "@/lib/drag-scroll"
+import { attachGridClipboard, clipboardTargetBlocked } from "@/lib/grid-clipboard"
 import { useViewportAnchor } from "@/lib/useViewportAnchor"
 
 const ALL = "__all__"
@@ -944,6 +945,8 @@ function isAcceptableCellValue(column: MasterColumn, raw: string, allowed?: read
  * 2026-12-14 에 메일 본문 한 통이 그렇게 360행으로 들어가 조용히 쌓였다(R500·R501).
  *
  * 그래서 담당 열만, 사람이 한 칸씩 보면서 치지 않는 길에서 목록을 지킨다.
+ * **빈 값도 받지 않는다**(R503). 메일의 빈 줄이 담당 칸을 비워 같은 행을 만들었다.
+ * 담당을 비우려면 칸을 골라 Delete 를 쓴다. 사람이 보고 누르는 동작이다.
  * **다른 suggest 열로 넓히지 마라.** Buyer 는 새 이름이 수시로 들어온다.
  * **셀 편집(`isAcceptableCellValue` 의 `!column.suggest`)에 걸지도 마라.**
  * 새 병행 담당 조합을 만들 길이 막힌다.
@@ -952,7 +955,7 @@ function isBulkAcceptableCellValue(column: MasterColumn, raw: string, allowed?: 
   if (!isAcceptableCellValue(column, raw, allowed)) return false
   if (column.id !== "owner") return true
   const value = raw.trim()
-  if (!value) return true
+  if (!value) return false
   const list = allowed ?? column.options
   return !list || list.some((option) => option === value)
 }
@@ -1734,7 +1737,8 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   const [undoStack, setUndoStack] = useState<UndoEntry[]>([])
   const [redoStack, setRedoStack] = useState<UndoEntry[]>([])
   const [clipNotice, setClipNotice] = useState<string | null>(null)
-  const clipRef = useRef<{ text: string; cut: boolean } | null>(null)              // 브라우저 클립보드 차단 시 대체 버퍼
+  const clipRef = useRef<{ text: string; cut: boolean; inOs: boolean } | null>(null) // 브라우저 클립보드 차단 시 대체 버퍼
+  const nativeClipPendingRef = useRef<"copy" | "cut" | "paste" | null>(null)
   const cutRangeRef = useRef<{ top: number; bottom: number; left: number; right: number } | null>(null)
   const [copyMark, setCopyMark] = useState<CellRect | null>(null)
   const selectingRef = useRef(false)
@@ -3166,9 +3170,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   const insertCopiedRows = async () => {
     if (!editEnabled) { notify(editDeniedMessage); return }
     if (!rect) return
-    let text = ""
-    try { text = await navigator.clipboard.readText() } catch { text = "" }
-    if (!text) text = clipRef.current?.text ?? ""
+    const text = await clipboardText()
     if (!text) { notify("삽입할 내용이 없습니다.") ; return }
 
     // 담당 열이 복사 범위에 없으면 담당이 빈 행이 생겨 담당 탭 어디에도 안 뜬다.
@@ -3208,7 +3210,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     const applied = await writeDevelopmentRecords(merged.map((record, index) => ({ ...record, sortOrder: index })))
     if (applied) pushUndoEntry(before, applied)
     setRange(null)
-    notify(`${created.length}개 행을 아래에 삽입했습니다.${skippedOwnerCells ? ` 담당 ${skippedOwnerCells}칸은 목록에 없는 값이라 현재 담당으로 두었습니다.` : ""}`)
+    notify(`${created.length}개 행을 아래에 삽입했습니다.${skippedOwnerCells ? ` 담당 ${skippedOwnerCells}칸은 받을 수 없는 값이라 현재 담당으로 두었습니다.` : ""}`)
   }
 
   const selectedRows = (): DevRecord[] => rect ? filtered.slice(rect.top, rect.bottom + 1) : []
@@ -3381,19 +3383,31 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     if (rows.length) setConfirmDelete(rows)
   }
 
-  const copyRange = async (cut = false) => {
-    if (cut && !editEnabled) { notify(editDeniedMessage); return }
-    if (!rect) return
+  const buildCopyText = (cut = false): string | null => {
+    if (cut && !editEnabled) { notify(editDeniedMessage); return null }
+    if (!rect) return null
     // Ctrl+클릭으로 더한 영역이 있으면 엑셀 규칙(같은 열은 위아래, 같은 행은 좌우)으로 합친다. 잘라내기는 한 영역만.
-    if (extraRects.length && cut) { notify("여러 영역은 잘라낼 수 없습니다. 복사를 쓰세요."); return }
+    if (extraRects.length && cut) { notify("여러 영역은 잘라낼 수 없습니다. 복사를 쓰세요."); return null }
     const text = extraRects.length ? combineRangeTsv(allRects, rangeToTsv) : rangeToTsv(rect)
-    if (text === null) { notify(MULTI_RANGE_COPY_BLOCKED); return }
-    clipRef.current = { text, cut }
+    if (text === null) { notify(MULTI_RANGE_COPY_BLOCKED); return null }
+    clipRef.current = { text, cut, inOs: false }
     cutRangeRef.current = cut ? { ...rect } : null
-    try { await navigator.clipboard.writeText(text) } catch { /* 클립보드 권한이 없어도 앱 내부 붙여넣기는 동작한다. */ }
     setCopyMark({ ...rect })
     const count = allRects.reduce((sum, area) => sum + (area.bottom - area.top + 1) * (area.right - area.left + 1), 0)
     notify(cut ? `${count}개 셀 잘라내기` : `${count}개 셀 복사`)
+    return text
+  }
+
+  const copyRange = async (cut = false) => {
+    const text = buildCopyText(cut)
+    if (text === null) return
+    try {
+      await navigator.clipboard.writeText(text)
+      if (clipRef.current?.text === text) clipRef.current.inOs = true
+    } catch {
+      notify("브라우저 클립보드에 넣지 못했습니다. 이 화면 안에서는 붙여넣을 수 있습니다.")
+      if (clipRef.current?.text === text) clipRef.current.inOs = false
+    }
   }
 
   /** 선택 영역의 편집 가능한 셀을 비운다(수식·대장연결 열은 건너뛴다). Ctrl+클릭으로 더한 영역도 함께 비운다. */
@@ -3420,12 +3434,17 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     notify("선택 영역을 비웠습니다.")
   }
 
-  const pasteRange = async () => {
+  const clipboardText = async (): Promise<string> => {
+    const mine = clipRef.current
+    if (mine && !mine.inOs) return mine.text
+    try { const os = await navigator.clipboard.readText(); if (os) return os } catch { /* 권한 없음 */ }
+    return mine?.text ?? ""
+  }
+
+  const pasteRange = async (nativeText?: string) => {
     if (!editEnabled) { notify(editDeniedMessage); return }
     if (!rect) return
-    let text = ""
-    try { text = await navigator.clipboard.readText() } catch { text = "" }
-    if (!text) text = clipRef.current?.text ?? ""
+    const text = nativeText ?? await clipboardText()
     if (!text) { notify("붙여넣을 내용이 없습니다.") ; return }
 
     const grid = parseTsvGrid(text)
@@ -3609,15 +3628,14 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   const onKey = (event: KeyboardEvent) => {
     if (event.isComposing) return
     // 인라인 편집기·모달 입력 중에는 표 단축키를 가로채지 않는다.
-    const active = document.activeElement
-    if (active instanceof HTMLElement && active.closest("input, textarea, select, [contenteditable=true]")) return
+    if (clipboardTargetBlocked()) return
     const mod = event.ctrlKey || event.metaKey
     const key = event.key.toLowerCase()
 
     if (mod && key === "h") { event.preventDefault(); if (!editEnabled) { notify(editDeniedMessage); return }; setReplaceScope(rect ? "selection" : "all"); setReplaceOpen(true); return }
-    if (mod && key === "c") { event.preventDefault(); void copyRange(); return }
-    if (mod && key === "x") { event.preventDefault(); void copyRange(true); return }
-    if (mod && key === "v") { event.preventDefault(); void pasteRange(); return }
+    if (mod && key === "c") { nativeClipPendingRef.current = "copy"; setTimeout(() => { if (nativeClipPendingRef.current === "copy") { nativeClipPendingRef.current = null; void copyRange() } }, 0); return }
+    if (mod && key === "x") { nativeClipPendingRef.current = "cut"; setTimeout(() => { if (nativeClipPendingRef.current === "cut") { nativeClipPendingRef.current = null; void copyRange(true) } }, 0); return }
+    if (mod && key === "v") { nativeClipPendingRef.current = "paste"; setTimeout(() => { if (nativeClipPendingRef.current === "paste") { nativeClipPendingRef.current = null; void pasteRange() } }, 0); return }
     if (mod && key === "d") { event.preventDefault(); void fillDown(); return }
     if (mod && key === "z" && event.shiftKey) { event.preventDefault(); void redoLast(); return }
     if (mod && key === "z") { event.preventDefault(); void undoLast(); return }
@@ -3712,6 +3730,22 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     window.addEventListener("keydown", listener)
     return () => window.removeEventListener("keydown", listener)
   }, [])
+  const clipboardHandlerRef = useRef({ buildCopyText, pasteRange, hasRect: Boolean(rect) })
+  clipboardHandlerRef.current = { buildCopyText, pasteRange, hasRect: Boolean(rect) }
+  useEffect(() => attachGridClipboard({
+    onCopy: (cut) => {
+      nativeClipPendingRef.current = null
+      const text = clipboardHandlerRef.current.buildCopyText(cut)
+      if (text !== null && clipRef.current) clipRef.current.inOs = true
+      return text
+    },
+    onPaste: (text) => {
+      nativeClipPendingRef.current = null
+      if (!clipboardHandlerRef.current.hasRect) return false
+      void clipboardHandlerRef.current.pasteRange(text)
+      return true
+    },
+  }), [])
 
   const applyPreset = (preset: "core" | "process" | "all") => {
     if (preset === "all") setOpenGroups({ request: true, original: true, detail: true, schedule: true, gdProcess: true, result: true, data: true, history: true, ledger: true, cost: true })
@@ -4332,7 +4366,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
         {/* 밖으로 내보내는 동작 둘. 테두리를 남겨 편집 도구와 구분한다. */}
         <Button type="button" size="sm" variant="outline" title="주간 업무 보고에 붙일 현황 문장을 만듭니다. 진행은 HOME과 같고 완료는 Received date 기준입니다" onClick={openWeeklyReport}><ClipboardList className="size-4" />주간 보고</Button>
         {isAdmin ? <Button type="button" size="sm" variant="outline" title="담당이 두 사람으로 적힌 행을 접수자 기준으로 한 사람씩 정리합니다" onClick={() => setOwnerCleanupOpen(true)}><Users className="size-4" />담당 묶음 정리</Button> : null}
-        {isAdmin && orphanRows.length ? <Button type="button" size="sm" variant="outline" title="담당 칸에만 글이 있고 나머지가 전부 빈 행입니다. 담당이 명단 밖이라 어느 담당 탭에도 안 떠서 여기서만 지울 수 있습니다" onClick={() => setOrphanCleanupOpen(true)}><Trash2 className="size-4" />담당만 찬 행 {orphanRows.length}</Button> : null}
+        {isAdmin && orphanRows.length ? <Button type="button" size="sm" variant="outline" title="담당이 비었거나 명단 밖이고 나머지 칸이 전부 빈 행입니다. 어느 담당 탭에도 안 떠서 여기서만 지울 수 있습니다" onClick={() => setOrphanCleanupOpen(true)}><Trash2 className="size-4" />빈 행 정리 {orphanRows.length}</Button> : null}
         {/* GD 데이터 채우기는 관리자 전용이다. 이 `isAdmin` 을 풀지 말 것. 이유는 `applyGdFill` 주석에 있다. */}
         {isAdmin ? <Button type="button" size="sm" variant="outline" className="relative" title={gdSyncStale !== null && gdSyncStale >= GD_SYNC_WARN_DAYS ? `GD 수집이 ${gdSyncStale}일 밀려 있습니다. 눌러서 확인하십시오.` : "Arrange#로 GD Hanger Tag와 대조해 DD의 빈칸만 채웁니다"} onClick={() => setGdFillOpen(true)}><Database className="size-4" />{gdSyncStale !== null && gdSyncStale >= GD_SYNC_WARN_DAYS ? <span className={`absolute right-1 top-1 size-1.5 rounded-full ${gdSyncStale >= GD_SYNC_ALERT_DAYS ? "bg-[var(--destructive)]" : "bg-amber-500"}`} /> : null}GD 데이터 채우기</Button> : null}
         {isAdmin && legacyFieldCounts.rows > 0 ? <Button type="button" size="sm" variant="outline" title="화면에서 뺀 폐기 열(Wash 폭·중량, 예전 Finish Brush·Chemical)의 저장값을 지웁니다" onClick={() => setLegacyFieldCleanupOpen(true)}><Eraser className="size-4" />DATA 열 정리</Button> : null}

@@ -52,6 +52,7 @@ import { checkWarehouseFlEntry, needsFlConfirm, type WarehouseFlCheck } from "@/
 import { buildInboundCard, buildOutboundCancelCard, buildOutboundConfirmCard, notifyTeams } from "@/data/teams-notify"
 import { claimStorageNumbers, releaseStorageNumbers } from "@/data/storage-claims"
 import { dragScrollSpeed, dragScrollStep } from "@/lib/drag-scroll"
+import { attachGridClipboard } from "@/lib/grid-clipboard"
 import { useInView } from "@/lib/useInView"
 import { useViewportAnchor } from "@/lib/useViewportAnchor"
 import { addManualIntake, updateManualIntake, applyDisposalRoundCompletion, applyFabricAction, applyFabricActions, backfillFabricRecordIds, clearFabric1Cells, removeFabricRows, saveDisposalRounds, saveFabricFields, saveFabricRackNo, saveFabricRackNos, undoFabricEntry, useAppStore, type ApplyFabricActionInput, type FabricUndoEntry } from "@/store/useAppStore"
@@ -709,6 +710,7 @@ export function Warehouse() {
   // Ctrl+클릭으로 더한 영역. cellRange는 마지막에 잡은 활성 영역이다.
   const [extraCellRanges, setExtraCellRanges] = useState<{ ar: number; ac: number; fr: number; fc: number }[]>([])
   const [selectionNotice, setSelectionNotice] = useState<string | null>(null)
+  const nativeClipPendingRef = useRef<"copy" | null>(null)
   const [undoStack, setUndoStack] = useState<FabricUndoEntry[]>([])
   const [undoing, setUndoing] = useState(false)
   const cellDragRef = useRef(false)
@@ -1749,8 +1751,8 @@ export function Warehouse() {
       }
       if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "c") return
       if (!rangeRect) return
-      event.preventDefault()
-      void copyRange()
+      nativeClipPendingRef.current = "copy"
+      setTimeout(() => { if (nativeClipPendingRef.current === "copy") { nativeClipPendingRef.current = null; void copyRange() } }, 0)
     }
     window.addEventListener("keydown", onCopy)
     return () => {
@@ -1809,15 +1811,31 @@ export function Warehouse() {
     return lines.join("\n")
   }
 
-  const copyRange = async (): Promise<void> => {
-    if (!rangeRect) return
+  const buildCopyText = (): string | null => {
+    if (!rangeRect) return null
     const text = combineRangeTsv(allRangeRects, rectTsv)
-    if (text === null) { setSelectionNotice(MULTI_RANGE_COPY_BLOCKED); setCellMenu(null); return }
-    // 엑셀과 같은 탭 구분 텍스트라 그대로 붙여넣을 수 있다.
-    try { await navigator.clipboard.writeText(text) } catch { /* 클립보드를 못 쓰면 조용히 넘긴다. */ }
+    if (text === null) { setSelectionNotice(MULTI_RANGE_COPY_BLOCKED); setCellMenu(null); return null }
     if (extraRangeRects.length) setSelectionNotice(`${allRangeRects.length}개 영역을 복사했습니다.`)
     setCellMenu(null)
+    return text
   }
+
+  const copyRange = async (): Promise<void> => {
+    const text = buildCopyText()
+    if (text === null) return
+    // 엑셀과 같은 탭 구분 텍스트라 그대로 붙여넣을 수 있다.
+    try { await navigator.clipboard.writeText(text) }
+    catch { setSelectionNotice("브라우저 클립보드에 복사하지 못했습니다.") }
+  }
+  const clipboardHandlerRef = useRef(buildCopyText)
+  clipboardHandlerRef.current = buildCopyText
+  useEffect(() => attachGridClipboard({
+    onCopy: (cut) => {
+      nativeClipPendingRef.current = null
+      if (cut) return null
+      return clipboardHandlerRef.current()
+    },
+  }), [])
 
   /** 엑셀 상태 표시줄처럼 선택 셀의 개수·합계·평균. 두 칸 이상일 때만 보인다. 겹친 칸은 한 번만 센다. */
   const selectionStats = (() => {
