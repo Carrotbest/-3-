@@ -267,6 +267,20 @@
 - 파이썬 수집기가 `public/data/trend/{feed,kpi,status}.json`을 만들고 두 화면이 그 파일만 fetch한다. 서버·DB·AI 호출 없다.
 - 자동 실행, Secrets, 점수 튜닝, 제목 번역, 바이어 소스 등 **운영 상세는 전부 `tools/trend/README.md`에 있다.** 여기 옮겨 적지 말 것.
 
+## TROUBLE SHOOTING (`src/routes/TS.tsx`)
+- **사진 첨부는 신규 등록 폼과 수정 창 둘 다이고 한 건에 여섯 장이다**(R505, 2026-12-15 박향근 확정). 기록 필드는 `TsRecord.photos`(`{ key, imagePath, imageThumbPath }[]`)이고 `src/data/schema.ts`의 분석 `resultImages`와 같은 모양이다. 옛 행에는 이 키가 아예 없다. **이관 코드를 만들지 말 것.**
+- **업로드·축소·삭제는 `src/data/request-image.ts` 하나를 그대로 쓴다. TS 전용 모듈이나 프로파일을 만들지 말 것.** Storage 폴더키는 `ts-{photoKey}`이고 실제 경로는 `requests/ts-{photoKey}/full.webp`·`thumb.webp`다. `storage.rules`의 `match /requests/{reqId}/{file}`에 그대로 걸린다. **폴더를 `ts/...`로 새로 파지 말 것.** 규칙이 수동 배포라 배포 전까지 업로드가 permission denied로 막힌다. 분석 사진이 `requests/analysis-{id}`를 쓰는 것과 같은 수법이다.
+- **`record.id`를 Storage 폴더키로 쓰지 말 것.** `ts`는 병합 키이고 `LIST_MERGE_IDS`가 `번호|몇 번째`로 세기 때문에 **같은 TS 번호를 가진 행이 둘 있을 수 있다.** 그러면 두 행이 한 폴더를 덮어쓴다. 폴더키는 사진마다 따로 발급한다(`newTsPhotoKey`).
+- **프로파일은 기본값(`"request"`, 원본 1200px·썸네일 400px)이고 `maxSourceBytes`만 20MB로 올린다**(`MAX_TS_IMAGE_SIZE`). 기본 상한이 3MB라 **휴대폰 사진이 줄이기도 전에 거부된다.** `AnalysisDetailDialog`가 같은 값을 쓴다. `"analysis"` 프로파일은 의뢰서 인쇄에 원본이 그대로 나가는 화면용이라 TS에는 과하다.
+- **수정 창에서 사진은 고르는 즉시 저장된다. 텍스트는 「저장」을 눌러야 저장된다.** 파일이 이미 Storage에 올라가 있으므로 기록만 미뤄 두면 어긋난다. 경로는 `onPhotosChange` → `savePhotos` 하나이고 그 안에서 **최신 저장 값을 다시 읽어** `photos`만 갈아 끼운다. 저장은 `saveTsRecords` 하나를 지난다. 「취소」는 사진을 되돌리지 않고 화면에 그렇게 적어 두었다.
+- **`TsDetailDialog`의 편집 상태 초기화 `useEffect` 의존성은 `[record?.id, startInEdit]`다. `record`로 되돌리지 말 것.** 사진을 한 장 올릴 때마다 `selectedRow`가 새 객체로 갈리는데, 객체를 보면 그 effect가 돌아 **쓰던 draft를 되돌리고 편집 모드에서 튕겨 나온다.** 행을 바꿔 열 때는 id가 달라지므로 그대로 초기화된다.
+- **사진 삭제 확인은 `window.confirm`이다. 앵커 확인 팝업을 만들지 말 것.** 수정 창이 Radix `Dialog`라 그 위에 띄운 확인 팝업은 보이기만 하고 클릭이 안 닿는다(R499). 행 삭제가 이미 `window.confirm`을 쓴다. **Storage 삭제를 `await` 해서 기록 정리를 막지 말 것.** 기록에서 먼저 떼고 파일은 뒤따라 지운다.
+- 권한은 `currentUserCanEditKey("ts")` 하나다. 거짓이면 추가·삭제 버튼이 사라지고 **끌어 놓기도 안 받는다.** 핸들러 앞머리에서도 한 번 더 막는다. **버튼만 숨기지 말 것.** 읽기 권한자가 올리면 기록은 `pushCache`가 되돌리는데 Storage 파일만 남는다. 썸네일 보기는 막지 않는다.
+- 끌어 놓기 핸들러는 사진 칸 `<div>`에만 단다. **`window`나 `document`에 `dragover`·`drop`을 달지 말 것.** 엑셀 업로드 놓기 대상을 가로챈다.
+- **받아들인 결과: 신규 등록 폼에서 사진을 붙이고 등록하지 않으면 Storage에 파일만 남는다.** 기록이 없으니 아무 데서도 안 보이고 용량도 작아 그대로 두기로 했다. 화면에 그렇게 적어 두었다.
+- 목록 표와 엑셀 내보내기에는 사진이 없다. **`DataTable`에 사진 열을 더하지 말 것.** 저장된 열 너비(`storageKey="ts-list-v4"`)가 어긋난다.
+- 엑셀 재업로드(`mergeTsRecords`)는 **처음 보는 id만 뒤에 붙이므로** 사진이 사라지지 않는다.
+
 ## 계정 설정 (`src/components/auth/AccountSettingsDialog.tsx`, `src/data/auth.ts`)
 - 상단 바 계정 설정 버튼에서 비밀번호 변경과 로그인 이메일 변경을 한다. 둘 다 현재 비밀번호로 재인증(`reauthenticateWithCredential`)한 뒤 처리해 오래된 세션에서도 막히지 않는다.
 - 로그인 이메일 변경은 `verifyBeforeUpdateEmail`로 새 주소에 확인 링크를 보내고, 링크를 누른 뒤에 바뀐다. uid가 그대로라 승인 상태와 화면 권한이 유지된다.

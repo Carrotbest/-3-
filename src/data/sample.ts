@@ -271,6 +271,8 @@ export interface TsRecord {
   productionSite: string
   orderVolume: string
   attachment?: string
+  /** 사진 첨부(R505). Storage 경로는 requests/ts-{key}/full.webp·thumb.webp. */
+  photos?: { key: string; imagePath: string; imageThumbPath: string }[]
   state: TsState
   source?: "excel" | "web"
   /** 웹 등록 시각(ISO). 신규 뱃지 판정에만 쓴다. 엑셀로 들여온 옛 행에는 없다(R341). */

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
-import { Check, ChevronUp, Download, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react"
+import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react"
+import { Check, ChevronUp, Download, ExternalLink, Loader2, Pencil, Plus, Trash2 } from "lucide-react"
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts"
 import * as XLSX from "xlsx"
 
@@ -19,7 +19,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { materialsOf, tsMaterials } from "@/data/derive"
+import { currentUserCanEditKey } from "@/data/auth"
 import { fmtDate, toDate, tsRequester } from "@/data/format"
+import { deleteRequestImage, requestImageUrl, uploadRequestImage, validateRequestImage } from "@/data/request-image"
 import { httpsMaterialLink, MEMBERS, ownerDisplayName } from "@/data/schema"
 import { type TsRecord, type TsState } from "@/data/sample"
 import { saveTsRecords, useAppStore } from "@/store/useAppStore"
@@ -27,6 +29,105 @@ import { saveTsRecords, useAppStore } from "@/store/useAppStore"
 const ALL = "전체"
 // 등록 단계는 쓰지 않는다(웹에서 접수하면 곧바로 처리중). 선택지는 처리중·완료 둘뿐이다.
 const TS_STATES: TsState[] = ["처리중", "완료"]
+const MAX_TS_PHOTOS = 6
+const MAX_TS_IMAGE_SIZE = 20 * 1024 * 1024
+type TsPhoto = NonNullable<TsRecord["photos"]>[number]
+
+/** TS 번호는 합쳐질 수 있으므로 사진마다 독립된 Storage 폴더키를 쓴다. */
+const newTsPhotoKey = (): string =>
+  globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
+
+function TsRemoteImage({ path, alt }: { path: string; alt: string }) {
+  const [url, setUrl] = useState("")
+  useEffect(() => {
+    let live = true
+    setUrl("")
+    void requestImageUrl(path).then((next) => { if (live) setUrl(next ?? "") })
+    return () => { live = false }
+  }, [path])
+  return url
+    ? <img src={url} alt={alt} className="size-20 rounded-[var(--radius)] object-cover" />
+    : <span className="flex size-20 items-center justify-center rounded-[var(--radius)] bg-[var(--muted)] text-xs text-[var(--muted-foreground)]">불러오는 중…</span>
+}
+
+function TsPhotoField({ photos, editable, onChange, onNotice }: {
+  photos: readonly TsPhoto[]
+  editable: boolean
+  onChange: (next: TsPhoto[]) => void
+  onNotice: (message: string) => void
+}) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const photosRef = useRef(photos)
+  const [working, setWorking] = useState(false)
+  photosRef.current = photos
+
+  const addFiles = async (files: File[]) => {
+    if (!editable || working || !files.length) return
+    setWorking(true)
+    try {
+      for (const file of files) {
+        if (photosRef.current.length >= MAX_TS_PHOTOS) {
+          onNotice("사진은 6장까지 붙일 수 있습니다.")
+          break
+        }
+        const invalid = validateRequestImage(file, MAX_TS_IMAGE_SIZE)
+        if (invalid) { onNotice(invalid); continue }
+        const key = newTsPhotoKey()
+        try {
+          const paths = await uploadRequestImage(`ts-${key}`, file, { maxSourceBytes: MAX_TS_IMAGE_SIZE })
+          const next = [...photosRef.current, { key, ...paths }]
+          photosRef.current = next
+          onChange(next)
+        } catch (error) {
+          onNotice(error instanceof Error ? error.message : "사진을 올리지 못했습니다.")
+        }
+      }
+    } finally { setWorking(false) }
+  }
+
+  const removePhoto = (key: string) => {
+    if (!editable || working) return
+    if (!window.confirm("이 사진을 지울까요? 되돌릴 수 없습니다.")) return
+    const next = photosRef.current.filter((item) => item.key !== key)
+    photosRef.current = next
+    onChange(next)
+    void deleteRequestImage(`ts-${key}`).catch(() => undefined)
+  }
+
+  const dragOver = (event: DragEvent<HTMLDivElement>) => {
+    if (!editable || !event.dataTransfer.types.includes("Files")) return
+    event.preventDefault()
+    event.stopPropagation()
+    event.dataTransfer.dropEffect = "copy"
+  }
+  const drop = (event: DragEvent<HTMLDivElement>) => {
+    if (!editable || !event.dataTransfer.types.includes("Files")) return
+    event.preventDefault()
+    event.stopPropagation()
+    void addFiles(Array.from(event.dataTransfer.files))
+  }
+
+  if (!photos.length && !editable) return null
+  return (
+    <div className="rounded-[var(--radius)] border border-[var(--border)] p-3" onDragOver={dragOver} onDragEnter={dragOver} onDrop={drop}>
+      <div className="flex flex-wrap items-center gap-3">
+        {photos.map((photo, index) => (
+          <div key={photo.key} className="group relative">
+            <button type="button" aria-label={`사진 ${index + 1} 원본 열기`} onClick={() => void requestImageUrl(photo.imagePath).then((url) => { if (url) window.open(url, "_blank", "noopener") })}>
+              <TsRemoteImage path={photo.imageThumbPath} alt={`TS 사진 ${index + 1}`} />
+            </button>
+            {editable ? <button type="button" aria-label={`사진 ${index + 1} 삭제`} disabled={working} onClick={() => removePhoto(photo.key)} className="absolute right-1 top-1 rounded bg-[var(--background)] p-1 text-[var(--destructive)] shadow opacity-0 focus:opacity-100 group-hover:opacity-100 disabled:opacity-50"><Trash2 className="size-3.5" /></button> : null}
+          </div>
+        ))}
+        {editable ? <>
+          <input ref={inputRef} className="hidden" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => { void addFiles(Array.from(event.target.files ?? [])); event.target.value = "" }} />
+          <Button type="button" size="sm" variant="outline" disabled={working || photos.length >= MAX_TS_PHOTOS} onClick={() => inputRef.current?.click()}>{working ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Plus aria-hidden="true" />}사진 추가</Button>
+        </> : null}
+      </div>
+      {editable ? <p className="mt-2 text-xs text-[var(--muted-foreground)]">사진을 끌어 놓아 추가할 수도 있습니다. ({photos.length}/{MAX_TS_PHOTOS})</p> : null}
+    </div>
+  )
+}
 
 // 기간 프리셋 id. 연도는 "y2026" 꼴로 데이터에서 만들어 붙인다.
 const PERIOD_ALL = "all"
@@ -216,6 +317,7 @@ interface FormValues {
   state: TsState
   orderVolume: string
   attachment: string
+  photos: TsPhoto[]
 }
 
 type ActionNotice = { tone: "success" | "error"; message: string }
@@ -244,6 +346,7 @@ const initialForm = (): FormValues => ({
   state: "처리중",
   orderVolume: "",
   attachment: "",
+  photos: [],
 })
 
 function nextTsId(rows: readonly TsRecord[]): string {
@@ -320,25 +423,27 @@ function withRequesterSplit(record: TsRecord): TsRecord {
   return { ...record, fromDept: dept, from: name }
 }
 
-function TsDetailDialog({ record, startInEdit, onOpenChange, onSave, onDelete }: {
+function TsDetailDialog({ record, startInEdit, onOpenChange, onSave, onDelete, onPhotosChange }: {
   record: TsRecord | null
   startInEdit: boolean
   onOpenChange: (open: boolean) => void
   onSave: (record: TsRecord) => void
   onDelete: (record: TsRecord) => void
+  onPhotosChange: (recordId: string, photos: TsPhoto[]) => void
 }) {
+  const canEdit = currentUserCanEditKey("ts")
   const [editing, setEditing] = useState(startInEdit)
   const [draft, setDraft] = useState<TsRecord | null>(record ? withRequesterSplit(record) : record)
   const [error, setError] = useState<string | null>(null)
   const [justSaved, setJustSaved] = useState(false)
   const savedTimer = useRef<number | null>(null)
 
-  // 다른 행을 열거나 저장 후 목록이 갱신되면 편집 상태를 초기화한다.
+  // 다른 행을 열 때만 편집 상태를 초기화한다. 사진 즉시 저장은 같은 행 객체를 갱신한다.
   useEffect(() => {
     setDraft(record ? withRequesterSplit(record) : record)
     setEditing(startInEdit)
     setError(null)
-  }, [record, startInEdit])
+  }, [record?.id, startInEdit])
 
   // 저장 완료 표시 타이머는 팝업이 닫혀도 남지 않도록 정리한다.
   useEffect(() => () => { if (savedTimer.current) window.clearTimeout(savedTimer.current) }, [])
@@ -346,6 +451,11 @@ function TsDetailDialog({ record, startInEdit, onOpenChange, onSave, onDelete }:
   const attachment = httpsMaterialLink(record?.attachment)
   const setField = <K extends keyof TsRecord>(key: K, value: TsRecord[K]) =>
     setDraft((current) => (current ? { ...current, [key]: value } : current))
+  const changePhotos = (next: TsPhoto[]) => {
+    if (!record || !canEdit) return
+    setField("photos", next)
+    onPhotosChange(record.id, next)
+  }
 
   const handleSave = () => {
     if (!draft) return
@@ -422,6 +532,8 @@ function TsDetailDialog({ record, startInEdit, onOpenChange, onSave, onDelete }:
                     <div className="space-y-2"><Label htmlFor="ts-edit-action">해결 방안 Action</Label><textarea id="ts-edit-action" className={textareaClassName} value={draft.action} onChange={(e) => setField("action", e.target.value)} /></div>
                     <div className="space-y-2 lg:col-span-2"><Label htmlFor="ts-edit-result">결과 Result</Label><textarea id="ts-edit-result" className={textareaClassName} value={draft.result} onChange={(e) => setField("result", e.target.value)} /></div>
                   </div>
+                  <TsPhotoField photos={draft.photos ?? []} editable={canEdit} onChange={changePhotos} onNotice={setError} />
+                  {canEdit ? <p className="text-xs text-[var(--muted-foreground)]">사진은 고르는 즉시 저장됩니다. 취소를 눌러도 사진은 되돌아가지 않습니다.</p> : null}
                   <div className="flex justify-end gap-2">
                     <Button type="button" variant="outline" disabled={justSaved} onClick={() => { setDraft(withRequesterSplit(record)); setEditing(false); setError(null) }}>취소</Button>
                     <Button
@@ -442,6 +554,7 @@ function TsDetailDialog({ record, startInEdit, onOpenChange, onSave, onDelete }:
                   <DetailSection id="ts-detail-people" title="의뢰 주체" rows={[["의뢰 부서", tsRequester(record).dept], ["요청자 이름", tsRequester(record).name], ["유관부서", record.relatedDepartment], ["수신자 Attn", record.attn], ["담당 Advisor", ownerDisplayName(record.advisor)]]} />
                   <DetailSection id="ts-detail-workflow" title="Trouble shooting 내용" rows={[["의뢰 내용", record.inquiry], ["현황 분석", record.analysis], ["원인", record.causes], ["해결 방안", record.action], ["결과", record.result]]} />
                   <DetailSection id="ts-detail-etc" title="상태·기타" rows={[["생산처", record.productionSite], ["발주량", record.orderVolume]]} />
+                  <TsPhotoField photos={record.photos ?? []} editable={false} onChange={() => undefined} onNotice={setError} />
                   {attachment ? <Button asChild className="w-full"><a href={attachment} target="_blank" rel="noopener noreferrer"><ExternalLink aria-hidden="true" />SharePoint에서 열기</a></Button> : null}
                   {/* 삭제는 닫기(X)와 멀리 떨어진 우측 맨 아래에 둔다 — 실수로 눌리지 않게. */}
                   <div className="flex justify-end border-t border-[var(--border)] pt-4">
@@ -465,6 +578,7 @@ function TsDetailDialog({ record, startInEdit, onOpenChange, onSave, onDelete }:
 }
 
 export function TS() {
+  const canEditTs = currentUserCanEditKey("ts")
   const rows = useAppStore((state) => state.ts)
   const materialsManual = useAppStore((state) => state.materialsManual)
   const materialItems = useMemo(() => materialsOf("TS", tsMaterials(rows), materialsManual), [materialsManual, rows])
@@ -614,10 +728,17 @@ export function TS() {
     setActionNotice({ tone: "success", message: `${updated.id} 수정 내용을 저장했습니다. 팀원 화면에 실시간 반영됩니다.` })
   }
 
+  const savePhotos = (recordId: string, photos: TsPhoto[]) => {
+    const next = useAppStore.getState().ts.map((row) => (row.id === recordId ? { ...row, photos } : row))
+    saveTsRecords(next)
+    setSelectedRow((current) => (current && current.id === recordId ? { ...current, photos } : current))
+  }
+
   const deleteRow = (record: TsRecord) => {
     if (!window.confirm(`${record.id} · ${record.subject}\n\n이 TS 건을 삭제할까요? 되돌릴 수 없습니다.`)) return
     const next = useAppStore.getState().ts.filter((row) => row.id !== record.id)
     saveTsRecords(next)
+    ;(record.photos ?? []).forEach((photo) => { void deleteRequestImage(`ts-${photo.key}`).catch(() => undefined) })
     setSelectedRow(null)
     setOpenInEdit(false)
     setActionNotice({ tone: "success", message: `${record.id} 건을 삭제했습니다.` })
@@ -668,6 +789,7 @@ export function TS() {
       productionSite: form.productionSite.trim(),
       orderVolume: form.orderVolume.trim(),
       attachment,
+      ...(form.photos.length ? { photos: form.photos } : {}),
       state: form.state,
       source: "web",
       // 신규 뱃지 판정용(R341). 접수일은 사람이 과거로 고를 수 있어 쓸 수 없다.
@@ -752,6 +874,14 @@ export function TS() {
                     <div className="space-y-2"><Label htmlFor="ts-attachment">첨부 SharePoint 링크</Label><Input id="ts-attachment" type="url" value={form.attachment} onChange={(event) => setField("attachment", event.target.value)} placeholder="https://" aria-invalid={Boolean(formErrors.attachment) || undefined} aria-describedby="ts-attachment-hint ts-attachment-error" /><p id="ts-attachment-hint" className="text-xs text-[var(--muted-foreground)]">Teams의 SharePoint 공유 링크를 붙여 넣으세요.</p>{formErrors.attachment ? <p id="ts-attachment-error" role="alert" className="text-xs text-[var(--destructive)]">{formErrors.attachment}</p> : null}</div>
                   </div>
                 </fieldset>
+
+                {canEditTs || form.photos.length ? (
+                <fieldset>
+                  <legend className="mb-3 text-sm font-semibold text-[var(--foreground)]">사진 <span className="text-xs font-normal text-[var(--muted-foreground)]">선택 · 최대 6장</span></legend>
+                  <TsPhotoField photos={form.photos} editable={canEditTs} onChange={(next) => setField("photos", next)} onNotice={(message) => setActionNotice({ tone: "error", message })} />
+                  <p className="mt-2 text-xs text-[var(--muted-foreground)]">사진은 고르는 즉시 올라갑니다. 등록하지 않고 나가면 쓰이지 않습니다.</p>
+                </fieldset>
+                ) : null}
 
                 <div className="flex justify-start"><Button type="submit">등록</Button></div>
               </form>
@@ -849,6 +979,7 @@ export function TS() {
         onOpenChange={(open) => { if (!open) { setSelectedRow(null); setOpenInEdit(false) } }}
         onSave={saveRow}
         onDelete={deleteRow}
+        onPhotosChange={savePhotos}
       />
     </section>
   )
