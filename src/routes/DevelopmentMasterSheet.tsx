@@ -1,6 +1,6 @@
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react"
 import { FlPerfMark } from "@/components/fabric/PerfBadge"
-import { CalendarDays, Calculator, ClipboardList, Database, DatabaseBackup, Eye, EyeOff, Download, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardPaste, Columns3, Copy, Eraser, ExternalLink, FilterX, Loader2, Mail, Maximize2, Paperclip, Plus, Redo2, RotateCcw, Rows3, Save, Scissors, Search, Trash2, TriangleAlert, Undo2, Unlink, Users, X } from "lucide-react"
+import { CalendarDays, Calculator, ClipboardList, Database, DatabaseBackup, Eye, EyeOff, Download, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardPaste, Columns3, Copy, Eraser, ExternalLink, FilterX, Loader2, Mail, Maximize2, Paperclip, Plus, Redo2, RotateCcw, Rows3, Save, Scissors, Search, Trash2, TriangleAlert, Undo2, Unlink, X } from "lucide-react"
 import { Popover } from "radix-ui"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { collection, getDocs, query, where } from "firebase/firestore"
@@ -12,7 +12,6 @@ import { ReadOnlyBanner } from "@/components/layout/ReadOnlyBanner"
 import { ShinyActionButton } from "@/components/ui/shiny-action-button"
 import { ColumnFilterMenu } from "@/components/data-table/ColumnFilterMenu"
 import { RequestPickerDialog } from "@/components/dd/RequestPickerDialog"
-import { OwnerCleanupDialog } from "@/components/dd/OwnerCleanupDialog"
 import { OrphanRowCleanupDialog } from "@/components/dd/OrphanRowCleanupDialog"
 import { LegacyFieldCleanupDialog } from "@/components/dd/LegacyFieldCleanupDialog"
 import { GdFillDialog } from "@/components/dd/GdFillDialog"
@@ -33,7 +32,7 @@ import { orphanOwnerRows, removeOrphanRows } from "@/data/orphan-rows"
 import { bodyLabel, buildFdsYdsWorkbook, collectFdsYdsRows, copyFdsYdsTable, FDS_YDS_COLUMNS, fdsYdsFileName } from "@/data/fds-yds-request"
 import { fillSeriesValues } from "@/data/fill-series"
 import { fmtDate, fmtDateMd, isDateValue, normalizeDateInput, toDate } from "@/data/format"
-import { loadViewFlag, loadViewGroups, loadViewNumbers, saveViewPref } from "@/data/view-prefs"
+import { loadViewFlag, loadViewGroups, loadViewNumbers, loadViewText, saveViewPref } from "@/data/view-prefs"
 import { ensureRequestLineIds, removeRequestLinks, requestCandidates, requestLinkIndex, requestToIntakeRecords, resolveRequestLink } from "@/data/request-link"
 import { combineRangeTsv, formatStatNumber, MULTI_RANGE_COPY_BLOCKED, parseTsvGrid, tsvCell } from "@/data/range-tsv"
 import { dayToneText, holidayName } from "@/data/holidays"
@@ -69,6 +68,8 @@ const EDIT_DISABLED_MESSAGE = "담당을 선택한 뒤 수정할 수 있습니�
 const matchesOwnerName = (ownerValue: string, userName: string): boolean => ownerIncludes(ownerValue, userName)
 const COL_WIDTHS_STORAGE_KEY = "dd-col-widths-v2"
 const OPEN_GROUPS_STORAGE_KEY = "dd-open-groups-v1"
+/** 마지막으로 GD 채우기 창을 열었을 때의 수집 시각. 개인 브라우저 값이다. */
+const GD_FILL_SEEN_STORAGE_KEY = "dd-gd-fill-seen-v1"
 /** 열 하나씩 숨기기(R264). 개인 브라우저에만 남는 값이며 key는 열 id, 값은 숨김 여부다. */
 const HIDDEN_COLUMNS_STORAGE_KEY = "dd-hidden-cols-v1"
 const FINISHING_OPEN_STORAGE_KEY = "dd-finishing-open-v1"
@@ -1968,8 +1969,8 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
 
   const passesBaseFilters = (record: DevRecord, exceptColumnId?: string): boolean => {
     if (owner !== ALL && !ownerIncludes(record.owner, owner)) return false
-    // 전체 탭은 진행 중인 건만 본다. 담당 탭은 숨김을 켰을 때만 감춘다.
-    if ((owner === ALL || hideClosed) && status === ALL && isClosedRecord(record)) return false
+    // 완료 제외는 전체 미리보기와 담당 탭이 같다(R509). 토글 하나가 양쪽을 정한다.
+    if (hideClosed && status === ALL && isClosedRecord(record)) return false
     if (status !== ALL && (record.devStatus || record.stage) !== status) return false
     const query = search.trim().toLowerCase()
     const linked = ledgerByRecord.get(recordIdentity(record)) ?? null
@@ -2012,8 +2013,8 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
         return sortBy ? a.index - b.index : compareManualOrder(a.record, b.record) || a.index - b.index
       })
       .sort((a, b) => {
-        // 담당 탭에서는 끝난 건을 위로 모은다. 상태를 바꾸는 즉시 자리가 올라간다.
-        if (owner === ALL || hideClosed) return 0
+        // 완료 제외를 끄면 끝난 건을 위로 모은다. 전체 미리보기도 같다(R509).
+        if (hideClosed) return 0
         return Number(isClosedRecord(b.record)) - Number(isClosedRecord(a.record))
       })
       .map(({ record }) => record)
@@ -3821,10 +3822,8 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     },
   }), [])
 
-  const applyPreset = (preset: "core" | "process" | "all") => {
-    if (preset === "all") setOpenGroups({ request: true, original: true, detail: true, schedule: true, gdProcess: true, result: true, data: true, history: true, ledger: true, cost: true })
-    else if (preset === "process") setOpenGroups({ request: true, original: false, detail: true, schedule: true, gdProcess: true, result: true, data: false, history: false, ledger: true, cost: false })
-    else setOpenGroups(DEFAULT_OPEN)
+  const showAllGroups = () => {
+    setOpenGroups({ request: true, original: true, detail: true, schedule: true, gdProcess: true, result: true, data: true, history: true, ledger: true, cost: true })
   }
 
   const resetAttach = () => { setAttached(null); setAttachError(null); setAttaching(false) }
@@ -3906,20 +3905,41 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       if (zajiInputRef.current) zajiInputRef.current.value = ""
     }
   }
-  const [ownerCleanupOpen, setOwnerCleanupOpen] = useState(false)
   const [orphanCleanupOpen, setOrphanCleanupOpen] = useState(false)
   const [legacyFieldCleanupOpen, setLegacyFieldCleanupOpen] = useState(false)
   const [gdFillOpen, setGdFillOpen] = useState(false)
   const [gdSyncStale, setGdSyncStale] = useState<number | null>(null)
+  const [gdSyncAt, setGdSyncAt] = useState("")
+  const [gdSyncWritten, setGdSyncWritten] = useState(0)
+  const [gdSeenAt, setGdSeenAt] = useState(() => loadViewText(GD_FILL_SEEN_STORAGE_KEY, ""))
   useEffect(() => {
     if (!isAdmin) return
     let active = true
     void readGdSyncStatus().then((status) => {
       if (!active || !status) return
       setGdSyncStale(gdSyncStaleDays(status.collectionLatestInputDate, new Date()))
+      setGdSyncAt(status.uploadedAt)
+      setGdSyncWritten(status.writtenCount)
+      // 이 브라우저에서 한 번도 창을 연 적이 없으면 조용히 기준만 세운다.
+      // 그러지 않으면 처음 여는 사람에게 늘 "새 자료"가 떠서 표시가 뜻을 잃는다.
+      if (status.uploadedAt) setGdSeenAt((current) => {
+        if (current) return current
+        saveViewPref(GD_FILL_SEEN_STORAGE_KEY, status.uploadedAt)
+        return status.uploadedAt
+      })
     }).catch(() => undefined)
     return () => { active = false }
   }, [isAdmin])
+  /**
+   * 마지막으로 창을 연 뒤 수집이 다시 돌았고 그때 적재된 문서가 있으면 새 자료다(R509).
+   * **`writtenCount` 검사를 빼지 말 것.** 수집기는 받아올 것이 없어도 매일 돌면서
+   * `uploadedAt` 을 갱신한다. 그것만 보면 날마다 "새 자료"가 떠서 아무도 안 본다.
+   */
+  const gdFresh = Boolean(gdSyncAt && gdSeenAt && gdSyncAt !== gdSeenAt && gdSyncWritten > 0)
+  const openGdFill = () => {
+    if (gdSyncAt) { setGdSeenAt(gdSyncAt); saveViewPref(GD_FILL_SEEN_STORAGE_KEY, gdSyncAt) }
+    setGdFillOpen(true)
+  }
   const legacyFieldCounts = useMemo(() => countLegacyFields(records), [records])
   const loadGdFillPlan = useCallback(() => buildGdFillPlan(
     records,
@@ -3928,33 +3948,6 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     (record, column) => isLockedCell(record, column, isAdmin),
   ), [isAdmin, records])
   const loadGdSyncStatus = useCallback(() => readGdSyncStatus(), [])
-  /**
-   * 묶음 담당 행의 담당만 한 사람으로 바꾼다(R432). 담당 외의 칸은 건드리지 않는다.
-   *
-   * **계획을 세운 뒤 담당이 바뀐 행은 건너뛴다.** 대화상자를 열어 둔 사이에 누가 손봤다는
-   * 뜻이고, 그냥 덮으면 그 손질이 사라진다. 바꿀 것이 하나도 없으면 저장도 하지 않는다.
-   * 순서 고정(`freezeOrder`)은 끈다. 담당은 정렬에 쓰이지 않아 건드릴 이유가 없고,
-   * 켜 두면 손대지도 않은 행의 `sortOrder` 까지 다시 쓴다.
-   */
-  const applyOwnerCleanup = async (picks: Map<string, { from: string; to: string }>) => {
-    if (!picks.size) return
-    let changed = 0
-    let skipped = 0
-    await commitRecords((rows) => {
-      const next = rows.map((row) => {
-        const pick = picks.get(recordIdentity(row))
-        if (!pick) return row
-        if (row.owner !== pick.from) { skipped += 1; return row }
-        if (row.owner === pick.to) return row
-        changed += 1
-        return { ...row, owner: pick.to }
-      })
-      return changed ? next : rows
-    }, false)
-    notify(skipped
-      ? `담당 ${changed}행을 바꿨습니다. ${skipped}행은 그 사이 담당이 바뀌어 건너뛰었습니다.`
-      : `담당 ${changed}행을 한 사람으로 바꿨습니다.`)
-  }
   const applyOrphanCleanup = async (plan: Map<string, string>) => {
     if (!isAdmin || !plan.size) return
     let removed = 0
@@ -4413,12 +4406,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       <div className="flex flex-wrap items-center gap-1.5">
         {/* 접수는 이 화면에서 유일하게 데이터를 새로 만드는 동작이라 혼자 채운 버튼으로 둔다. */}
         <ShinyActionButton tone="indigo" size="sm" icon={<Plus />} onClick={openNew}>신규 작지 접수</ShinyActionButton>
-        {/* 보기 전환 3종. 서로 배타적이라 붙여 놓고 하나의 스위치처럼 보이게 한다. */}
-        <div className="inline-flex shrink-0 overflow-hidden rounded-[calc(var(--radius)-2px)] border border-[var(--border)]" role="group" aria-label="열 보기 전환">
-          <Button type="button" size="sm" variant="ghost" className="rounded-none border-r border-[var(--border)]" onClick={() => applyPreset("core")}>핵심 보기</Button>
-          <Button type="button" size="sm" variant="ghost" className="rounded-none border-r border-[var(--border)]" onClick={() => applyPreset("process")}>공정·결과</Button>
-          <Button type="button" size="sm" variant="ghost" className="rounded-none" onClick={() => applyPreset("all")}><Columns3 className="size-4" />전체 64열</Button>
-        </div>
+        <Button type="button" size="sm" variant="outline" title="접은 열 묶음을 모두 펴서 전체 열을 보입니다" onClick={showAllGroups}><Columns3 className="size-4" />전체 열 보기</Button>
         <span className="relative shrink-0">
           <Button type="button" size="sm" variant="outline" aria-expanded={freezeMenuOpen} onClick={() => setFreezeMenuOpen((current) => !current)}>틀 고정<ChevronDown className="size-4" /></Button>
           {freezeMenuOpen ? <>
@@ -4430,19 +4418,21 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
           </> : null}
         </span>
         {saveState === "idle" ? null : <span role="status" className={`mr-0.5 whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-medium ${saveState === "error" ? "bg-[var(--destructive)] text-white" : "bg-[var(--muted)] text-[var(--muted-foreground)]"}`}>{saveState === "error" ? "저장 실패" : saveState === "saved" ? "저장됨" : "저장 중"}</span>}
-        <div className="inline-flex shrink-0 overflow-hidden rounded-[calc(var(--radius)-2px)] border border-[var(--border)]" role="group" aria-label="편집 도구">
-        <Button type="button" size="sm" variant="ghost" className="rounded-none border-r border-[var(--border)]" disabled={!undoStack.length} title={undoStack.length ? "이전 편집 되돌리기 (Ctrl+Z)" : "되돌릴 편집이 없습니다"} onClick={() => void undoLast()}><Undo2 className="size-4" />되돌리기</Button>
-        <Button type="button" size="sm" variant="ghost" className="rounded-none border-r border-[var(--border)]" disabled={!redoStack.length} title={redoStack.length ? "되돌린 편집 다시 실행 (Ctrl+Y)" : "다시 실행할 편집이 없습니다"} onClick={() => void redoLast()}><Redo2 className="size-4" />다시 실행</Button>
-        <Button type="button" size="sm" variant="ghost" className="rounded-none" disabled={!editEnabled} title={editEnabled ? "찾기·바꾸기 (Ctrl+H)" : editDeniedMessage} onClick={() => { setReplaceScope(rect ? "selection" : "all"); setReplaceOpen(true) }}><Search className="size-4" />찾기·바꾸기</Button>
-        </div>
+        <label className="relative block w-44 shrink-0"><span className="sr-only">DD 전체 열 검색</span><Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-[var(--muted-foreground)]" /><Input ref={searchRef} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="전체 열 검색" className="h-8 pl-8 text-[11px]" /></label>
         {sortBy ? <Button type="button" size="sm" variant="ghost" className="text-[var(--muted-foreground)]" onClick={() => setSortBy(null)}><X className="size-4" />정렬 해제</Button> : null}
         {Object.keys(columnFilters).length ? <Button type="button" size="sm" variant="ghost" className="text-[var(--muted-foreground)]" onClick={() => setColumnFilters({})}><FilterX className="size-4" />필터 해제 ({Object.keys(columnFilters).length})</Button> : null}
-        {/* 밖으로 내보내는 동작 둘. 테두리를 남겨 편집 도구와 구분한다. */}
+        {/* 밖으로 내보내는 동작 둘. */}
         <Button type="button" size="sm" variant="outline" title="주간 업무 보고에 붙일 현황 문장을 만듭니다. 진행은 HOME과 같고 완료는 Received date 기준입니다" onClick={openWeeklyReport}><ClipboardList className="size-4" />주간 보고</Button>
-        {isAdmin ? <Button type="button" size="sm" variant="outline" title="담당이 두 사람으로 적힌 행을 접수자 기준으로 한 사람씩 정리합니다" onClick={() => setOwnerCleanupOpen(true)}><Users className="size-4" />담당 묶음 정리</Button> : null}
         {isAdmin && orphanRows.length ? <Button type="button" size="sm" variant="outline" title="담당이 비었거나 명단 밖이고 나머지 칸이 전부 빈 행입니다. 어느 담당 탭에도 안 떠서 여기서만 지울 수 있습니다" onClick={() => setOrphanCleanupOpen(true)}><Trash2 className="size-4" />빈 행 정리 {orphanRows.length}</Button> : null}
         {/* GD 데이터 채우기는 관리자 전용이다. 이 `isAdmin` 을 풀지 말 것. 이유는 `applyGdFill` 주석에 있다. */}
-        {isAdmin ? <Button type="button" size="sm" variant="outline" className="relative" title={gdSyncStale !== null && gdSyncStale >= GD_SYNC_WARN_DAYS ? `GD 수집이 ${gdSyncStale}일 밀려 있습니다. 눌러서 확인하십시오.` : "Arrange#로 GD Hanger Tag와 대조해 DD의 빈칸만 채웁니다"} onClick={() => setGdFillOpen(true)}><Database className="size-4" />{gdSyncStale !== null && gdSyncStale >= GD_SYNC_WARN_DAYS ? <span className={`absolute right-1 top-1 size-1.5 rounded-full ${gdSyncStale >= GD_SYNC_ALERT_DAYS ? "bg-[var(--destructive)]" : "bg-amber-500"}`} /> : null}GD 데이터 채우기</Button> : null}
+        {isAdmin ? <Button type="button" size="sm" variant="outline"
+          className={`relative ${gdFresh ? "border-amber-500 bg-amber-50 text-amber-900 ring-2 ring-amber-400/60 hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-100 dark:hover:bg-amber-500/25" : ""}`}
+          title={gdFresh
+            ? `GD 수집이 다시 돌았습니다. 새로 적재된 ${gdSyncWritten.toLocaleString("ko-KR")}건이 있습니다. 눌러서 채울 것을 보십시오.`
+            : gdSyncStale !== null && gdSyncStale >= GD_SYNC_WARN_DAYS
+              ? `GD 수집이 ${gdSyncStale}일 밀려 있습니다. 눌러서 확인하십시오.`
+              : "Arrange#로 GD Hanger Tag와 대조해 DD의 빈칸만 채웁니다"}
+          onClick={openGdFill}><Database className="size-4" />{gdSyncStale !== null && gdSyncStale >= GD_SYNC_WARN_DAYS ? <span className={`absolute right-1 top-1 size-1.5 rounded-full ${gdSyncStale >= GD_SYNC_ALERT_DAYS ? "bg-[var(--destructive)]" : "bg-amber-500"}`} /> : null}GD 데이터 채우기{gdFresh ? <span className="ml-1 rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">새 자료</span> : null}</Button> : null}
         {isAdmin && legacyFieldCounts.rows > 0 ? <Button type="button" size="sm" variant="outline" title="화면에서 뺀 폐기 열(Wash 폭·중량, 예전 Finish Brush·Chemical)의 저장값을 지웁니다" onClick={() => setLegacyFieldCleanupOpen(true)}><Eraser className="size-4" />DATA 열 정리</Button> : null}
         <Button type="button" size="sm" variant="outline" onClick={() => { setFdsYdsNotice(null); setFdsYdsOpen(true) }}><Mail className="size-4" />FDS/YDS 요청</Button>
         <Button type="button" size="sm" variant="outline" disabled={exporting} title="화면에 보이는 순서 그대로 DD 엑셀 양식으로 내보냅니다" onClick={() => void exportExcel()}>{exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}엑셀 내보내기</Button>
@@ -4453,7 +4443,6 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
 
     <div className="flex min-h-0 flex-1 flex-col border-y border-[var(--border)] bg-[var(--card)]">
       <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--border)] p-2">
-        <label className="relative block w-44 shrink-0"><span className="sr-only">DD 전체 열 검색</span><Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-[var(--muted-foreground)]" /><Input ref={searchRef} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="전체 열 검색" className="h-7 pl-8 text-[11px]" /></label>
         <Select value={owner} onValueChange={setOwner}><SelectTrigger className="h-7 w-28 shrink-0 text-[11px]"><SelectValue placeholder="담당" /></SelectTrigger><SelectContent><SelectItem value={ALL}>전체 담당</SelectItem>{ownerOptions.map((item) => <SelectItem key={item} value={item}>{ownerDisplayName(item)}</SelectItem>)}</SelectContent></Select>
         <Select value={status} onValueChange={setStatus}><SelectTrigger className="h-7 w-28 shrink-0 text-[11px]"><SelectValue placeholder="Status" /></SelectTrigger><SelectContent><SelectItem value={ALL}>전체 Status</SelectItem>{statusOptions.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent></Select>
         <Button type="button" size="sm" variant="outline" className="h-7 shrink-0 px-2 text-[11px]" onClick={() => { setSearch(""); setOwner(ALL); setStatus(ALL); setColumnFilters({}) }}><RotateCcw className="size-3.5" />초기화</Button>
@@ -4800,7 +4789,6 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     </Dialog>
 
     <RequestPickerDialog open={requestPickerOpen} onOpenChange={setRequestPickerOpen} requests={requests} records={records} styleNo={sharedDraft?.styleNo ?? ""} initialReqId={requestPickerInitialReqId} onConfirm={importRequest} />
-    <OwnerCleanupDialog open={ownerCleanupOpen} onOpenChange={setOwnerCleanupOpen} records={records} onApply={applyOwnerCleanup} />
     {isAdmin ? <OrphanRowCleanupDialog open={orphanCleanupOpen} onOpenChange={setOrphanCleanupOpen} rows={orphanRows} onApply={applyOrphanCleanup} /> : null}
     <LegacyFieldCleanupDialog open={legacyFieldCleanupOpen} onOpenChange={setLegacyFieldCleanupOpen} counts={legacyFieldCounts} onApply={applyLegacyFieldCleanup} />
     {isAdmin ? <GdFillDialog open={gdFillOpen} onOpenChange={setGdFillOpen} loadPlan={loadGdFillPlan} loadStatus={loadGdSyncStatus} onApply={applyGdFill} /> : null}

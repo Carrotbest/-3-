@@ -39,6 +39,19 @@ export function loadViewFlag(key: string, fallback: boolean): boolean {
   }
 }
 
+/** 문자열 하나짜리 보기 값(마지막으로 본 표시 등). 저장은 saveViewPref 가 JSON 으로 한다. */
+export function loadViewText(key: string, fallback: string): string {
+  if (typeof window === "undefined") return fallback
+  try {
+    const raw = window.localStorage.getItem(key)
+    if (!raw) return fallback
+    const stored = JSON.parse(raw) as unknown
+    return typeof stored === "string" ? stored : fallback
+  } catch {
+    return fallback
+  }
+}
+
 /** 숫자 맵 보기 설정. 범위를 벗어나거나 손상된 항목은 버린다. */
 export function loadViewNumbers(key: string, minimum: number, maximum: number): Record<string, number> {
   if (typeof window === "undefined") return {}
