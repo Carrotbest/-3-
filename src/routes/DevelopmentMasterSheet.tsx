@@ -7,6 +7,7 @@ import { collection, getDocs, query, where } from "firebase/firestore"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { CenterFlash } from "@/components/ui/CenterFlash"
 import { ReadOnlyBanner } from "@/components/layout/ReadOnlyBanner"
 import { ShinyActionButton } from "@/components/ui/shiny-action-button"
 import { ColumnFilterMenu } from "@/components/data-table/ColumnFilterMenu"
@@ -864,6 +865,20 @@ function diffRows(before: readonly DevRecord[], after: readonly DevRecord[]): Un
 /** 그리드에 추가하는 행은 접수 화면의 기본값도 비워 엑셀의 새 빈 행처럼 시작한다. */
 function createEmptyGridRecord(owner = ""): DevRecord {
   return { ...createBlankDevRecord(owner), opt: "", stage: "", devStatus: "", requestDate: "" }
+}
+
+function cloneRowForInsert(row: DevRecord): DevRecord {
+  const blank = createBlankDevRecord(row.owner)
+  const tech = structuredClone(row.tech ?? {}) as DevTechnical
+  delete tech.requestLink
+  delete tech.costRef
+  delete tech.bodyNo
+  delete tech.intakeSource
+  delete tech.optionProgress
+  // 아직 아무것도 안 한 새 줄이라 날짜를 가져오면 하지도 않은 공정이 완료로 잡힌다(R384).
+  delete tech.processDates
+  delete tech.sampleDates
+  return { ...row, _src: blank._src, flNo: "", tech, dueDate: "", receivedDate: "", requestDate: blank.requestDate, devStatus: blank.devStatus }
 }
 
 const COMPUTED_COLUMN_IDS = new Set(["opt", "optionProgress", "actualBalance", "costUsdPerYd", "costUsdPerKg", "costAt", "gdArrangement", "gdPreSetting", "gdPDyeing", "gdCDyeing", "gdNetDry", "gdTenter", "gdTumble", "gdInspection"])
@@ -1737,10 +1752,15 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   const [undoStack, setUndoStack] = useState<UndoEntry[]>([])
   const [redoStack, setRedoStack] = useState<UndoEntry[]>([])
   const [clipNotice, setClipNotice] = useState<string | null>(null)
+  const [flashMessage, setFlashMessage] = useState<string | null>(null)
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [bottomFocus, setBottomFocus] = useState(false)
   const clipRef = useRef<{ text: string; cut: boolean; inOs: boolean } | null>(null) // 브라우저 클립보드 차단 시 대체 버퍼
+  const rowCopyRef = useRef<DevRecord[] | null>(null)
   const nativeClipPendingRef = useRef<"copy" | "cut" | "paste" | null>(null)
   const cutRangeRef = useRef<{ top: number; bottom: number; left: number; right: number } | null>(null)
   const [copyMark, setCopyMark] = useState<CellRect | null>(null)
+  const clearCopyMark = () => { rowCopyRef.current = null; setCopyMark(null) }
   const selectingRef = useRef(false)
   const rowSelectingRef = useRef(false)
   const fillDragRef = useRef<{ source: CellRect } | null>(null)
@@ -2897,7 +2917,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     const colIndex = colIndexOf.get(cellRef.col)
     const column = colIndex === undefined ? undefined : displayedColumns[colIndex]
     if (rowIndex === undefined || !filtered[rowIndex] || !column || isLockedCell(filtered[rowIndex], column, isAdmin)) return
-    setCopyMark(null)
+    clearCopyMark()
     setEditSeed(initial)
     setEditCell(cellRef)
   }
@@ -2927,6 +2947,12 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   }
 
   const notify = (message: string) => { setClipNotice(message); window.setTimeout(() => setClipNotice(null), 2500) }
+  const flashNotify = (message: string) => {
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
+    setFlashMessage(message)
+    flashTimerRef.current = setTimeout(() => { setFlashMessage(null); flashTimerRef.current = null }, 1000)
+  }
+  useEffect(() => () => { if (flashTimerRef.current) clearTimeout(flashTimerRef.current) }, [])
 
   /** 현재 화면 순서를 인덱스로 굳힌다. 편집으로 접수일이 바뀌어도 행이 튀지 않게 한다. */
   const rankOf = (records: readonly DevRecord[]): Map<string, number> => {
@@ -2978,7 +3004,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       let cursor = 0
       const reorderedIds = globalIds.map((identity) => visibleSet.has(identity) ? movedVisible[cursor++] : identity)
       const order = new Map(reorderedIds.map((identity, index) => [identity, index]))
-      setCopyMark(null)
+      clearCopyMark()
       await commitRecords((records) => records.map((record) => {
         const nextOrder = order.get(recordIdentity(record))
         return nextOrder === undefined || record.sortOrder === nextOrder ? record : { ...record, sortOrder: nextOrder }
@@ -3166,6 +3192,17 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     notify(`${changed}개 셀을 바꿨습니다.`)
   }
 
+  const confirmCopiedRows = (count: number, grid: string[][], append: boolean): boolean => {
+    const preview = grid.slice(0, 3).map((line) => {
+      const value = line.join("\t").replace(/\s+/g, " ").trim()
+      return value ? value.slice(0, 30) : "(빈 줄)"
+    }).join("\n")
+    const plainTextWarning = grid.every((line) => line.length === 1)
+      ? "\n탭으로 나뉜 표가 아닙니다. 메일이나 메모를 복사한 것일 수 있습니다."
+      : ""
+    return window.confirm(`${count}개 행을 새로 만들어 아래에 ${append ? "추가합니다" : "끼워 넣습니다"}. 계속할까요?\n\n${preview}${plainTextWarning}\n\n${append ? "내용을 확인한 뒤 진행하십시오." : "값만 채우려면 취소하고 Ctrl+V 를 쓰십시오."}`)
+  }
+
   /** 엑셀의 "복사한 셀 삽입" — 클립보드 내용을 선택 행 아래에 새 행으로 끼워 넣는다. */
   const insertCopiedRows = async () => {
     if (!editEnabled) { notify(editDeniedMessage); return }
@@ -3177,7 +3214,8 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     const blankOwner = owner === ALL ? "" : owner
     const grid = parseTsvGrid(text)
     let skippedOwnerCells = 0
-    const created = grid.map((line) => {
+    const copiedRows = rowCopyRef.current && clipRef.current?.text === text ? rowCopyRef.current : null
+    const created = copiedRows ? copiedRows.map(cloneRowForInsert) : grid.map((line) => {
       let draft = createBlankDevRecord(blankOwner)
       line.forEach((value, index) => {
         const column = displayedColumns[rect.left + index]
@@ -3189,14 +3227,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       return draft
     })
     if (!created.length) return
-    const preview = grid.slice(0, 3).map((line) => {
-      const value = line.join("\t").replace(/\s+/g, " ").trim()
-      return value ? value.slice(0, 30) : "(빈 줄)"
-    }).join("\n")
-    const plainTextWarning = grid.every((line) => line.length === 1)
-      ? "\n탭으로 나뉜 표가 아닙니다. 메일이나 메모를 복사한 것일 수 있습니다."
-      : ""
-    if (!window.confirm(`${created.length}개 행을 새로 만들어 아래에 끼워 넣습니다. 계속할까요?\n\n${preview}${plainTextWarning}\n\n값만 채우려면 취소하고 Ctrl+V 를 쓰십시오.`)) return
+    if (!confirmCopiedRows(created.length, grid, false)) return
 
     const before = useAppStore.getState().records
     const rank = rankOf(before)
@@ -3206,7 +3237,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     const cut = at === -1 ? sorted.length : at + 1
     const merged = [...sorted.slice(0, cut), ...created, ...sorted.slice(cut)]
 
-    setCopyMark(null)
+    clearCopyMark()
     const applied = await writeDevelopmentRecords(merged.map((record, index) => ({ ...record, sortOrder: index })))
     if (applied) pushUndoEntry(before, applied)
     setRange(null)
@@ -3321,7 +3352,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     const at = anchorIndex === -1 ? sorted.length : anchorIndex + 1
     const merged = [...sorted.slice(0, at), ...created, ...sorted.slice(at)]
 
-    setCopyMark(null)
+    clearCopyMark()
     const applied = await writeDevelopmentRecords(merged.map((record, index) => ({ ...record, sortOrder: index })))
     if (applied) pushUndoEntry(before, applied)
     const first = displayedColumns[0], last = displayedColumns[displayedColumns.length - 1]
@@ -3346,7 +3377,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     const anchorIndex = anchor ? sorted.findIndex((record) => recordIdentity(record) === recordIdentity(anchor)) : -1
     const at = anchorIndex === -1 ? sorted.length : anchorIndex + (position === "below" ? 1 : 0)
     const merged = [...sorted.slice(0, at), ...created, ...sorted.slice(at)]
-    setCopyMark(null)
+    clearCopyMark()
     const applied = await writeDevelopmentRecords(merged.map((record, index) => ({ ...record, sortOrder: index })))
     if (applied) pushUndoEntry(before, applied)
     const first = displayedColumns[0], last = displayedColumns[displayedColumns.length - 1]
@@ -3362,7 +3393,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     if (!editEnabled) { notify(editDeniedMessage); return }
     const blankOwner = owner === ALL ? "" : owner
     const created = Array.from({ length: count }, () => createEmptyGridRecord(blankOwner))
-    setCopyMark(null)
+    clearCopyMark()
     await commitRecords((records) => {
       const rank = rankOf(records)
       const sorted = [...records].sort((a, b) => (rank.get(recordIdentity(a)) ?? 0) - (rank.get(recordIdentity(b)) ?? 0))
@@ -3375,6 +3406,45 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       scrollCellIntoView(lastCell)
     }
     notify(`${created.length}개 빈 행을 목록 아래에 추가했습니다.`)
+  }
+
+  const appendPastedRows = async (nativeText?: string) => {
+    if (!editEnabled) { notify(editDeniedMessage); return }
+    const text = nativeText ?? await clipboardText()
+    if (!text) { notify("삽입할 내용이 없습니다."); return }
+    const copiedRows = rowCopyRef.current && clipRef.current?.text === text ? rowCopyRef.current : null
+    const grid = copiedRows ? null : parseTsvGrid(text)
+    const blankOwner = owner === ALL ? "" : owner
+    let skippedOwnerCells = 0
+    const created = copiedRows ? copiedRows.map(cloneRowForInsert) : (grid ?? []).map((line) => {
+      let draft = createBlankDevRecord(blankOwner)
+      line.forEach((value, index) => {
+        const column = displayedColumns[index]
+        if (!column || isFixedColumn(column)) return
+        const allowed = allowedFor(column, optionsById)
+        if (column.id === "owner" && !isBulkAcceptableCellValue(column, value, allowed)) { skippedOwnerCells += 1; return }
+        draft = updateRecordCell(draft, column, value, allowed)
+      })
+      return draft
+    })
+    if (!created.length) return
+    if (grid && !confirmCopiedRows(created.length, grid, true)) return
+    // 복사를 살려 둔다. 지우면 두 번째 Ctrl+V 가 TSV 경로로 떨어져 날짜가 딸려 들어간다.
+    await commitRecords((records) => {
+      const rank = rankOf(records)
+      const sorted = [...records].sort((a, b) => (rank.get(recordIdentity(a)) ?? 0) - (rank.get(recordIdentity(b)) ?? 0))
+      return [...sorted, ...created].map((record, index) => ({ ...record, sortOrder: index }))
+    })
+    const first = displayedColumns[0], last = displayedColumns[displayedColumns.length - 1]
+    if (first && last) {
+      const lastCell = { row: recordIdentity(created[created.length - 1]), col: first.id }
+      setRange({ anchor: { row: recordIdentity(created[0]), col: first.id }, focus: { row: lastCell.row, col: last.id } })
+      scrollCellIntoView(lastCell)
+    }
+    setBottomFocus(false)
+    const message = `${created.length}개 행을 아래에 추가했습니다`
+    if (copiedRows) flashNotify(message)
+    else notify(`${message}.${skippedOwnerCells ? ` 담당 ${skippedOwnerCells}칸은 받을 수 없는 값이라 현재 담당으로 두었습니다.` : ""}`)
   }
 
   const requestDeleteSelectedRows = () => {
@@ -3390,11 +3460,14 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     if (extraRects.length && cut) { notify("여러 영역은 잘라낼 수 없습니다. 복사를 쓰세요."); return null }
     const text = extraRects.length ? combineRangeTsv(allRects, rangeToTsv) : rangeToTsv(rect)
     if (text === null) { notify(MULTI_RANGE_COPY_BLOCKED); return null }
+    rowCopyRef.current = !extraRects.length && rect.left === 0 && rect.right === displayedColumns.length - 1
+      ? filtered.slice(rect.top, rect.bottom + 1).map((row) => structuredClone(row))
+      : null
     clipRef.current = { text, cut, inOs: false }
     cutRangeRef.current = cut ? { ...rect } : null
     setCopyMark({ ...rect })
     const count = allRects.reduce((sum, area) => sum + (area.bottom - area.top + 1) * (area.right - area.left + 1), 0)
-    notify(cut ? `${count}개 셀 잘라내기` : `${count}개 셀 복사`)
+    flashNotify(cut ? `${count}개 셀 잘라내기` : `${count}개 셀 복사`)
     return text
   }
 
@@ -3545,7 +3618,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     await commitRecords((records) => records.map((record) => edits.get(recordIdentity(record)) ?? record))
     clipRef.current = clipRef.current ? { ...clipRef.current, cut: false } : null
     cutRangeRef.current = null
-    if (cut) setCopyMark(null)
+    if (cut) clearCopyMark()
     const invalidMessage = invalid ? ` 형식이 맞지 않는 ${invalid}칸은 건너뛰었습니다.` : ""
     notify((repeat
       ? skipped ? `${filled}개 셀에 붙여넣었습니다. (수정 불가 ${skipped}개 제외)` : `${filled}개 셀에 붙여넣었습니다.`
@@ -3635,7 +3708,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     if (mod && key === "h") { event.preventDefault(); if (!editEnabled) { notify(editDeniedMessage); return }; setReplaceScope(rect ? "selection" : "all"); setReplaceOpen(true); return }
     if (mod && key === "c") { nativeClipPendingRef.current = "copy"; setTimeout(() => { if (nativeClipPendingRef.current === "copy") { nativeClipPendingRef.current = null; void copyRange() } }, 0); return }
     if (mod && key === "x") { nativeClipPendingRef.current = "cut"; setTimeout(() => { if (nativeClipPendingRef.current === "cut") { nativeClipPendingRef.current = null; void copyRange(true) } }, 0); return }
-    if (mod && key === "v") { nativeClipPendingRef.current = "paste"; setTimeout(() => { if (nativeClipPendingRef.current === "paste") { nativeClipPendingRef.current = null; void pasteRange() } }, 0); return }
+    if (mod && key === "v") { nativeClipPendingRef.current = "paste"; setTimeout(() => { if (nativeClipPendingRef.current === "paste") { nativeClipPendingRef.current = null; if (rect) void pasteRange(); else if (bottomFocus) void appendPastedRows() } }, 0); return }
     if (mod && key === "d") { event.preventDefault(); void fillDown(); return }
     if (mod && key === "z" && event.shiftKey) { event.preventDefault(); void redoLast(); return }
     if (mod && key === "z") { event.preventDefault(); void undoLast(); return }
@@ -3671,8 +3744,8 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       // 편집기가 열려 있으면 그것부터 닫고 선택 범위는 지킨다. 엑셀과 같다.
       // 편집기 안에 포커스가 있으면 이 줄까지 오지 않는다. `onKey` 앞가리개가 막는다.
       // 날짜 셀에서 달력을 열면 포커스가 트리거 `<button>` 으로 가서 그 가리개에 안 걸린다.
-      if (editCell) { setCopyMark(null); cancelCellEdit(); return }
-      setCopyMark(null); setRange(null); setMenu(null); setFocusedRowId(null)
+      if (editCell) { clearCopyMark(); cancelCellEdit(); return }
+      clearCopyMark(); setRange(null); setMenu(null); setFocusedRowId(null)
       return
     }
     if (event.key === "Delete" || event.key === "Backspace") { if (rect) { event.preventDefault(); void clearRange() }; return }
@@ -3705,7 +3778,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
         void (async () => {
           try { await pasteRange() }
           finally {
-            setCopyMark(null)
+            clearCopyMark()
             clipRef.current = null
             cutRangeRef.current = null
           }
@@ -3730,8 +3803,8 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     window.addEventListener("keydown", listener)
     return () => window.removeEventListener("keydown", listener)
   }, [])
-  const clipboardHandlerRef = useRef({ buildCopyText, pasteRange, hasRect: Boolean(rect) })
-  clipboardHandlerRef.current = { buildCopyText, pasteRange, hasRect: Boolean(rect) }
+  const clipboardHandlerRef = useRef({ buildCopyText, pasteRange, appendPastedRows, hasRect: Boolean(rect), bottomFocus })
+  clipboardHandlerRef.current = { buildCopyText, pasteRange, appendPastedRows, hasRect: Boolean(rect), bottomFocus }
   useEffect(() => attachGridClipboard({
     onCopy: (cut) => {
       nativeClipPendingRef.current = null
@@ -3741,8 +3814,9 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     },
     onPaste: (text) => {
       nativeClipPendingRef.current = null
-      if (!clipboardHandlerRef.current.hasRect) return false
-      void clipboardHandlerRef.current.pasteRange(text)
+      if (clipboardHandlerRef.current.hasRect) void clipboardHandlerRef.current.pasteRange(text)
+      else if (clipboardHandlerRef.current.bottomFocus) void clipboardHandlerRef.current.appendPastedRows(text)
+      else return false
       return true
     },
   }), [])
@@ -3885,7 +3959,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     if (!isAdmin || !plan.size) return
     let removed = 0
     let skipped = 0
-    setCopyMark(null)
+    clearCopyMark()
     await commitRecords((rows) => {
       const result = removeOrphanRows(rows, plan)
       removed = result.removed
@@ -4169,7 +4243,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     if (!editEnabled) { notify(editDeniedMessage); return }
     if (!confirmDelete?.length) return
     const identities = new Set(confirmDelete.map(recordIdentity))
-    setCopyMark(null)
+    clearCopyMark()
     await commitRecords((records) => records.filter((record) => !identities.has(recordIdentity(record))))
     setConfirmDelete(null)
     setRange(null)
@@ -4415,7 +4489,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
         setRange(null)
         setMenu({ x: event.clientX, y: event.clientY, kind: "bottom" })
       }} className={`relative min-h-0 flex-1 overflow-auto ${editEnabled ? "" : "bg-[color-mix(in_srgb,var(--muted)_35%,transparent)]"}`}>
-        <table data-dd-master-grid onMouseMove={onGridMouseMove} onMouseLeave={() => { if (!moveDragRef.current) setMoveHover(null) }} className="select-none border-separate border-spacing-0 text-left [&_input]:select-text [&_textarea]:select-text">
+        <table data-dd-master-grid onMouseDown={() => setBottomFocus(false)} onMouseMove={onGridMouseMove} onMouseLeave={() => { if (!moveDragRef.current) setMoveHover(null) }} className="select-none border-separate border-spacing-0 text-left [&_input]:select-text [&_textarea]:select-text">
           <thead ref={theadRef} className="sticky top-0 z-30 bg-[var(--card)] shadow-sm">
             <tr className="h-6">
               <th rowSpan={3} className="sticky left-0 z-40 border-b border-r border-[var(--border)] bg-[var(--muted)] text-center text-[10px] font-normal text-[var(--muted-foreground)]" style={{ width: ROW_HEADER_WIDTH, minWidth: ROW_HEADER_WIDTH }} />
@@ -4482,7 +4556,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
         </table>
         <StyleHoverLayer ref={styleHoverRef} containerRef={gridScrollRef} toneOf={styleToneOf} />
         {!filtered.length ? <div className="p-12 text-center text-sm text-[var(--muted-foreground)]">{scoped.length ? "조건에 맞는 DD 행이 없습니다." : "DD를 업로드하거나 신규 작지를 접수해 현황판을 시작하세요."}</div> : null}
-        <div data-grid-bottom-area aria-hidden="true" className="h-32 min-w-full" />
+        <div data-grid-bottom-area tabIndex={0} aria-label="맨 아래에 새 행 붙여넣기" onMouseDown={(event) => { if (event.button !== 0) return; event.currentTarget.focus(); setRange(null); setBottomFocus(true) }} className="h-32 min-w-full cursor-cell p-3 text-xs text-[var(--muted-foreground)]">{bottomFocus ? "여기에 붙여넣으면 맨 아래에 행이 생깁니다" : null}</div>
       </div>
 
       {selectionStats ? <div role="status" aria-label="선택 셀 요약" className="pointer-events-none fixed bottom-20 right-6 z-[75] flex items-center gap-3 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs text-[var(--muted-foreground)] shadow-md">
@@ -4493,6 +4567,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
         </> : null}
       </div> : null}
       {clipNotice ? <div role="status" className="pointer-events-none fixed bottom-6 left-1/2 z-[80] -translate-x-1/2 rounded-full bg-[var(--foreground)] px-4 py-2 text-xs font-medium text-[var(--background)] shadow-lg">{clipNotice}</div> : null}
+      <CenterFlash message={flashMessage} />
 
       {menu ? <>
         <div className="fixed inset-0 z-[90]" onMouseDown={() => setMenu(null)} onContextMenu={(event) => { event.preventDefault(); setMenu(null) }} />

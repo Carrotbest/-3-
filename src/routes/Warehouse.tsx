@@ -16,6 +16,7 @@ import { GRADE_ROW_CLASS, PerfBadge, PerfCounts, usePerformanceIndex } from "@/c
 import { GRADE_META, lookupPerformance, type FabricPerformance } from "@/data/fabric-performance"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { CenterFlash } from "@/components/ui/CenterFlash"
 import { ShinyActionButton } from "@/components/ui/shiny-action-button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -710,6 +711,14 @@ export function Warehouse() {
   // Ctrl+클릭으로 더한 영역. cellRange는 마지막에 잡은 활성 영역이다.
   const [extraCellRanges, setExtraCellRanges] = useState<{ ar: number; ac: number; fr: number; fc: number }[]>([])
   const [selectionNotice, setSelectionNotice] = useState<string | null>(null)
+  const [flashMessage, setFlashMessage] = useState<string | null>(null)
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const flashNotify = (message: string) => {
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
+    setFlashMessage(message)
+    flashTimerRef.current = setTimeout(() => { setFlashMessage(null); flashTimerRef.current = null }, 1000)
+  }
+  useEffect(() => () => { if (flashTimerRef.current) clearTimeout(flashTimerRef.current) }, [])
   const nativeClipPendingRef = useRef<"copy" | null>(null)
   const [undoStack, setUndoStack] = useState<FabricUndoEntry[]>([])
   const [undoing, setUndoing] = useState(false)
@@ -1815,7 +1824,8 @@ export function Warehouse() {
     if (!rangeRect) return null
     const text = combineRangeTsv(allRangeRects, rectTsv)
     if (text === null) { setSelectionNotice(MULTI_RANGE_COPY_BLOCKED); setCellMenu(null); return null }
-    if (extraRangeRects.length) setSelectionNotice(`${allRangeRects.length}개 영역을 복사했습니다.`)
+    const count = allRangeRects.reduce((sum, area) => sum + (area.bottom - area.top + 1) * (area.right - area.left + 1), 0)
+    flashNotify(extraRangeRects.length ? `${allRangeRects.length}개 영역을 복사했습니다.` : `${count}개 셀 복사`)
     setCellMenu(null)
     return text
   }
@@ -2086,6 +2096,7 @@ export function Warehouse() {
   }
 
   return <section className="flex h-[calc(100dvh-7rem)] min-h-0 min-w-0 flex-col gap-2 overflow-hidden" style={{ "--grid-selection": "#217346" } as CSSProperties}>
+    <CenterFlash message={flashMessage} />
     <div className="grid shrink-0 gap-2 sm:grid-cols-2 xl:grid-cols-4">
       <KpiTile
         label="상태 분포"

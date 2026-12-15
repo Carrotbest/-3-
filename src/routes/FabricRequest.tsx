@@ -34,6 +34,7 @@ import { BoardDeleteDialog } from "@/components/request/BoardDeleteDialog"
 import { RequestArchiveView } from "@/components/request/RequestArchiveView"
 import { MoveStyleDialog, RequestBoardDialog, type RequestBoardValues } from "@/components/request/RequestBoardDialog"
 import { Button } from "@/components/ui/button"
+import { CenterFlash } from "@/components/ui/CenterFlash"
 import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ColumnFilterMenu } from "@/components/data-table/ColumnFilterMenu"
@@ -1006,6 +1007,14 @@ export function FabricRequest() {
   const [hiddenColumns, setHiddenColumns] = useState<Record<string, boolean>>(() => loadViewGroups(HIDDEN_COLS_KEY, DEFAULT_HIDDEN))
   const resizeCleanupRef = useRef<(() => void) | null>(null)
   const [notice, setNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(null)
+  const [flashMessage, setFlashMessage] = useState<string | null>(null)
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const flashNotify = (message: string) => {
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
+    setFlashMessage(message)
+    flashTimerRef.current = setTimeout(() => { setFlashMessage(null); flashTimerRef.current = null }, 1000)
+  }
+  useEffect(() => () => { if (flashTimerRef.current) clearTimeout(flashTimerRef.current) }, [])
   const [optionPlan, setOptionPlan] = useState<OptionPlan | null>(null)
   // Link 열 미연결 칩을 더블클릭하면 그 옵션에 맞는 DD 행 후보를 고른다(R262).
   const [ddPick, setDdPick] = useState<{ style: RequestStyle; option: RequestOption } | null>(null)
@@ -1997,6 +2006,8 @@ export function FabricRequest() {
       lines.push(values.join("\t"))
     }
     const value = lines.join("\n"); clipRef.current = { text: value, cut, rect, inOs: false }
+    const count = (rect.bottom - rect.top + 1) * (rect.right - rect.left + 1)
+    flashNotify(cut ? `${count}개 셀 잘라내기` : `${count}개 셀 복사`)
     return value
   }
   const copyRange = async (cut = false) => {
@@ -2377,6 +2388,7 @@ export function FabricRequest() {
     // --grid-selection 은 선택 테두리(selectionShadow)와 선택 배경, 채우기 핸들 색이 모두 쓴다.
     // 없으면 box-shadow 와 color-mix 가 무효가 되어 선택이 하나도 안 보인다. DD MASTER, WAREHOUSE 와 같은 값이다.
     <div className="flex min-h-0 flex-1 flex-col gap-3 p-4" style={{ "--grid-selection": "#217346" } as CSSProperties}>
+      <CenterFlash message={flashMessage} />
       <div className="flex shrink-0 items-center gap-2 overflow-x-auto">
         {/* 보드 탭 레일. 전체와 보드 묶음을 구분선으로 가르고, 보드마다 종류 색 막대와 건수 배지로 구분한다. */}
         <div className="flex min-w-0 items-center gap-1 overflow-x-auto rounded-xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--muted)_55%,transparent)] p-1">
