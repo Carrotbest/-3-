@@ -3900,7 +3900,11 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     setRequestPickerOpen(false)
   }
   const unlinkRequest = () => {
-    setIntake((current) => current?.map((record) => ({ ...record, tech: { ...record.tech, requestLink: undefined } })) ?? current)
+    setIntake((current) => current?.map((record) => {
+      if (!record.tech) return record
+      const { requestLink: _removed, ...tech } = record.tech
+      return { ...record, tech }
+    }) ?? current)
     setIntakeRequest(null)
   }
   const saveIntake = async () => {

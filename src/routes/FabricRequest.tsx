@@ -20,7 +20,7 @@ import { currentUserCanEditKey, useAuthStore } from "@/data/auth"
 import { buildFabricLedger } from "@/data/fabric-ledger"
 import { applyRequestLinks, clearRequestLinksByLineId, ddRecordsByLineId, ensureRequestLineIds, liveRequestLineIds, requestDdStatus } from "@/data/request-link"
 import { isDroppedStage, isFlCompletedStage, requestProcessStage, type ProcessStage } from "@/data/request-process-stage"
-import { ALL_BOARDS, ARCHIVE_VIEW, appendRequestHistory, boardEvent, boardKindColor, buildBoardArchive, canDeleteBoard, canEditTeam1Only, canManageBoard, closeBoard, migrateChartsToBoards, nextBoardSeq, removeBoardWithStyles, reopenBoard, resultOf } from "@/data/request-board"
+import { ALL_BOARDS, ARCHIVE_VIEW, appendRequestHistory, boardEvent, boardKindColor, buildBoardArchive, canDeleteBoard, canEditTeam1Only, canLinkDdProcess, canManageBoard, closeBoard, migrateChartsToBoards, nextBoardSeq, removeBoardWithStyles, reopenBoard, resultOf } from "@/data/request-board"
 import type { AuditKind } from "@/data/audit"
 
 import { ProcessStageChip } from "@/components/request/ProcessStageChip"
@@ -857,6 +857,12 @@ export function FabricRequest() {
   const isOwner = useAuthStore((state) => state.isOwner)
   const department = useAuthStore((state) => state.department)
   const team1 = canEditTeam1Only(department, isOwner)
+  // DD 공정 연결은 3팀만 한다(2026-12-15 박향근 확정). 연결 정보가 DD 행에 저장되므로 DD 편집 권한도 함께 본다.
+  // 게이트가 둘(미연결 더블클릭, 공정 팝업)이라 판정을 여기 한 곳에 둔다. 화면마다 따로 세우지 말 것.
+  const ddLinkDenyReason = !canLinkDdProcess(department, isOwner)
+    ? "DD 공정 연결은 3팀만 할 수 있습니다."
+    : !currentUserCanEditKey("records") ? "DD MASTER 편집 권한이 필요합니다." : undefined
+  const canLinkDd = ddLinkDenyReason === undefined
   const boardMigrationRef = useRef(false)
   useEffect(() => {
     if (boardMigrationRef.current || !currentUserCanEditKey("requests") || requests.length === 0 || requests.every((request) => request.boardId)) return
@@ -928,7 +934,7 @@ export function FabricRequest() {
       type="button"
       title="더블클릭하면 연결할 DD 행 후보를 보여줍니다"
       onMouseDown={(event) => event.stopPropagation()}
-      onDoubleClick={(event) => { event.stopPropagation(); if (!team1) { setNotice({ kind: "error", text: "DD 공정 연결은 1팀만 할 수 있습니다." }); return } setDdPick({ style, option }) }}
+      onDoubleClick={(event) => { event.stopPropagation(); if (!canLinkDd) { setNotice({ kind: "error", text: ddLinkDenyReason }); return } setDdPick({ style, option }) }}
       className="whitespace-nowrap text-[10px] font-medium text-[var(--destructive)] underline-offset-2 hover:underline"
     >미연결</button>
     const status = requestDdStatus(ddByLine, option)
@@ -2799,6 +2805,7 @@ export function FabricRequest() {
         </div>
       </> : null}
 
+      {/* Dialog가 열린 상태에서 askConfirm을 부르지 말 것. Radix modal이 body에 pointer-events: none을 걸어 이 팝업이 안 눌린다. */}
       {confirmPrompt ? <>
         {/* 덮개가 먼저 클릭을 받아 취소로 닫는다. 바깥을 누르면 아무 일도 일어나지 않는다. */}
         <div className="fixed inset-0 z-[95]" onMouseDown={() => setConfirmPrompt(null)} onContextMenu={(event) => { event.preventDefault(); setConfirmPrompt(null) }} />
@@ -2895,8 +2902,8 @@ export function FabricRequest() {
         stage={stageTarget?.stage ?? null}
         title={stageTarget?.title ?? ""}
         linkedCount={stageTarget ? 1 + requestDdStatus(ddByLine, stageTarget.option).extra : 0}
-        canEdit={currentUserCanEditKey("records") && team1}
-        denyReason={!team1 ? "DD 공정 연결은 1팀만 할 수 있습니다." : undefined}
+        canEdit={canLinkDd}
+        denyReason={ddLinkDenyReason}
         onOpenDd={() => {
           if (!stageTarget?.rowId) return
           navigate(`/development/workspace?focus=${encodeURIComponent(stageTarget.rowId)}`)
@@ -2905,13 +2912,7 @@ export function FabricRequest() {
         onUnlink={() => {
           const target = stageTarget
           if (!target) return
-          const linkedCount = 1 + requestDdStatus(ddByLine, target.option).extra
-          askConfirm(
-            { x: window.innerWidth / 2, y: window.innerHeight / 2 },
-            `${target.title}의 DD 연결을 해제할까요?\n연결된 DD 행 ${linkedCount}개가 모두 풀립니다.`,
-            () => { void (async () => { if (await unlinkOption(target.option)) setStageTarget(null) })() },
-            { confirmLabel: "연결 해제", danger: true },
-          )
+          void (async () => { if (await unlinkOption(target.option)) setStageTarget(null) })()
         }}
         onRelink={() => {
           const target = stageTarget

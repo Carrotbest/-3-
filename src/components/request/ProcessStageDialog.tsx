@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react"
 import { Check, ChevronDown } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -20,6 +21,8 @@ interface ProcessStageDialogProps {
 }
 
 export function ProcessStageDialog({ open, onOpenChange, stage, title, linkedCount, canEdit, denyReason, onUnlink, onRelink, onOpenDd }: ProcessStageDialogProps) {
+  const [confirming, setConfirming] = useState(false)
+  useEffect(() => { if (!open) setConfirming(false) }, [open])
   if (!stage?.linked) return null
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -73,8 +76,14 @@ export function ProcessStageDialog({ open, onOpenChange, stage, title, linkedCou
         </DialogBody>
         <DialogFooter className="flex-wrap justify-between">
           <div className="flex gap-2">
-            <Button type="button" variant="outline" disabled={!canEdit} title={!canEdit ? (denyReason ?? "DD MASTER 편집 권한이 필요합니다") : undefined} style={{ color: "var(--destructive)" }} onClick={onUnlink}>연결 해제</Button>
-            <Button type="button" variant="outline" disabled={!canEdit} title={!canEdit ? (denyReason ?? "DD MASTER 편집 권한이 필요합니다") : undefined} onClick={onRelink}>연결 변경</Button>
+            {confirming ? <>
+              <span className="self-center text-xs">DD 행 {linkedCount}개의 연결을 모두 풉니다.</span>
+              <Button type="button" variant="outline" onClick={() => setConfirming(false)}>취소</Button>
+              <Button type="button" style={{ backgroundColor: "var(--destructive)", color: "var(--card)" }} onClick={() => { onUnlink(); setConfirming(false) }}>해제</Button>
+            </> : <>
+              <Button type="button" variant="outline" disabled={!canEdit} title={!canEdit ? (denyReason ?? "DD MASTER 편집 권한이 필요합니다") : undefined} style={{ color: "var(--destructive)" }} onClick={() => setConfirming(true)}>연결 해제</Button>
+              <Button type="button" variant="outline" disabled={!canEdit} title={!canEdit ? (denyReason ?? "DD MASTER 편집 권한이 필요합니다") : undefined} onClick={onRelink}>연결 변경</Button>
+            </>}
           </div>
           <div className="flex gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>닫기</Button>

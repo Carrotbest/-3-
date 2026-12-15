@@ -157,6 +157,15 @@ export function canEditTeam1Only(department: string | null | undefined, isOwner:
   return isOwner || department === "fabric1"
 }
 
+/**
+ * DD 공정 연결과 해제를 할 수 있는가. 3팀과 관리자다(2026-12-15 박향근 확정).
+ * 1팀은 보드를 만들고 고치지만 공정 연결은 하지 않는다.
+ * 부서로 판정한다. 권한 키로 갈음하지 말 것. 사람별 권한을 손대면 1팀에 열린다.
+ */
+export function canLinkDdProcess(department: string | null | undefined, isOwner: boolean): boolean {
+  return isOwner || department === "fabric3"
+}
+
 export function canDeleteBoard(
   _board: RequestBoard,
   isOwner: boolean,
