@@ -12,7 +12,6 @@ import { ReadOnlyBanner } from "@/components/layout/ReadOnlyBanner"
 import { ShinyActionButton } from "@/components/ui/shiny-action-button"
 import { ColumnFilterMenu } from "@/components/data-table/ColumnFilterMenu"
 import { RequestPickerDialog } from "@/components/dd/RequestPickerDialog"
-import { OrphanRowCleanupDialog } from "@/components/dd/OrphanRowCleanupDialog"
 import { LegacyFieldCleanupDialog } from "@/components/dd/LegacyFieldCleanupDialog"
 import { GdFillDialog } from "@/components/dd/GdFillDialog"
 import { CostSheetDialog } from "@/components/dd/CostSheetDialog"
@@ -28,7 +27,6 @@ import { createBlankDevRecord, DD_CATEGORY_OPTIONS, DD_COMPANY_OPTIONS, DD_DYEIN
 import { buildDdWorkbook, ddExportFileName, downloadBlob, type DdExportSheet } from "@/data/dd-export"
 import { countLegacyFields, stripLegacyFields } from "@/data/dd-legacy-cleanup"
 import { optionSequenceText, styleTimeline } from "@/data/derive"
-import { orphanOwnerRows, removeOrphanRows } from "@/data/orphan-rows"
 import { bodyLabel, buildFdsYdsWorkbook, collectFdsYdsRows, copyFdsYdsTable, FDS_YDS_COLUMNS, fdsYdsFileName } from "@/data/fds-yds-request"
 import { fillSeriesValues } from "@/data/fill-series"
 import { fmtDate, fmtDateMd, isDateValue, normalizeDateInput, toDate } from "@/data/format"
@@ -1577,7 +1575,6 @@ function EditorGroup({ label, color, columns, draft, onChange, optionsById, layo
 export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope?: string | null }) {
   const navigate = useNavigate()
   const records = useAppStore((state) => state.records)
-  const orphanRows = useMemo(() => orphanOwnerRows(records), [records])
   const requests = useAppStore((state) => state.requests)
   const requestIndex = useMemo(() => requestLinkIndex(requests), [requests])
   const canBackup = useAuthStore((state) => state.isOwner || state.screenPermissions.excelBackup)
@@ -3905,7 +3902,6 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       if (zajiInputRef.current) zajiInputRef.current.value = ""
     }
   }
-  const [orphanCleanupOpen, setOrphanCleanupOpen] = useState(false)
   const [legacyFieldCleanupOpen, setLegacyFieldCleanupOpen] = useState(false)
   const [gdFillOpen, setGdFillOpen] = useState(false)
   const [gdSyncStale, setGdSyncStale] = useState<number | null>(null)
@@ -3948,20 +3944,6 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     (record, column) => isLockedCell(record, column, isAdmin),
   ), [isAdmin, records])
   const loadGdSyncStatus = useCallback(() => readGdSyncStatus(), [])
-  const applyOrphanCleanup = async (plan: Map<string, string>) => {
-    if (!isAdmin || !plan.size) return
-    let removed = 0
-    let skipped = 0
-    clearCopyMark()
-    await commitRecords((rows) => {
-      const result = removeOrphanRows(rows, plan)
-      removed = result.removed
-      skipped = result.skipped
-      return result.next
-    }, false)
-    setRange(null)
-    notify(skipped ? `${removed}개 행을 지웠습니다. ${skipped}행은 그 사이 값이 바뀌어 건너뛰었습니다.` : `${removed}개 행을 지웠습니다.`)
-  }
   /**
    * 화면에서 뺀 폐기 열(Wash 폭·중량, 예전 Finish Brush·Chemical)의 저장값만 지운다.
    *
@@ -4418,12 +4400,11 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
           </> : null}
         </span>
         {saveState === "idle" ? null : <span role="status" className={`mr-0.5 whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-medium ${saveState === "error" ? "bg-[var(--destructive)] text-white" : "bg-[var(--muted)] text-[var(--muted-foreground)]"}`}>{saveState === "error" ? "저장 실패" : saveState === "saved" ? "저장됨" : "저장 중"}</span>}
-        <label className="relative block w-44 shrink-0"><span className="sr-only">DD 전체 열 검색</span><Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-[var(--muted-foreground)]" /><Input ref={searchRef} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="전체 열 검색" className="h-8 pl-8 text-[11px]" /></label>
+        <label className="relative block w-[33rem] shrink-0"><span className="sr-only">DD 전체 열 검색</span><Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-[var(--muted-foreground)]" /><Input ref={searchRef} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="전체 열 검색" className="h-8 pl-8 text-[11px]" /></label>
         {sortBy ? <Button type="button" size="sm" variant="ghost" className="text-[var(--muted-foreground)]" onClick={() => setSortBy(null)}><X className="size-4" />정렬 해제</Button> : null}
         {Object.keys(columnFilters).length ? <Button type="button" size="sm" variant="ghost" className="text-[var(--muted-foreground)]" onClick={() => setColumnFilters({})}><FilterX className="size-4" />필터 해제 ({Object.keys(columnFilters).length})</Button> : null}
         {/* 밖으로 내보내는 동작 둘. */}
         <Button type="button" size="sm" variant="outline" title="주간 업무 보고에 붙일 현황 문장을 만듭니다. 진행은 HOME과 같고 완료는 Received date 기준입니다" onClick={openWeeklyReport}><ClipboardList className="size-4" />주간 보고</Button>
-        {isAdmin && orphanRows.length ? <Button type="button" size="sm" variant="outline" title="담당이 비었거나 명단 밖이고 나머지 칸이 전부 빈 행입니다. 어느 담당 탭에도 안 떠서 여기서만 지울 수 있습니다" onClick={() => setOrphanCleanupOpen(true)}><Trash2 className="size-4" />빈 행 정리 {orphanRows.length}</Button> : null}
         {/* GD 데이터 채우기는 관리자 전용이다. 이 `isAdmin` 을 풀지 말 것. 이유는 `applyGdFill` 주석에 있다. */}
         {isAdmin ? <Button type="button" size="sm" variant="outline"
           className={`relative ${gdFresh ? "border-amber-500 bg-amber-50 text-amber-900 ring-2 ring-amber-400/60 hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-100 dark:hover:bg-amber-500/25" : ""}`}
@@ -4458,13 +4439,12 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
           </> : null}
         </span> : null}
         {brokenLinkRows.length ? <button type="button" onClick={() => void clearBrokenRequestLinks()} title="가리키는 요청 옵션이 사라진 연결입니다. 눌러서 정리하면 그 행이 요청 쪽 후보에 다시 보입니다." className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[var(--destructive)] bg-[color-mix(in_srgb,var(--destructive)_10%,var(--background))] px-1.5 py-0.5 text-[11px] font-normal text-[var(--destructive)] hover:bg-[color-mix(in_srgb,var(--destructive)_18%,var(--background))]">끊어진 연결 <span className="tabular-nums">{brokenLinkRows.length}</span></button> : null}
-        {!editEnabled ? <span role="status" className="shrink-0 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-[11px] text-[var(--muted-foreground)]">읽기 전용 · 담당을 선택하면 수정할 수 있습니다</span> : null}
         {intakeNotice ? <span role="status" className="shrink-0 whitespace-nowrap rounded-full bg-[var(--muted)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)]">{intakeNotice}</span> : null}
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2 text-xs text-[var(--muted-foreground)]">
           <div className="flex flex-wrap items-center justify-end gap-1" aria-label="DD 열 그룹 표시">
             {GROUPS.map((group) => <button type="button" key={group.key} aria-pressed={openGroups[group.key]} onClick={() => setOpenGroups((current) => ({ ...current, [group.key]: !current[group.key] }))} className={`flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[11px] font-normal transition-colors ${openGroups[group.key] ? "border-transparent text-white" : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]"}`} style={openGroups[group.key] ? { backgroundColor: group.color } : undefined}>{openGroups[group.key] ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}{group.label}<span className="opacity-75">{group.columns.length}</span></button>)}
           </div>
-          <p className="shrink-0 whitespace-nowrap">{filtered.length.toLocaleString("ko-KR")} / {scoped.length.toLocaleString("ko-KR")}행</p>
+          <p className="w-28 shrink-0 whitespace-nowrap text-right tabular-nums">{filtered.length.toLocaleString("ko-KR")} / {scoped.length.toLocaleString("ko-KR")}행</p>
         </div>
       </div>
 
@@ -4789,7 +4769,6 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     </Dialog>
 
     <RequestPickerDialog open={requestPickerOpen} onOpenChange={setRequestPickerOpen} requests={requests} records={records} styleNo={sharedDraft?.styleNo ?? ""} initialReqId={requestPickerInitialReqId} onConfirm={importRequest} />
-    {isAdmin ? <OrphanRowCleanupDialog open={orphanCleanupOpen} onOpenChange={setOrphanCleanupOpen} rows={orphanRows} onApply={applyOrphanCleanup} /> : null}
     <LegacyFieldCleanupDialog open={legacyFieldCleanupOpen} onOpenChange={setLegacyFieldCleanupOpen} counts={legacyFieldCounts} onApply={applyLegacyFieldCleanup} />
     {isAdmin ? <GdFillDialog open={gdFillOpen} onOpenChange={setGdFillOpen} loadPlan={loadGdFillPlan} loadStatus={loadGdSyncStatus} onApply={applyGdFill} /> : null}
     <CostSheetDialog open={costRows.length > 0} onOpenChange={(open) => { if (!open) setCostRows([]) }} rows={costRows} canEdit={editEnabled} onSaved={(rowKey, ref) => void applyCostRef(rowKey, ref)} storageNoFor={(target) => { const item = ledgerByRecord.get(recordIdentity(target)); return item?.storageNo ? storageNoLabel(item) : "" }} />
