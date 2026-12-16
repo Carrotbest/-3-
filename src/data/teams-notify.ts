@@ -86,6 +86,7 @@ export async function loadTeamsWebhook(): Promise<string> {
   return snap.exists() ? String(snap.data().url ?? "").trim() : ""
 }
 
+/** R513에서 SETTING 연동 탭을 지워 지금은 부르는 데가 없다. 주소를 쓰는 유일한 함수라 남긴다. */
 export async function saveTeamsWebhook(url: string): Promise<string> {
   const savedUrl = url.trim().startsWith("https://") ? url.trim() : ""
   await setDoc(doc(db, ...WEBHOOK_DOC), {
