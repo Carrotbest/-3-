@@ -33,6 +33,13 @@ export function buildDisposalItems(
   const candidates = ledger
     .filter((item) => item.status === "WAREHOUSE" && storageNumberOf(item) !== null && inRange(keyOf(storageNumberOf(item)!)))
     .sort((left, right) => warehouseOrderKey(left, sequenceStart) - warehouseOrderKey(right, sequenceStart))
+  return decorateDisposalItems(candidates, perfIndex)
+}
+
+function decorateDisposalItems(
+  candidates: readonly FabricLedgerItem[],
+  perfIndex: Map<string, FabricPerformance> | null,
+): DisposalItem[] {
   const seen = new Set<string>()
   return candidates.map((item) => {
     const normalizedFl = item.flNo.replace(/\s/g, "").toUpperCase()
@@ -59,6 +66,39 @@ export function buildDisposalItems(
       ...(excluded ? { excluded } : {}),
     }
   })
+}
+
+/** 붙여넣은 글에서 R&D No./FL# 토큰을 끊어낸다. 공백, 쉼표, 줄바꿈, 탭으로 가른다. */
+export function parseDisposalPicks(text: string): string[] {
+  return [...new Set(text.split(/[\s,;]+/).map((token) => token.trim()).filter(Boolean))]
+}
+
+export interface DisposalPickResult {
+  items: DisposalItem[]
+  /** 창고보관에서 못 찾은 토큰 */
+  unmatched: string[]
+}
+
+export function buildDisposalItemsFromList(
+  ledger: readonly FabricLedgerItem[],
+  tokens: readonly string[],
+  sequenceStart: number,
+  perfIndex: Map<string, FabricPerformance> | null = null,
+): DisposalPickResult {
+  const warehouse = ledger.filter((item) => item.status === "WAREHOUSE")
+  const found = new Map<string, FabricLedgerItem>()
+  const unmatched: string[] = []
+  tokens.forEach((token) => {
+    const numeric = /^\d{1,5}$/.test(token)
+    const normalized = token.replace(/\s/g, "").toUpperCase()
+    const matches = warehouse.filter((item) => numeric
+      ? storageNumberOf(item) === Number(token)
+      : item.flNo.replace(/\s/g, "").toUpperCase() === normalized)
+    if (!matches.length) unmatched.push(token)
+    matches.forEach((item) => found.set(item.key, item))
+  })
+  const candidates = [...found.values()].sort((left, right) => warehouseOrderKey(left, sequenceStart) - warehouseOrderKey(right, sequenceStart))
+  return { items: decorateDisposalItems(candidates, perfIndex), unmatched }
 }
 
 /** RDDA 성과로 폐기 후보에서 뺄 사유. 없으면 undefined. */

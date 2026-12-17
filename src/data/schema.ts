@@ -733,6 +733,10 @@ export interface DisposalRound {
   status: DisposalRoundStatus
   rangeFrom: number
   rangeTo: number
+  /** 범위로 만들었는지 직접 입력 목록으로 만들었는지. 없으면 범위(R520 이전 라운드) */
+  source?: "range" | "list"
+  /** 직접 입력으로 만들 때 사람이 넣은 R&D No./FL# 원문 토큰 */
+  pickList?: string[]
   requestedAt: string
   note: string
   createdAt: string

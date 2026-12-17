@@ -7,6 +7,7 @@ import { InboundRequestMailDialog } from "@/components/warehouse/InboundRequestM
 import { RackMap } from "@/components/warehouse/RackMap"
 import { DisposalRoundPanel } from "@/components/warehouse/DisposalRoundPanel"
 import { OutboundRequestMailDialog } from "@/components/warehouse/OutboundRequestMailDialog"
+import { DisposalRequestMailDialog } from "@/components/warehouse/DisposalRequestMailDialog"
 import { FlEntryCheckDialog } from "@/components/warehouse/FlEntryCheckDialog"
 import { dashedRackNo, normalizeRackNo, RACK_FORMAT_HINT } from "@/data/warehouse-rack"
 import { CONSTRUCTIONS } from "@/data/constructions"
@@ -543,6 +544,7 @@ export function Warehouse() {
   const canBackup = useAuthStore((state) => state.isOwner || state.screenPermissions.excelBackup)
   // 출고 요청 메일 초안(C형). 요청자 기본값은 로그인 표시 이름, 없으면 이메일 앞부분이다.
   const [outboundMailOpen, setOutboundMailOpen] = useState(false)
+  const [disposalMailOpen, setDisposalMailOpen] = useState(false)
   const [fabric1IntakeOpen, setFabric1IntakeOpen] = useState(false)
   // 선택 입고 뒤 입고 요청 메일을 만들 원단 key. 입고 등록이 끝난 원장 값(R&D No.)으로 표를 채운다.
   const [inboundMailKeys, setInboundMailKeys] = useState<string[]>([])
@@ -1416,7 +1418,7 @@ export function Warehouse() {
     : actionDialog?.kind === "RESTORE" ? actionDialog.restoreTo === "READY" ? "입고 대기로 되돌리기" : "창고 보관으로 되돌리기"
     : actionDialog?.kind === "CONFIRM" ? "실물 입고 확인"
     : actionDialog?.kind === "UNCONFIRM" ? "실물 입고 확인 취소"
-    : actionDialog?.kind === "DISPOSE" ? "선택 폐기"
+    : actionDialog?.kind === "DISPOSE" ? "폐기 확정"
       : actionDialog?.kind === "REMOVE" ? "선택 삭제"
         : actionDialog?.kind === "STOCK" ? "보유 재고 수정"
         : actionDialog?.kind === "OUTBOUND" ? "출고 확정"
@@ -2200,7 +2202,8 @@ export function Warehouse() {
         {tab === "WAREHOUSE" && canEditScope ? <span aria-hidden="true" className="h-5 w-px shrink-0 bg-[var(--border)]" /> : null}
         {(tab === "READY" || tab === "WAREHOUSE") && canEditScope ? <div className="flex shrink-0 items-center gap-2">
           {tab === "WAREHOUSE" ? <Button type="button" size="sm" variant="outline" disabled={!selectedRows.length} onClick={() => guardedAction("lifecycle", selectedRows, () => openAction("EXHAUST", selectedRows))}><PackageOpen />소진</Button> : null}
-          <Button type="button" size="sm" variant="outline" disabled={!selectedRows.length} onClick={() => guardedAction("lifecycle", selectedRows, () => openAction("DISPOSE", selectedRows))}><Trash2 />폐기</Button>
+          {tab === "WAREHOUSE" ? <Button type="button" size="sm" variant="outline" className="border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:bg-rose-500/20" disabled={!selectedRows.length} title={selectedRows.length ? "선택한 원단의 폐기를 창고팀에 메일로 요청합니다" : "요청할 원단을 먼저 선택하세요."} onClick={() => setDisposalMailOpen(true)}><Mail />폐기 요청</Button> : null}
+          <Button type="button" size="sm" variant="outline" disabled={!selectedRows.length} title={tab === "WAREHOUSE" ? "창고팀이 실물 폐기를 마친 뒤 누르세요. 이력으로 옮깁니다." : undefined} onClick={() => guardedAction("lifecycle", selectedRows, () => openAction("DISPOSE", selectedRows))}><Trash2 />{tab === "WAREHOUSE" ? "폐기 확정" : "폐기"}</Button>
           {tab === "WAREHOUSE" && teamScope !== "team1" ? <Button type="button" size="sm" variant="outline" disabled={!selectedRows.length} onClick={() => guardedAction("restore", selectedRows, () => openAction("UNRECEIVE", selectedRows))}><PackageOpen />입고 대기로</Button> : null}
         </div> : null}
         {tab === "HISTORY" && canEditScope ? <Button type="button" size="sm" disabled={!selectedRows.length} onClick={() => guardedAction("restore", selectedRows, () => openAction("RESTORE", selectedRows, "WAREHOUSE"))}><PackageCheck />창고 보관으로</Button> : null}
@@ -2253,6 +2256,7 @@ export function Warehouse() {
       }}
     />
     <OutboundRequestMailDialog open={outboundMailOpen} onOpenChange={setOutboundMailOpen} items={selectedRows} defaultRequester={defaultRequester} defaultDivision={defaultDivision} />
+    <DisposalRequestMailDialog open={disposalMailOpen} onOpenChange={setDisposalMailOpen} items={selectedRows} defaultRequester={defaultRequester} defaultDivision={defaultDivision} />
     <InboundRequestMailDialog open={inboundMailKeys.length > 0} onOpenChange={(open) => { if (!open) setInboundMailKeys([]) }} items={inboundMailItems} defaultRequester={defaultRequester} />
     <FlEntryCheckDialog
       check={flEntryCheck?.check ?? null}

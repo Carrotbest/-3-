@@ -1,16 +1,15 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react"
-import { Download, Loader2, PackageOpen, Plus, Scissors, Send, Sparkles, Trash2, Undo2, Upload } from "lucide-react"
-import * as XLSX from "xlsx"
+import { useEffect, useMemo, useState, type KeyboardEvent } from "react"
+import { Download, Loader2, PackageOpen, Plus, Scissors, Send, Sparkles, Trash2 } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { PerfBadge, usePerformanceIndex } from "@/components/fabric/PerfBadge"
+import { DisposalSendMailDialog } from "@/components/warehouse/DisposalSendMailDialog"
 import { lookupPerformance } from "@/data/fabric-performance"
-import { applyKeepList, applyListMarks, applyPerformance, applyRddaUsage, buildDisposalItems, buildDisposalWorkbook, DISPOSAL_REASONS, disposalEvent, disposalSummary, disposalWorkbookFileName, formatMeetingPickup, isActiveItem, isCut, isFinalDispose, isKept, itemVerdict, parseMeetingPickup, type DisposalActor, type DisposalCompletionEntry, type DisposalMarkTarget, type DisposalReason } from "@/data/disposal-round"
-import { storageNumberOf, type FabricLedgerItem } from "@/data/fabric-ledger"
-import { parseRddaFlList, parseRddaUsage } from "@/data/rdda-files"
+import { buildDisposalItems, buildDisposalItemsFromList, buildDisposalWorkbook, DISPOSAL_REASONS, disposalEvent, disposalSummary, disposalWorkbookFileName, formatMeetingPickup, isActiveItem, isCut, isFinalDispose, isKept, itemVerdict, parseDisposalPicks, parseMeetingPickup, type DisposalActor, type DisposalCompletionEntry, type DisposalReason } from "@/data/disposal-round"
+import { type FabricLedgerItem } from "@/data/fabric-ledger"
 import type { DisposalItem, DisposalRound } from "@/data/schema"
 import { downloadBlob } from "@/data/dd-export"
 
@@ -28,7 +27,6 @@ interface Props {
 
 type Filter = "전체" | "보관" | "폐기" | "컷팅" | "제외"
 const filters: Filter[] = ["전체", "보관", "폐기", "컷팅", "제외"]
-const markTargets: DisposalMarkTarget[] = ["보관", "Cutting"]
 const today = () => new Date().toISOString().slice(0, 10)
 const defaultTitle = () => `${today().slice(2, 4)}.${today().slice(5, 7)} 폐기`
 const numberOf = (item: DisposalItem) => Number(item.storageNo.trim().match(/^\d{1,4}(?!\d)/)?.[0] ?? 0)
@@ -43,43 +41,35 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
   const editable = !!selected && selected.status === "검토" && canWrite
   const verdictEditable = !!selected && (selected.status === "검토" || selected.status === "창고 전달") && canWrite
   const [createOpen, setCreateOpen] = useState(false)
-  const [markOpen, setMarkOpen] = useState(false)
-  const [draft, setDraft] = useState({ title: defaultTitle(), requestedAt: today(), from: "", to: "", note: "" })
+  const [sendOpen, setSendOpen] = useState(false)
+  const [draft, setDraft] = useState({ title: defaultTitle(), requestedAt: today(), from: "", to: "", note: "", mode: "range" as "range" | "list", picks: "" })
   const [filter, setFilter] = useState<Filter>("전체")
   const [search, setSearch] = useState("")
   const [selectedRow, setSelectedRow] = useState(0)
-  const [markTarget, setMarkTarget] = useState<DisposalMarkTarget>("보관")
-  const [markText, setMarkText] = useState("")
-  const [markResult, setMarkResult] = useState("")
   const [localNumbers, setLocalNumbers] = useState<Record<string, string>>({})
   const [invalidNumbers, setInvalidNumbers] = useState<Set<string>>(new Set())
-  const [fileError, setFileError] = useState("")
-  const [showUnmatched, setShowUnmatched] = useState(false)
   const [completeOpen, setCompleteOpen] = useState(false)
   const [completeReason, setCompleteReason] = useState<DisposalReason>("용량 초과")
   const [completeError, setCompleteError] = useState("")
   const [completing, setCompleting] = useState(false)
-  const usageInput = useRef<HTMLInputElement>(null)
-  const keepInput = useRef<HTMLInputElement>(null)
   const ledgerByKey = useMemo(() => new Map(ledger.map((item) => [item.key, item])), [ledger])
   const perfIndex = usePerformanceIndex()
-  const [perfResult, setPerfResult] = useState("")
-  const applyRddaPerformance = () => {
-    if (!selected || !editable || !perfIndex) return
-    const result = applyPerformance(selected, perfIndex)
-    replaceRound({ ...result.round, history: [...selected.history, disposalEvent(actor, "update", { target: "RDDA 성과", to: `매칭 ${result.matched}건, 오더·베스트 제외 ${result.excluded}건` })] })
-    setPerfResult(`RDDA 성과 반영: 매칭 ${result.matched}건, 오더·베스트 원단 제외 ${result.excluded}건`)
-  }
 
   useEffect(() => {
     if (!selectedId && rounds[0]) setSelectedId(rounds[0].roundId)
   }, [rounds, selectedId])
 
+  const pickTokens = useMemo(() => draft.mode === "list" ? parseDisposalPicks(draft.picks) : [], [draft.mode, draft.picks])
+  const listResult = useMemo(
+    () => draft.mode === "list" && pickTokens.length ? buildDisposalItemsFromList(ledger, pickTokens, sequenceStart, perfIndex) : null,
+    [draft.mode, ledger, perfIndex, pickTokens, sequenceStart],
+  )
   const preview = useMemo(() => {
+    if (draft.mode === "list") return listResult?.items ?? []
     const from = Number(draft.from)
     const to = Number(draft.to)
     return from && to ? buildDisposalItems(ledger, from, to, sequenceStart, perfIndex) : []
-  }, [draft.from, draft.to, ledger, sequenceStart, perfIndex])
+  }, [draft.from, draft.mode, draft.to, ledger, listResult, perfIndex, sequenceStart])
   const previewExcluded = preview.filter((item) => item.excluded)
 
   const replaceRound = (next: DisposalRound) => onSave(rounds.map((round) => round.roundId === next.roundId ? { ...next, updatedAt: new Date().toISOString() } : round))
@@ -97,13 +87,16 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
   const createRound = () => {
     if (!preview.length) return
     const now = new Date().toISOString()
+    const list = draft.mode === "list"
     const next: DisposalRound = {
-      roundId: crypto.randomUUID(), title: draft.title.trim(), status: "검토", rangeFrom: Number(draft.from), rangeTo: Number(draft.to),
+      roundId: crypto.randomUUID(), title: draft.title.trim(), status: "검토",
+      rangeFrom: list ? 0 : Number(draft.from), rangeTo: list ? 0 : Number(draft.to),
+      ...(list ? { source: "list" as const, pickList: pickTokens } : { source: "range" as const }),
       requestedAt: draft.requestedAt, note: draft.note.trim(), createdAt: now, createdBy: actor.email, createdByName: actor.name, updatedAt: now,
-      items: preview, history: [disposalEvent(actor, "create", { to: `범위 ${draft.from}~${draft.to}, 후보 ${preview.length}건` }, now)],
+      items: preview, history: [disposalEvent(actor, "create", { to: list ? `직접 입력 ${pickTokens.length}개, 후보 ${preview.length}건` : `범위 ${draft.from}~${draft.to}, 후보 ${preview.length}건` }, now)],
     }
     onSave([...rounds, next]); setSelectedId(next.roundId); setCreateOpen(false)
-    setDraft({ title: defaultTitle(), requestedAt: today(), from: "", to: "", note: "" })
+    setDraft({ title: defaultTitle(), requestedAt: today(), from: "", to: "", note: "", mode: "range", picks: "" })
   }
 
   const summary = selected ? disposalSummary(selected) : null
@@ -136,7 +129,7 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
     setInvalidNumbers((current) => { const next = new Set(current); next.delete(item.fabricKey); return next })
   }
   const handleKeys = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!verdictEditable || createOpen || markOpen || completeOpen || (event.target as HTMLElement).matches("input, textarea, select, button")) return
+    if (!verdictEditable || createOpen || sendOpen || completeOpen || (event.target as HTMLElement).matches("input, textarea, select, button")) return
     if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setSelectedRow((current) => Math.max(0, Math.min(visibleItems.length - 1, current + (event.key === "ArrowDown" ? 1 : -1)))); return }
     const item = visibleItems[selectedRow]
     if (!item || !isActiveItem(item)) return
@@ -174,30 +167,6 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
     if (!selected) return
     downloadBlob(await buildDisposalWorkbook(selected, kind), disposalWorkbookFileName(selected, kind))
   }
-  const uploadFile = async (event: ChangeEvent<HTMLInputElement>, kind: "usage" | "keep") => {
-    const file = event.target.files?.[0]
-    event.target.value = ""
-    if (!file || !selected || !editable) return
-    setFileError("")
-    try {
-      const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" })
-      const now = new Date().toISOString()
-      if (kind === "usage") {
-        const parsed = parseRddaUsage(workbook)
-        const result = applyRddaUsage(selected, parsed.byFl)
-        replaceRound({ ...result.round, rddaUsageFile: { fileName: file.name, uploadedAt: now, uploadedBy: actor.email, fileRows: parsed.fileRows, matched: result.matched }, history: [...selected.history, disposalEvent(actor, "update", { target: "RDDA 활용 파일", to: `${file.name} 매칭 ${result.matched}건` }, now)] })
-      } else {
-        const parsed = parseRddaFlList(workbook)
-        const result = applyKeepList(selected, parsed.fls)
-        // 한 건도 안 맞으면 기록을 남기지 않고 이유를 알린다. 다른 대역(예: 8000번대) 목록을 올리는 경우가 있다.
-        if (result.matched === 0) {
-          setFileError(`보관으로 바꾼 원단이 없습니다. 파일의 FL ${parsed.fls.length}개가 이 라운드 원단(범위 ${selected.rangeFrom}~${selected.rangeTo})에 하나도 없습니다. 라운드 범위의 1팀 보관 목록인지 확인해 주세요.`)
-          return
-        }
-        replaceRound({ ...result.round, keepListFile: { fileName: file.name, uploadedAt: now, uploadedBy: actor.email, fileFl: parsed.fls.length, matched: result.matched, unmatchedFl: result.unmatchedFl.slice(0, 50) }, history: [...selected.history, disposalEvent(actor, "update", { target: "보관 목록 파일", to: `${file.name} 매칭 ${result.matched}건` }, now)] })
-      }
-    } catch (error) { setFileError(error instanceof Error ? error.message : "파일을 읽지 못했습니다.") }
-  }
   const uploadTime = (value: string) => { const date = new Date(value); return `${date.getMonth() + 1}/${date.getDate()} ${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}` }
 
   return <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--radius)] border border-t-4 border-[var(--warning)] bg-[var(--card)] lg:flex-row" onKeyDown={handleKeys} tabIndex={0}>
@@ -221,20 +190,21 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
       {canWrite ? <Button className="mb-3 w-full" size="sm" onClick={() => setCreateOpen(true)}><Plus className="size-4" />새 라운드</Button> : null}
       <div className="space-y-2">{ordered.map((round) => { const value = disposalSummary(round); return <button key={round.roundId} type="button" onClick={() => setSelectedId(round.roundId)} className={`w-full rounded-md border p-2 text-left text-xs ${round.roundId === selectedId ? "border-[var(--primary)] bg-[var(--accent)]" : "border-[var(--border)]"}`}>
         <div className="flex items-center justify-between gap-2"><strong className="truncate text-sm">{round.title}</strong><StatusBadge status={round.status} /></div>
-        <div className="mt-1 text-[var(--muted-foreground)]">{round.rangeFrom}~{round.rangeTo}　{Number(round.requestedAt.slice(5, 7))}/{Number(round.requestedAt.slice(8, 10))}</div>
+        <div className="mt-1 text-[var(--muted-foreground)]">{round.source === "list" ? `직접 입력 ${round.items.length}건` : `${round.rangeFrom}~${round.rangeTo}`}　{Number(round.requestedAt.slice(5, 7))}/{Number(round.requestedAt.slice(8, 10))}</div>
         <div className="mt-1">최종 폐기 {value.finalDispose} / 보관 {value.keeping} / 컷팅 {value.cut}</div>
       </button> })}</div>
     </aside>
     {!selected || !summary ? <div className="grid flex-1 place-items-center p-8 text-sm text-[var(--muted-foreground)]">라운드를 선택하거나 새로 만들어 주세요.</div> : <section className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="shrink-0 border-b p-3">
-        <div className="flex flex-wrap items-center gap-2"><h2 className="text-lg font-semibold" onDoubleClick={() => { if (!editable) return; const title = window.prompt("새 제목", selected.title)?.trim(); if (title && title !== selected.title) replaceRound({ ...selected, title, history: [...selected.history, disposalEvent(actor, "update", { target: "제목", from: selected.title, to: title })] }) }}>{selected.title}</h2><StatusBadge status={selected.status} /><span className="text-xs text-[var(--muted-foreground)]">범위 {selected.rangeFrom}~{selected.rangeTo} / 요청일 {selected.requestedAt} / 만든 사람 {selected.createdByName}{selected.sentAt ? ` / 창고 전달 ${uploadTime(selected.sentAt)}` : ""}{selected.completedAt ? ` / 완료 ${uploadTime(selected.completedAt)}` : ""}</span></div>
+        <div className="flex flex-wrap items-center gap-2"><h2 className="text-lg font-semibold" onDoubleClick={() => { if (!editable) return; const title = window.prompt("새 제목", selected.title)?.trim(); if (title && title !== selected.title) replaceRound({ ...selected, title, history: [...selected.history, disposalEvent(actor, "update", { target: "제목", from: selected.title, to: title })] }) }}>{selected.title}</h2><StatusBadge status={selected.status} /><span className="text-xs text-[var(--muted-foreground)]">{selected.source === "list" ? `직접 입력 ${selected.items.length}건` : `범위 ${selected.rangeFrom}~${selected.rangeTo}`} / 요청일 {selected.requestedAt} / 만든 사람 {selected.createdByName}{selected.sentAt ? ` / 창고 전달 ${uploadTime(selected.sentAt)}` : ""}{selected.completedAt ? ` / 완료 ${uploadTime(selected.completedAt)}` : ""}</span></div>
         {selected.note ? <p className="mt-1 text-xs text-[var(--muted-foreground)]">{selected.note}</p> : null}
         <div className="mt-3 flex flex-wrap gap-2">{[["전달받은", summary.received], ["제외", summary.excluded], ["보관", summary.keeping], ["컷팅", summary.cut], ["최종 폐기", summary.finalDispose]].map(([label, value]) => <Badge key={label} variant="secondary">{label} {value}</Badge>)}</div>
-        <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => void exportWorkbook("rdda")}><Download className="size-4" />RDDA 목록 내려받기</Button><Button size="sm" variant="outline" disabled={!editable} onClick={() => usageInput.current?.click()}><Upload className="size-4" />RDDA 활용 파일 올리기</Button><Button size="sm" variant="outline" disabled={!editable || !perfIndex} title={perfIndex ? "RDDA 데이터셋의 제안·픽업 수를 채우고 오더·베스트 원단을 제외합니다" : "RDDA 화면에서 RDDA 갱신을 먼저 실행하세요"} onClick={applyRddaPerformance}><Sparkles className="size-4" />RDDA 성과 반영</Button><Button size="sm" variant="outline" disabled={!editable} onClick={() => keepInput.current?.click()}><Upload className="size-4" />보관 목록 파일 올리기</Button><input ref={usageInput} className="hidden" type="file" accept=".xlsx,.xls" onChange={(event) => void uploadFile(event, "usage")} /><input ref={keepInput} className="hidden" type="file" accept=".xls,.xlsx" onChange={(event) => void uploadFile(event, "keep")} /><Button size="sm" variant="outline" disabled={!editable} onClick={() => { setMarkResult(""); setMarkOpen(true) }}>목록 붙여넣기로 표시</Button><Button size="sm" variant="outline" onClick={() => void exportWorkbook("final")}><Download className="size-4" />최종 리스트 내려받기</Button>{canWrite && selected.status === "검토" ? <Button size="sm" onClick={() => { if (window.confirm(`최종 리스트를 창고팀에 전달합니다.\n폐기 ${summary.finalDispose}건, 보관 ${summary.keeping}건입니다.\n전달 뒤에는 판정·컷팅·메모만 고칠 수 있습니다.`)) replaceRound({ ...selected, status: "창고 전달", sentAt: new Date().toISOString(), sentBy: actor.email, history: [...selected.history, disposalEvent(actor, "send", { to: `폐기 ${summary.finalDispose} / 보관 ${summary.keeping}` })] }) }}><Send className="size-4" />창고 전달</Button> : null}{canWrite && selected.status === "창고 전달" ? <><Button size="sm" variant="outline" onClick={() => { if (window.confirm("검토 단계로 되돌립니다. 창고팀이 실물 작업 중이면 되돌리지 마세요.")) replaceRound({ ...selected, status: "검토", history: [...selected.history, disposalEvent(actor, "reopen")] }) }}><Undo2 className="size-4" />검토로 되돌리기</Button><Button size="sm" className="bg-rose-600 text-white hover:bg-rose-700" onClick={() => { setCompleteReason("용량 초과"); setCompleteError(""); setCompleteOpen(true) }}><PackageOpen className="size-4" />최종 확정 · 이력 이동</Button></> : null}{isOwner && selected.status === "검토" ? <Button size="sm" variant="destructive" onClick={() => { if (window.confirm("이 라운드를 삭제할까요?")) { onSave(rounds.filter((round) => round.roundId !== selected.roundId)); setSelectedId("") } }}><Trash2 className="size-4" />라운드 삭제</Button> : null}</div>
-        {fileError ? <p className="mt-2 text-xs text-[var(--destructive)]">{fileError}</p> : null}
-        {selected.rddaUsageFile ? <p className="mt-2 text-xs text-[var(--muted-foreground)]">RDDA 활용 {uploadTime(selected.rddaUsageFile.uploadedAt)} 반영, 매칭 {selected.rddaUsageFile.matched}/{selected.items.length}건, 파일 {selected.rddaUsageFile.fileRows}행 ({selected.rddaUsageFile.fileName})</p> : null}
-        {perfResult ? <div className="mt-1 text-xs text-emerald-700">{perfResult}</div> : null}
-        {selected.keepListFile ? <div className="mt-1 text-xs text-[var(--muted-foreground)]">보관 목록 {uploadTime(selected.keepListFile.uploadedAt)} 반영, 보관 표시 {selected.keepListFile.matched}건, 라운드에 없는 FL {selected.keepListFile.unmatchedFl.length}개{selected.keepListFile.unmatchedFl.length ? <><button type="button" className="ml-2 underline" onClick={() => setShowUnmatched((current) => !current)}>보기</button>{showUnmatched ? <p className="mt-1 break-all">{selected.keepListFile.unmatchedFl.join(", ")}</p> : null}</> : null}</div> : null}
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" onClick={() => void exportWorkbook("final")}><Download className="size-4" />리스트 다운로드</Button>
+          {canWrite && selected.status !== "완료" ? <Button size="sm" onClick={() => setSendOpen(true)}><Send className="size-4" />창고 전달</Button> : null}
+          {canWrite && selected.status === "창고 전달" ? <Button size="sm" className="bg-rose-600 text-white hover:bg-rose-700" onClick={() => { setCompleteReason("용량 초과"); setCompleteError(""); setCompleteOpen(true) }}><PackageOpen className="size-4" />최종 확정 · 이력 이동</Button> : null}
+          {isOwner && selected.status !== "완료" ? <Button size="sm" variant="destructive" onClick={() => { if (window.confirm("이 라운드를 삭제할까요?")) { onSave(rounds.filter((round) => round.roundId !== selected.roundId)); setSelectedId("") } }}><Trash2 className="size-4" />라운드 삭제</Button> : null}
+        </div>
         <div className="mt-3 flex flex-wrap gap-2">{filters.map((value) => <Button key={value} size="sm" variant={filter === value ? "default" : "outline"} onClick={() => setFilter(value)}>{value}</Button>)}<Input className="h-8 min-w-52 flex-1" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="R&D No., FL#, Requester, Developer, Yarn Detail, Cons. 검색" /></div>
       </div>
       <div className="min-h-0 flex-1 overflow-auto"><table className="disposal-grid w-full min-w-[1320px] text-[11px]"><thead className="sticky top-0 z-10"><tr>{["R&D No.", "Rack No.", "FL#", "Requester", "Developer", "Yarn Detail", "Cons.", "판정", "M/P", "Cutting", "메모"].map((head) => <th key={head} className="px-2 py-2">{head}</th>)}</tr></thead><tbody>{visibleItems.map((item, index) => {
@@ -260,8 +230,24 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
         </tr>})}</tbody></table></div>
     </section>}
 
-    <Dialog open={createOpen} onOpenChange={setCreateOpen}><DialogContent><DialogHeader><DialogTitle>새 폐기 라운드</DialogTitle></DialogHeader><DialogBody className="space-y-3"><Input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="제목" /><Input type="date" value={draft.requestedAt} onChange={(event) => setDraft({ ...draft, requestedAt: event.target.value })} /><div className="grid grid-cols-2 gap-2"><Input type="number" min="1" max="7999" value={draft.from} onChange={(event) => setDraft({ ...draft, from: event.target.value })} placeholder="범위 시작" /><Input type="number" min="1" max="7999" value={draft.to} onChange={(event) => setDraft({ ...draft, to: event.target.value })} placeholder="범위 끝" /></div><textarea className="min-h-20 w-full rounded-md border bg-transparent p-2 text-sm" value={draft.note} onChange={(event) => setDraft({ ...draft, note: event.target.value })} placeholder="메모" /><p className="text-xs text-[var(--muted-foreground)]">후보 {preview.length}건, 자동 제외 {previewExcluded.length}건(FL 미기입 {previewExcluded.filter((item) => item.excluded === "FL 미기입").length}, FL 중복 {previewExcluded.filter((item) => item.excluded === "FL 중복").length}, 오더·베스트 원단 {previewExcluded.filter((item) => item.excluded === "오더 원단" || item.excluded === "베스트 원단").length}){perfIndex ? "" : ". RDDA 데이터가 없어 성과 제외는 적용되지 않았습니다"}</p></DialogBody><DialogFooter><Button variant="outline" onClick={() => setCreateOpen(false)}>취소</Button><Button disabled={!preview.length || !draft.title.trim() || !draft.requestedAt} onClick={createRound}>만들기</Button></DialogFooter></DialogContent></Dialog>
-    <Dialog open={markOpen} onOpenChange={setMarkOpen}><DialogContent><DialogHeader><DialogTitle>목록 붙여넣기로 표시</DialogTitle></DialogHeader><DialogBody className="space-y-3"><select className="h-9 w-full rounded-md border bg-[var(--background)] px-2 text-sm" value={markTarget} onChange={(event) => setMarkTarget(event.target.value as DisposalMarkTarget)}>{markTargets.map((target) => <option key={target}>{target}</option>)}</select><textarea className="min-h-48 w-full rounded-md border bg-transparent p-2 text-sm" value={markText} onChange={(event) => setMarkText(event.target.value)} placeholder="R&D No. 또는 FL#를 붙여넣으세요." />{markResult ? <p className="text-xs">{markResult}</p> : null}</DialogBody><DialogFooter><Button variant="outline" onClick={() => setMarkOpen(false)}>닫기</Button><Button disabled={!editable || !markText.trim()} onClick={() => { if (!selected) return; const result = applyListMarks(selected, markText, markTarget); replaceRound({ ...result.round, history: [...selected.history, disposalEvent(actor, "update", { target: "목록 표시", to: `${markTarget} ${result.matched}건` })] }); setMarkResult(`${result.matched}건 표시, 못 찾은 값 ${result.unmatched.length}개${result.unmatched.length ? `: ${result.unmatched.slice(0, 10).join(", ")}` : ""}`) }}>표시하기</Button></DialogFooter></DialogContent></Dialog>
+    <Dialog open={createOpen} onOpenChange={setCreateOpen}><DialogContent><DialogHeader><DialogTitle>새 폐기 라운드</DialogTitle></DialogHeader><DialogBody className="space-y-3">
+      <Input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="제목" />
+      <Input type="date" value={draft.requestedAt} onChange={(event) => setDraft({ ...draft, requestedAt: event.target.value })} />
+      <div className="flex gap-2">
+        <Button size="sm" variant={draft.mode === "range" ? "default" : "outline"} onClick={() => setDraft({ ...draft, mode: "range" })}>범위로 고르기</Button>
+        <Button size="sm" variant={draft.mode === "list" ? "default" : "outline"} onClick={() => setDraft({ ...draft, mode: "list" })}>직접 입력</Button>
+      </div>
+      {draft.mode === "range" ? <div className="grid grid-cols-2 gap-2"><Input type="number" min="1" max="7999" value={draft.from} onChange={(event) => setDraft({ ...draft, from: event.target.value })} placeholder="범위 시작" /><Input type="number" min="1" max="7999" value={draft.to} onChange={(event) => setDraft({ ...draft, to: event.target.value })} placeholder="범위 끝" /></div>
+        : <textarea className="min-h-32 w-full rounded-md border bg-transparent p-2 text-sm" value={draft.picks} onChange={(event) => setDraft({ ...draft, picks: event.target.value })} placeholder="R&D No.(예: 4312) 또는 FL No.(예: FL25-0412)를 줄바꿈이나 쉼표로 구분해 넣으세요." />}
+      <textarea className="min-h-20 w-full rounded-md border bg-transparent p-2 text-sm" value={draft.note} onChange={(event) => setDraft({ ...draft, note: event.target.value })} placeholder="메모" />
+      <p className="text-xs text-[var(--muted-foreground)]">후보 {preview.length}건, 자동 제외 {previewExcluded.length}건(FL 미기입 {previewExcluded.filter((item) => item.excluded === "FL 미기입").length}, FL 중복 {previewExcluded.filter((item) => item.excluded === "FL 중복").length}, 오더·베스트 원단 {previewExcluded.filter((item) => item.excluded === "오더 원단" || item.excluded === "베스트 원단").length}){perfIndex ? "" : ". RDDA 데이터가 없어 성과 제외는 적용되지 않았습니다"}</p>
+      {draft.mode === "list" && listResult?.unmatched.length ? <p className="text-xs text-[var(--warning)]">창고보관에서 못 찾은 값 {listResult.unmatched.length}개: {listResult.unmatched.slice(0, 20).join(", ")}{listResult.unmatched.length > 20 ? " …" : ""}</p> : null}
+    </DialogBody><DialogFooter><Button variant="outline" onClick={() => setCreateOpen(false)}>취소</Button><Button disabled={!preview.length || !draft.title.trim() || !draft.requestedAt} onClick={createRound}>만들기</Button></DialogFooter></DialogContent></Dialog>
+    <DisposalSendMailDialog open={sendOpen} onOpenChange={setSendOpen} round={selected ?? null} defaultRequester={actor.name || actor.email} onSent={() => {
+      if (!selected || selected.status !== "검토") return
+      const summaryNow = disposalSummary(selected)
+      replaceRound({ ...selected, status: "창고 전달", sentAt: new Date().toISOString(), sentBy: actor.email, history: [...selected.history, disposalEvent(actor, "send", { to: `폐기 ${summaryNow.finalDispose} / 보관 ${summaryNow.keeping}` })] })
+    }} />
     <Dialog open={completeOpen} onOpenChange={(open) => { if (!completing) setCompleteOpen(open) }}><DialogContent><DialogHeader><DialogTitle>최종 확정 · 이력 이동</DialogTitle></DialogHeader><DialogBody className="space-y-3">
       <p className="text-sm">폐기가 확정된 원단을 창고 보관에서 <strong>이력</strong>으로 옮깁니다. 되돌리려면 이력 탭에서 건별로 창고 보관으로 되돌려야 합니다.</p>
       <div className="rounded-md border border-[var(--border)] p-3 text-sm">
