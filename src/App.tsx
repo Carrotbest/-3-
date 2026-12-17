@@ -22,11 +22,11 @@ import { loadLedgerArchive } from "@/data/ledger-archive"
 import { initNavSeen, markNavSeen } from "@/data/nav-badges"
 import { canAccessScreenPath } from "@/data/screen-permissions"
 import { cn } from "@/lib/utils"
-import { Home } from "@/routes/Home"
 import { PlaceholderPage } from "@/routes/PlaceholderPage"
 import { ensureTsSeed, migrateLocalTsIntoSync, normalizeLoadedRecords, repairTsData, setAppState, useAppStore } from "@/store/useAppStore"
 import { routeDefinitions } from "@/routes/route-config"
 
+const Home = lazy(() => import("@/routes/Home").then((module) => ({ default: module.Home })))
 const Development = lazy(() => import("@/routes/Development").then((module) => ({ default: module.Development })))
 const Rdda = lazy(() => import("@/routes/Rdda").then((module) => ({ default: module.Rdda })))
 const TS = lazy(() => import("@/routes/TS").then((module) => ({ default: module.TS })))

@@ -34,9 +34,11 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          recharts: ["recharts"],
-          firebase: ["firebase/app", "firebase/auth", "firebase/firestore"],
+        manualChunks(id: string) {
+          if (!id.includes("node_modules")) return
+          if (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|clsx|tailwind-merge|class-variance-authority)\//.test(id)) return "react"
+          if (/node_modules\/(recharts|recharts-scale|react-smooth|victory-vendor|d3-[^/]+|internmap|decimal\.js-light|fast-equals|eventemitter3)\//.test(id)) return "recharts"
+          if (/node_modules\/(firebase|@firebase)\//.test(id)) return "firebase"
         },
       },
     },

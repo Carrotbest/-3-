@@ -2134,7 +2134,10 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
    * 작은 하네스(1,200행, 동시 갱신 없음)에서는 재현되지 않는다. 그것으로 안전하다고 판단하지 마라.
    */
   const rowHeightsRef = useRef(rowHeights)
+  const columnResizingRef = useRef(false)
+  const [measureTick, setMeasureTick] = useState(0)
   useLayoutEffect(() => {
+    if (columnResizingRef.current) return
     const table = theadRef.current?.closest("table")
     if (!table) return
     const measured: [string, number][] = []
@@ -2147,7 +2150,7 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     if (!next) return
     rowHeightsRef.current = next
     setRowHeights(next)
-  }, [rowWin, colWidths, displayedColumns.length, rowKeys])
+  }, [rowWin, colWidths, displayedColumns.length, rowKeys, measureTick])
 
   // 목록에서 빠진 행의 캐시를 버린다. 담당 탭과 필터로 행이 계속 들고 나는 화면이다.
   // 여기도 같은 이유로 바뀐 것이 있을 때만 상태를 건드린다.
@@ -2228,8 +2231,11 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       window.removeEventListener("mouseup", cleanup)
       document.body.style.userSelect = previousUserSelect
       saveColumnWidths(nextWidths)
+      columnResizingRef.current = false
+      setMeasureTick((current) => current + 1)
       if (resizeCleanupRef.current === cleanup) resizeCleanupRef.current = null
     }
+    columnResizingRef.current = true
     document.body.style.userSelect = "none"
     window.addEventListener("mousemove", onMouseMove)
     window.addEventListener("mouseup", cleanup)
@@ -2259,8 +2265,11 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       window.removeEventListener("mouseup", cleanup)
       document.body.style.userSelect = previousUserSelect
       saveColumnWidths(nextWidths)
+      columnResizingRef.current = false
+      setMeasureTick((current) => current + 1)
       if (resizeCleanupRef.current === cleanup) resizeCleanupRef.current = null
     }
+    columnResizingRef.current = true
     document.body.style.userSelect = "none"
     window.addEventListener("mousemove", onMouseMove)
     window.addEventListener("mouseup", cleanup)
@@ -2395,6 +2404,8 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
         const top = Math.max(0, Math.min(filtered.length - height, row - moveDrag.grabRow))
         const left = moveDrag.wholeRows ? 0 : Math.max(0, Math.min(displayedColumns.length - width, (col as number) - moveDrag.grabCol))
         const next = { top, bottom: top + height - 1, left, right: left + width - 1 }
+        const previous = movePreviewRef.current
+        if (previous && previous.top === next.top && previous.bottom === next.bottom && previous.left === next.left && previous.right === next.right) return
         movePreviewRef.current = next
         setMovePreview(next)
       }
@@ -2412,6 +2423,8 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
       const down = Math.max(0, row - source.bottom)
       const right = Math.max(0, col - source.right)
       const next = !down && !right ? source : down >= right ? { ...source, bottom: row } : { ...source, right: col }
+      const previous = fillPreviewRef.current
+      if (previous && previous.top === next.top && previous.bottom === next.bottom && previous.left === next.left && previous.right === next.right) return
       fillPreviewRef.current = next
       setFillPreview(next)
       return
@@ -2668,9 +2681,14 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
   const selectWholeRow = (rowId: string, extend = false) => {
     const first = displayedColumns[0], last = displayedColumns[displayedColumns.length - 1]
     if (!first || !last) return
-    setRange((current) => extend && current
-      ? { anchor: { row: current.anchor.row, col: first.id }, focus: { row: rowId, col: last.id } }
-      : { anchor: { row: rowId, col: first.id }, focus: { row: rowId, col: last.id } })
+    setRange((current) => {
+      const next = extend && current
+        ? { anchor: { row: current.anchor.row, col: first.id }, focus: { row: rowId, col: last.id } }
+        : { anchor: { row: rowId, col: first.id }, focus: { row: rowId, col: last.id } }
+      if (current && current.anchor.row === next.anchor.row && current.anchor.col === next.anchor.col
+        && current.focus.row === next.focus.row && current.focus.col === next.focus.col) return current
+      return next
+    })
   }
 
   /** Ctrl+Space. `selectWholeRow` 의 짝이고 보이는 행 전체를 잡는다(R457). */
@@ -2709,7 +2727,10 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
     setRangeState({ anchor: { row, col }, focus: { row, col } })
   }
   // 넓히기는 추가 영역을 유지한다(setRange가 아니라 setRangeState).
-  const extendTo = (row: string, col: string) => setRangeState((current) => current ? { anchor: current.anchor, focus: { row, col } } : { anchor: { row, col }, focus: { row, col } })
+  const extendTo = (row: string, col: string) => setRangeState((current) => {
+    if (current && current.focus.row === row && current.focus.col === col) return current
+    return current ? { anchor: current.anchor, focus: { row, col } } : { anchor: { row, col }, focus: { row, col } }
+  })
 
   const scrollCellIntoView = (cellRef: CellRef) => {
     /**
