@@ -14,8 +14,8 @@ import { currentUserIsOwner } from "@/data/auth"
  * R513에서 연동 탭을 지웠다(2026-12-16 박향근 지시). 그 안에는 Teams 웹훅 주소 입력칸 하나뿐이었다.
  * **창고 Teams 알림은 그대로 돈다.** `notifyTeams`가 `state/teamsWebhook`을 직접 읽고
  * 창고 입고·출고·출고 취소 다섯 자리에서 살아 있다. 저장된 주소도 지우지 않았다.
- * 다만 **앱 안에서 그 주소를 바꾸거나 끌 길이 없어졌다.** 다시 필요하면
- * `saveTeamsWebhook`이 그대로 있으니 입력칸만 어딘가에 붙이면 된다.
+ * 다만 **앱 안에서 그 주소를 바꾸거나 끌 길이 없어졌다.** R514에서 쓰는 함수까지 지웠으므로
+ * 주소를 바꾸려면 Firestore에서 직접 고친다. 다시 앱에서 바꾸려면 쓰기 함수부터 새로 만든다.
  */
 export function Setting() {
   const isOwner = currentUserIsOwner()

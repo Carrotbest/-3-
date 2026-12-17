@@ -1,7 +1,7 @@
-import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore"
+import { doc, getDoc } from "firebase/firestore"
 
 import type { FabricLedgerItem } from "./fabric-ledger"
-import { auth, db } from "./firebase"
+import { db } from "./firebase"
 import { storageNoSummary } from "./mail-draft"
 import { stockYds, type OutboundRequestLine, type OutboundRequestMeta } from "./outbound-request-mail"
 
@@ -10,6 +10,11 @@ import { stockYds, type OutboundRequestLine, type OutboundRequestMeta } from "./
  *
  * 문서는 `state/teamsWebhook` 하나다. 동기화 구독은 `CACHE_KEYS`에 없는 문서를 건너뛰므로
  * 화면 데이터와 섞이지 않는다.
+ *
+ * **이 파일은 읽기만 한다**(R514, 2026-12-16 박향근 지시). R513이 SETTING 연동 탭을 걷으면서
+ * 쓰는 함수(`saveTeamsWebhook`)를 부르는 데가 없어졌고, 죽은 채로 두지 말라고 하여 지웠다.
+ * 주소를 바꾸거나 끄려면 Firestore에서 직접 고친다. 앱 안에 그 길은 없다.
+ * 알림은 그대로 돈다. `notifyTeams` 호출처가 창고에 다섯이다.
  */
 const WEBHOOK_DOC = ["state", "teamsWebhook"] as const
 
@@ -84,17 +89,6 @@ const buildCard = ({ title, color, description, facts, lines, closing }: CardOpt
 export async function loadTeamsWebhook(): Promise<string> {
   const snap = await getDoc(doc(db, ...WEBHOOK_DOC))
   return snap.exists() ? String(snap.data().url ?? "").trim() : ""
-}
-
-/** R513에서 SETTING 연동 탭을 지워 지금은 부르는 데가 없다. 주소를 쓰는 유일한 함수라 남긴다. */
-export async function saveTeamsWebhook(url: string): Promise<string> {
-  const savedUrl = url.trim().startsWith("https://") ? url.trim() : ""
-  await setDoc(doc(db, ...WEBHOOK_DOC), {
-    url: savedUrl,
-    updatedAt: serverTimestamp(),
-    updatedBy: auth.currentUser?.email ?? "",
-  }, { merge: true })
-  return savedUrl
 }
 
 export async function notifyTeams(card: unknown): Promise<"sent" | "skipped"> {
