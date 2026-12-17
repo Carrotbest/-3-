@@ -481,11 +481,30 @@ function ledgerOf(state: FabricState): FabricLedgerItem[] {
   return items
 }
 
+let guardLedgerCache: { inputs: readonly unknown[]; items: FabricLedgerItem[] } | null = null
+
+/**
+ * 저장 직전 창고 검사 전용 장부(R516). 표시용 fields와 정렬을 건너뛴다.
+ * 셀을 하나 고칠 때마다 도는 길이라 1만 건짜리 표시용 계산을 할 여유가 없다.
+ *
+ * **여기서 나온 항목을 화면이나 내보내기로 넘기지 마라.** `fields` 가 빈 객체다.
+ * 쓰는 곳은 지문(`warehouseFingerprint`)과 R&D No. 수집 둘뿐이고 둘 다 `fields` 를 읽지 않는다.
+ * 폐기 라운드 확정(`applyDisposalRoundCompletion`)은 `item.fields.yarnDetail` 을 쓰므로
+ * `ledgerOf` 를 그대로 둔다. 거기를 이 함수로 바꾸면 원사 정보가 빈칸으로 저장된다.
+ */
+function guardLedgerOf(state: FabricState): FabricLedgerItem[] {
+  const inputs = [state.records, state.completed, state.fabricOverrides, state.fabricEvents]
+  if (guardLedgerCache && guardLedgerCache.inputs.every((value, index) => value === inputs[index])) return guardLedgerCache.items
+  const items = buildFabricLedger(state.records, state.completed, state.fabricOverrides, state.fabricEvents, { omitPresentation: true })
+  guardLedgerCache = { inputs, items }
+  return items
+}
+
 /** 처리 대상 원단(key)의 처리 전후 R&D No.. 창고 처리가 바꿔도 되는 번호다. */
 function storageNumbersOf(states: readonly FabricState[], keys: Iterable<string>, extra: Iterable<string | undefined> = []): Set<string> {
   const wanted = new Set(keys)
   const numbers = new Set<string>()
-  states.forEach((state) => ledgerOf(state).forEach((item) => {
+  states.forEach((state) => guardLedgerOf(state).forEach((item) => {
     if (wanted.has(item.key) && item.storageNo.trim()) numbers.add(item.storageNo.trim())
   }))
   for (const value of extra) if (value?.trim()) numbers.add(value.trim())
@@ -502,7 +521,7 @@ function blockedByWarehouseDrift(
   action: string,
   options: { allowed?: ReadonlySet<string>; hint?: string; silent?: boolean } = {},
 ): boolean {
-  const drift = warehouseDrift(warehouseFingerprint(ledgerOf(before)), warehouseFingerprint(ledgerOf(after)), options.allowed)
+  const drift = warehouseDrift(warehouseFingerprint(guardLedgerOf(before)), warehouseFingerprint(guardLedgerOf(after)), options.allowed)
   if (!hasWarehouseDrift(drift)) return false
   console.warn("[warehouse-guard]", action, drift)
   if (options.silent) return true

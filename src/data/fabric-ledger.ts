@@ -168,6 +168,8 @@ const CORE_FIELD_IDS = new Set<string>([
 const numberText = (value: number | null | undefined): string =>
   typeof value === "number" && Number.isFinite(value) ? String(value) : ""
 
+const EMPTY_FIELDS: Record<string, string> = Object.freeze({})
+
 /** DD tech와 대장 원문에서 실무 값을 모은다. DD가 있으면 DD가 먼저다. */
 function deriveFields(item: FabricLedgerItem): Record<string, string> {
   const tech = item.record?.tech
@@ -507,7 +509,7 @@ export function buildFabricLedger(
   overrides: readonly FabricLedgerOverride[],
   fabricEvents: readonly FabricLedgerEvent[] = [],
   /** 목록에서 숨긴(REMOVED) 항목까지 돌려준다. 숨김 기록을 정리하거나 되살릴 때만 쓴다. */
-  options: { includeRemoved?: boolean } = {},
+  options: { includeRemoved?: boolean; omitPresentation?: boolean } = {},
 ): FabricLedgerItem[] {
   const items = new Map<string, FabricLedgerItem>()
   const identityIndex = new Map<string, string>()
@@ -725,7 +727,7 @@ export function buildFabricLedger(
     outboundMap.set(itemKey, current)
   })
 
-  return [...items.values()].map((item) => {
+  const visibleItems = [...items.values()].map((item) => {
     const override = overrideMap.get(item.key)
     const yds = validYds(override?.yds)
     const outbound = (outboundMap.get(item.key) ?? []).sort((left, right) => right.date.localeCompare(left.date))
@@ -757,8 +759,11 @@ export function buildFabricLedger(
     // 저장값은 건드리지 않는다. 원장이 내는 값만 0이다. 복구하면 상태가 바뀌므로 잔량이 저절로 돌아온다.
     const shownBalance = patched.status === "EXHAUSTED" && balance !== null ? 0 : balance
     const stocked = { ...patched, yds, outbound, outboundTotal, balance: shownBalance, intakeAt, intakeByEmail: intakeByMap.get(item.key) ?? "", confirmedAt, lastMovedAt, lastOutbound }
+    if (options.omitPresentation) return { ...stocked, fields: EMPTY_FIELDS }
     return { ...stocked, fields: { ...deriveFields(stocked), ...(override?.fields ?? {}) } }
-  }).filter((item) => options.includeRemoved || item.status !== "REMOVED").sort((left, right) => {
+  }).filter((item) => options.includeRemoved || item.status !== "REMOVED")
+  if (options.omitPresentation) return visibleItems
+  return visibleItems.sort((left, right) => {
     const statusComparison = statusRank[left.status] - statusRank[right.status]
     if (statusComparison) return statusComparison
 
