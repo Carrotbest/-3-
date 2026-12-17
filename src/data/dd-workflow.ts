@@ -1,4 +1,4 @@
-import { isDateValue, toDate } from "./format"
+import { isDateValue, normalizeDateInput, toDate } from "./format"
 import type { DevRecord } from "./schema"
 
 export type DdProcess = "yarn" | "knitting" | "dyeing" | "finishing"
@@ -97,6 +97,69 @@ export function isGdRecord(record: DevRecord): boolean {
  */
 export function processDateOf(record: DevRecord, process: DdProcess): string {
   return String(record.tech?.processDates?.[process] ?? "").trim()
+}
+
+/** 순서를 어긴 공정 하나. 어느 앞 공정보다 빠른지 함께 들고 있다(R518). */
+export interface ProcessOrderConflict {
+  /** 이 칸의 날짜. 정규화한 `YYYY-MM-DD`. */
+  date: string
+  /** 이 공정보다 빨라서 문제다. */
+  blockedBy: DdProcess
+  /** 그 앞 공정의 날짜. 정규화한 `YYYY-MM-DD`. */
+  earliest: string
+}
+
+const PROCESS_LABELS: Record<DdProcess, string> = {
+  yarn: "원사", knitting: "편직", dyeing: "염색", finishing: "가공",
+}
+export const ddProcessLabel = (process: DdProcess): string => PROCESS_LABELS[process]
+
+/**
+ * 공정 완료일을 견줄 수 있는 모양으로 바꾼다.
+ * **원본을 그대로 비교하지 마라.** 저장된 값이 `2026/12/17`, `12-17`, `1217` 일 수 있다.
+ * `isDateValue` 도 정규화한 뒤에 형식을 본다. 정규화를 건너뛰면 `12-17` 이 `2026-...` 보다
+ * 크다고 나와 멀쩡한 행이 빨개진다.
+ */
+const comparableDate = (record: DevRecord, process: DdProcess): string => {
+  const raw = processDateOf(record, process)
+  if (!raw) return ""
+  const value = normalizeDateInput(raw)
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : ""
+}
+
+// 레코드는 고칠 때마다 새 객체다. 참조로 캐시하면 저절로 비워진다.
+const orderConflictCache = new WeakMap<DevRecord, ReadonlyMap<DdProcess, ProcessOrderConflict>>()
+
+/**
+ * 공정 순서를 어긴 칸을 찾는다(R518). 원사, 편직, 염색, 가공 순서다.
+ *
+ * 앞 공정 **전부** 중 가장 늦은 날짜와 견준다. 바로 앞 공정만 보면
+ * 원사 12-31, 편직 12-01, 염색 12-02 에서 염색이 통과한다. 원사가 안 들어온
+ * 날에 염색이 끝날 수는 없다.
+ *
+ * **같은 날은 어김이 아니다.** 당일에 넘기는 일이 흔하다. 더 빠른 것만 잡는다.
+ * 빈 칸은 건너뛴다. 아직 안 끝난 공정이지 틀린 값이 아니다.
+ * 날짜 형식이 아닌 값도 건너뛴다. 그것은 `ddWarnings` 의 `dateFormat` 이 맡는다.
+ *
+ * **어긴 칸은 기준(`latest`)을 갱신하지 않는다.** 틀린 값을 기준으로 삼으면
+ * 뒤 공정이 줄줄이 딸려 어긋난 것으로 잡힌다.
+ */
+export function processOrderConflicts(record: DevRecord): ReadonlyMap<DdProcess, ProcessOrderConflict> {
+  const cached = orderConflictCache.get(record)
+  if (cached) return cached
+  const conflicts = new Map<DdProcess, ProcessOrderConflict>()
+  let latest: { process: DdProcess; date: string } | null = null
+  for (const process of DD_PROCESSES) {
+    const value = comparableDate(record, process)
+    if (!value) continue
+    if (latest && value < latest.date) {
+      conflicts.set(process, { date: value, blockedBy: latest.process, earliest: latest.date })
+    } else {
+      latest = { process, date: value }
+    }
+  }
+  orderConflictCache.set(record, conflicts)
+  return conflicts
 }
 
 /**

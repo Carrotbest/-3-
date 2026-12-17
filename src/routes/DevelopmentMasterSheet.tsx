@@ -23,7 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { backupFileName, buildExcelBackup } from "@/data/backup-export"
 import { currentUserCanEditKey, useAuthStore } from "@/data/auth"
 import { FABRIC_STATUS_META, buildFabricLedger, storageNoLabel, type FabricLedgerItem } from "@/data/fabric-ledger"
-import { createBlankDevRecord, DD_CATEGORY_OPTIONS, DD_COMPANY_OPTIONS, DD_DYEING_OPTIONS, DD_PASS_FAIL_OPTIONS, DD_PROCESSES, DD_SEASON_OPTIONS, DD_STATUS_OPTIONS, ddCategoryTextClass, ddStatusStyle, ddWarnings, developmentNoOf, isCompletedFlNo, isGdRecord, isStoppedRecord, processDateOf, stoppedStatusLabel, type DdProcess } from "@/data/dd-workflow"
+import { createBlankDevRecord, DD_CATEGORY_OPTIONS, DD_COMPANY_OPTIONS, DD_DYEING_OPTIONS, DD_PASS_FAIL_OPTIONS, DD_PROCESSES, DD_SEASON_OPTIONS, DD_STATUS_OPTIONS, ddCategoryTextClass, ddProcessLabel, ddStatusStyle, ddWarnings, developmentNoOf, isCompletedFlNo, isGdRecord, isStoppedRecord, processDateOf, processOrderConflicts, stoppedStatusLabel, type DdProcess, type ProcessOrderConflict } from "@/data/dd-workflow"
 import { buildDdWorkbook, ddExportFileName, downloadBlob, type DdExportSheet } from "@/data/dd-export"
 import { countLegacyFields, stripLegacyFields } from "@/data/dd-legacy-cleanup"
 import { optionSequenceText, styleTimeline } from "@/data/derive"
@@ -242,8 +242,29 @@ const receiptDateRender = (value: (record: DevRecord) => CellValue): NonNullable
 }
 
 /** 공정 일정 칸. 목표/완료 구분 없이 저장된 날짜 하나만 보여 준다(R492). 사람이 넣는 값이다. */
-const scheduleCellRender = (process: DdProcess): NonNullable<MasterColumn["render"]> => (record) =>
-  <>{dateText(processDateOf(record, process))}</>
+/**
+ * 순서를 어긴 공정 완료일 칸의 우측 상단 표시(R518). 칸이 좁아 글자 대신 삼각형이다.
+ * 자세한 내용은 `title` 로 띄운다.
+ */
+const ScheduleOrderMark = ({ conflict }: { conflict: ProcessOrderConflict }) => (
+  <span
+    aria-label={`${ddProcessLabel(conflict.blockedBy)} 완료일 ${conflict.earliest} 보다 빠릅니다`}
+    title={`${ddProcessLabel(conflict.blockedBy)} 완료일(${conflict.earliest})보다 빠릅니다.\n공정 순서는 원사, 편직, 염색, 가공입니다.`}
+    className="absolute -right-0.5 top-0 size-0 border-l-[7px] border-t-[7px] border-l-transparent border-t-[var(--destructive)]"
+  />
+)
+
+const scheduleCellRender = (process: DdProcess): NonNullable<MasterColumn["render"]> => (record) => {
+  const conflict = processOrderConflicts(record).get(process)
+  // 어김이 없는 칸이 대다수다. 그 길은 예전과 똑같은 것을 돌려준다.
+  if (!conflict) return <>{dateText(processDateOf(record, process))}</>
+  return (
+    <span className="relative block min-w-0">
+      <span className="block truncate font-semibold text-[var(--destructive)]">{dateText(processDateOf(record, process))}</span>
+      <ScheduleOrderMark conflict={conflict} />
+    </span>
+  )
+}
 
 /**
  * 스크롤바 위에서 누른 mousedown 인지 본다(R318).
@@ -455,10 +476,71 @@ const GROUPS: MasterGroup[] = [
 const DEFAULT_OPEN: Record<GroupKey, boolean> = { request: true, original: false, detail: true, schedule: false, gdProcess: false, result: true, data: false, history: false, ledger: false, cost: false }
 const FINISHING_COLUMN_IDS = new Set(["finishingA", "finishingB", "finishingC", "finishingD", "remark"])
 const COMPANY_COLOR_COLUMN_IDS = new Set(["co", "yarnMill", "knittingMill", "dyeingMill", "finishingMill"])
-/** 공정 SCHEDULE 완료일 열. 오늘보다 이전이면 지나간 공정으로 보고 셀을 회색으로 덮는다. */
-const SCHEDULE_DATE_COLUMN_IDS = new Set(["yarnStatus", "knittingStatus", "dyeingStatus", "finishingStatus"])
+/** 공정 SCHEDULE 완료일 열과 그 공정. 회색 덮기와 순서 검사(R518) 둘 다 이 표로 돈다. */
+const SCHEDULE_PROCESS_BY_COLUMN: Record<string, DdProcess | undefined> = {
+  yarnStatus: "yarn", knittingStatus: "knitting", dyeingStatus: "dyeing", finishingStatus: "finishing",
+}
 /** 회색 농도 50%. 30행 DIMMED_ROW_BG(24%)보다 진하다. 글자는 그대로 두고 배경만 덮는다. */
 const PAST_SCHEDULE_BG = "color-mix(in srgb, var(--muted-foreground) 50%, var(--card))"
+/** 순서를 어긴 공정 완료일(R518). 회색보다 먼저다. 지나간 날짜라도 빨강으로 보여야 고친다. */
+const ORDER_BREAK_BG = "color-mix(in srgb, var(--destructive) 20%, var(--card))"
+
+/**
+ * GD 공정 날짜 열 여덟. 왼쪽에서 오른쪽으로 공정이 흐른다(R519).
+ * `GD_PROCESS_FIELDS` 의 `lastStep` 과 `route` 는 날짜가 아니라 여기 없다.
+ */
+const GD_STAGE_BY_COLUMN: Record<string, number | undefined> = {
+  gdArrangement: 0, gdPreSetting: 1, gdPDyeing: 2, gdCDyeing: 3,
+  gdNetDry: 4, gdTenter: 5, gdTumble: 6, gdInspection: 7,
+}
+const GD_STAGE_FIELDS = ["arrangement", "preSetting", "pDyeing", "cDyeing", "netDry", "tenter", "tumble", "inspection"] as const
+
+/** 지나온 구간. 날짜가 있는 첫 칸과 마지막 칸이다. */
+interface GdSpan { first: number; last: number }
+// 레코드는 고칠 때마다 새 객체다. 참조로 캐시하면 저절로 비워진다.
+const gdSpanCache = new WeakMap<DevRecord, GdSpan | null>()
+
+/**
+ * GD 공정에서 지나온 구간을 찾는다(R519).
+ *
+ * **가운데 빈 칸도 구간 안이다.** 그 오른쪽에 날짜가 있으면 그 공정을 거쳤든 안 거쳤든
+ * 다음으로 넘어간 것이다. 텀블을 안 거치는 원단이 43% 라 빈 칸이 흔하다(`route` 주석).
+ * 빈 칸에서 띠를 끊으면 대다수 행이 토막 난다.
+ */
+const gdSpanOf = (record: DevRecord): GdSpan | null => {
+  const cached = gdSpanCache.get(record)
+  if (cached !== undefined) return cached
+  let first = -1
+  let last = -1
+  GD_STAGE_FIELDS.forEach((field, index) => {
+    if (!String(record.tech?.gdProcess?.[field] ?? "").trim()) return
+    if (first < 0) first = index
+    last = index
+  })
+  const span = first < 0 ? null : { first, last }
+  gdSpanCache.set(record, span)
+  return span
+}
+
+/**
+ * 띠 색. 그룹 머리와 같은 `--chart-3` 을 카드 배경에 섞는다.
+ * **고정 색을 쓰지 마라.** 다크 모드에서 둘 다 뒤집혀야 띠가 따라온다.
+ */
+const GD_SPAN_MIN = 7
+const GD_SPAN_MAX = 30
+const gdSpanMix = (ratio: number): string =>
+  `color-mix(in srgb, var(--chart-3) ${(GD_SPAN_MIN + (GD_SPAN_MAX - GD_SPAN_MIN) * ratio).toFixed(1)}%, var(--card))`
+
+/**
+ * 칸 하나가 맡을 그라데이션 조각(R519).
+ * CSS 그라데이션은 칸을 넘지 못한다. 띠 전체를 먼저 정하고 칸마다 제 몫만 칠한다.
+ * 앞 칸이 끝나는 색과 뒤 칸이 시작하는 색이 같아 이어 붙으면 이음매가 안 보인다.
+ */
+const gdSpanStyle = (stage: number, span: GdSpan): { backgroundImage: string } => {
+  const width = span.last - span.first + 1
+  const offset = stage - span.first
+  return { backgroundImage: `linear-gradient(90deg, ${gdSpanMix(offset / width)}, ${gdSpanMix((offset + 1) / width)})` }
+}
 /**
  * 자정 기준 일 단위 값. `toDate`는 값이 이미 Date면 원본을 그대로 돌려주므로
  * `setHours`로 비교하면 레코드의 날짜를 자정으로 덮어쓴다. 복사본으로 계산한다.
@@ -1513,11 +1595,21 @@ const GridCell = memo(function GridCell({ record, column, rowId, width, ledger, 
     ? { backgroundColor: `color-mix(in srgb, ${/gd/i.test(companyValue) ? "#a78bfa" : "#6ee7b7"} 18%, var(--card))` }
     : null
   // 공정 완료일이 오늘보다 이전이면 지나간 공정이다. 남은 공정만 눈에 들어오게 회색으로 덮는다.
-  const scheduleDate = SCHEDULE_DATE_COLUMN_IDS.has(column.id) ? toDate(column.value(record, ledger)) : null
-  const pastScheduleStyle = scheduleDate && !sel.inRange && dayStamp(scheduleDate) < dayStamp(new Date())
-    ? { backgroundColor: PAST_SCHEDULE_BG }
+  // 순서를 어긴 칸은 회색을 건너뛰고 빨강으로 칠한다(R518). 지나간 공정이라도 고쳐야 할 값이다.
+  const scheduleProcess = SCHEDULE_PROCESS_BY_COLUMN[column.id]
+  const orderConflict = scheduleProcess ? processOrderConflicts(record).get(scheduleProcess) : undefined
+  const scheduleDate = scheduleProcess && !orderConflict ? toDate(column.value(record, ledger)) : null
+  const pastScheduleStyle = sel.inRange ? null
+    : orderConflict ? { backgroundColor: ORDER_BREAK_BG }
+    : scheduleDate && dayStamp(scheduleDate) < dayStamp(new Date()) ? { backgroundColor: PAST_SCHEDULE_BG }
     : null
-  const selectionStyle = { width, minWidth: width, ...(frozenLeft !== undefined ? { left: frozenLeft } : null), ...(frozenTop !== undefined ? { top: frozenTop } : null), ...edgeStyle, boxShadow: selectionShadow(sel), cursor: sel.moveEdge ? "move" : undefined, ...moveStyle, ...companyColorStyle, ...pastScheduleStyle, ...dimStyle }
+  // GD 공정은 지나온 구간을 하나의 연속된 띠로 칠한다(R519, 2026-12-17 박향근 지시).
+  const gdStage = GD_STAGE_BY_COLUMN[column.id]
+  const gdSpan = gdStage === undefined || sel.inRange ? null : gdSpanOf(record)
+  const gdSpanBg = gdSpan && gdStage !== undefined && gdStage >= gdSpan.first && gdStage <= gdSpan.last
+    ? gdSpanStyle(gdStage, gdSpan)
+    : null
+  const selectionStyle = { width, minWidth: width, ...(frozenLeft !== undefined ? { left: frozenLeft } : null), ...(frozenTop !== undefined ? { top: frozenTop } : null), ...edgeStyle, boxShadow: selectionShadow(sel), cursor: sel.moveEdge ? "move" : undefined, ...moveStyle, ...companyColorStyle, ...pastScheduleStyle, ...gdSpanBg, ...dimStyle }
   if (editEnabled && active && !fixed) {
     return <td data-col-id={column.id} onClick={(event) => { if (!event.shiftKey) onSelect() }} className={`relative ${frozen ? `sticky ${zClass} bg-[var(--card)] group-hover:bg-[var(--accent)]` : ""} h-8 border-b border-r border-[var(--border)] p-0 ${align} ${highlight} ${fillPreview ? "outline outline-1 outline-dashed outline-[var(--grid-selection)]" : ""}`} style={selectionStyle}><InlineEditor record={record} column={column} options={options} initial={editSeed} onCommit={onCommit} onCancel={onCancel} /><FillHandle visible={editEnabled && sel.handle} onMouseDown={onFillStart} onDoubleClick={onFillDoubleClick} /></td>
   }

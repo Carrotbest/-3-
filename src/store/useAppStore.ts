@@ -5,7 +5,7 @@ import { diffByKey, diffDevRecords, diffFabricEvents, diffRequestBoards, diffReq
 import { useAuthStore } from "@/data/auth"
 import { auth } from "@/data/firebase"
 import { mergeChemicalPortfolio, type ChemicalItem, type ChemicalPortfolio } from "../data/chemical"
-import { isCompletedFlNo, recalculateDevelopmentRecords } from "../data/dd-workflow"
+import { ddProcessLabel, isCompletedFlNo, processOrderConflicts, recalculateDevelopmentRecords } from "../data/dd-workflow"
 import { buildFabricLedger, canceledOutboundIds, fabricRecordIdIndex, fabricRecordIdOf, fabricRecordIdentity, hasWarehouseDrift, isFabricBalanceExhausted, warehouseDrift, warehouseFingerprint, type FabricLedgerItem } from "../data/fabric-ledger"
 import type { DisposalCompletionEntry } from "@/data/disposal-round"
 import { MEMBERS, materialIdOf, type AnalysisRequest, type CompletedSample, type DevRecord, type DisposalRound, type FabricAnalysisRow, type FabricLedgerAction, type FabricLedgerEvent, type FabricLedgerOverride, type FabricLedgerStatus, type MaterialDiagnostics, type MaterialItem, type RequestArchive, type RequestBoard, type RequestStyle, type StudyRecord } from "../data/schema"
@@ -468,6 +468,29 @@ function invalidFlEdits(before: readonly DevRecord[], after: readonly DevRecord[
   return values
 }
 
+/**
+ * 이번 수정으로 **새로 생긴** 공정 순서 어김만 돌려준다(R518).
+ *
+ * **원래 어긋나 있던 칸은 문제 삼지 않는다.** 그것까지 막으면 어긋난 행을 아예
+ * 고칠 수 없게 되어, 사용자가 어김을 바로잡을 길이 사라진다. `invalidFlEdits`(R290)가
+ * 같은 이유로 같은 모양을 쓴다.
+ */
+function newProcessOrderEdits(before: readonly DevRecord[], after: readonly DevRecord[]): string[] {
+  const previous = new Map(before.map((record) => [recordIdentity(record), processOrderConflicts(record)]))
+  const messages: string[] = []
+  after.forEach((record) => {
+    const had = previous.get(recordIdentity(record))
+    processOrderConflicts(record).forEach((conflict, process) => {
+      // 날짜가 그대로면 원래 있던 어김이다. 같은 행의 다른 칸을 고치는 것까지 막지 않는다.
+      // 날짜를 바꿨는데 여전히 어긋나면 막는다. 고치라고 띄우는 경고다.
+      if (had?.get(process)?.date === conflict.date) return
+      const style = String(record.styleNo ?? "").trim() || "(Style No. 없음)"
+      messages.push(`${style} ${ddProcessLabel(process)} ${conflict.date} (${ddProcessLabel(conflict.blockedBy)} ${conflict.earliest} 보다 빠름)`)
+    })
+  })
+  return messages
+}
+
 type FabricState = Pick<AppState, "records" | "completed" | "fabricOverrides" | "fabricEvents">
 
 let ledgerCache: { inputs: readonly unknown[]; items: FabricLedgerItem[] } | null = null
@@ -754,6 +777,12 @@ export async function saveDevelopmentRecord(record: DevRecord, previousIdentity?
     noticeBlocked("format", "DD 수정", [`FL#에 넣을 수 없는 값: ${[...new Set(invalidFl)].join(", ")}`], "FL#는 FL과 숫자 8자리만 넣을 수 있습니다. DROP은 Status 칸, 메모는 비고 칸에 적어 주세요.")
     return
   }
+  // 순서 검사는 창고 검사보다 앞에 둔다. 창고 쪽이 훨씬 비싸다(R516).
+  const badOrder = newProcessOrderEdits(current, next)
+  if (badOrder.length) {
+    noticeBlocked("format", "DD 수정", badOrder.slice(0, 5), "공정 순서는 원사, 편직, 염색, 가공입니다. 뒤 공정이 앞 공정보다 빠를 수 없습니다. 두 칸을 함께 바꾸시려면 뒤 공정 칸을 먼저 비우고 넣어 주세요.")
+    return
+  }
   if (blockedByWarehouseDrift(state, { ...state, records: next }, "DD 수정")) return
   setAppState({ records: next })
   scheduleRecordsSave()
@@ -855,6 +884,12 @@ export async function writeDevelopmentRecords(records: DevRecord[], recalculate 
   const invalidFl = recalculate ? invalidFlEdits(before, next) : []
   if (invalidFl.length) {
     noticeBlocked("format", "DD 수정", [`FL#에 넣을 수 없는 값: ${[...new Set(invalidFl)].join(", ")}`], "FL#는 FL과 숫자 8자리만 넣을 수 있습니다. DROP은 Status 칸, 메모는 비고 칸에 적어 주세요.")
+    return null
+  }
+  // 순서 검사는 창고 검사보다 앞에 둔다. 창고 쪽이 훨씬 비싸다(R516).
+  const badOrder = recalculate ? newProcessOrderEdits(before, next) : []
+  if (badOrder.length) {
+    noticeBlocked("format", "DD 붙여넣기", badOrder.slice(0, 5), "공정 순서는 원사, 편직, 염색, 가공입니다. 뒤 공정이 앞 공정보다 빠를 수 없습니다. 두 칸을 함께 바꾸시려면 뒤 공정 칸을 먼저 비우고 넣어 주세요.")
     return null
   }
   if (blockedByWarehouseDrift(state, { ...state, records: next }, "DD 붙여넣기")) return null
