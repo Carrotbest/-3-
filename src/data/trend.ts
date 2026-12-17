@@ -127,11 +127,20 @@ export const CATEGORY_COLOR: Record<TrendCategory, string> = {
   ETC: "var(--muted-foreground)",
 }
 
+/** 같은 파일을 탭 옮길 때마다 다시 받지 않는다(R517). 수집기가 매일 갱신하므로 5분만 들고 있는다. */
+const JSON_TTL_MS = 5 * 60 * 1000
+const jsonCache = new Map<string, { at: number; value: unknown }>()
+
 async function readJson<T>(name: string): Promise<T | null> {
+  const hit = jsonCache.get(name)
+  if (hit && Date.now() - hit.at < JSON_TTL_MS) return hit.value as T
   try {
     const res = await fetch(`${import.meta.env.BASE_URL}data/trend/${name}`, { cache: "no-cache" })
     if (!res.ok) return null
-    return (await res.json()) as T
+    const value = (await res.json()) as T
+    // 실패(null)는 담지 않는다. 오프라인이 5분 동안 굳는다.
+    jsonCache.set(name, { at: Date.now(), value })
+    return value
   } catch {
     // 수집이 한 번도 돌지 않았거나 오프라인이면 화면은 안내 문구만 띄운다.
     return null

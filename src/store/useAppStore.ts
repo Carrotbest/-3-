@@ -640,7 +640,18 @@ export async function flushDevelopmentRecords(): Promise<void> {
 
 if (typeof window !== "undefined") {
   // 탭을 닫거나 숨길 때 남은 편집을 흘려보낸다. beforeunload 에서는 비동기를 기다릴 수 없어 즉시 기동만 한다.
-  window.addEventListener("beforeunload", () => { void flushDevelopmentRecords() })
+  window.addEventListener("beforeunload", (event) => {
+    void flushDevelopmentRecords()
+    // 저장이 아직 안 끝났으면 브라우저 확인창으로 닫기를 막는다(R517).
+    // IndexedDB 도 Firestore 도 동기 API 가 없어 여기서 기다릴 길이 없다.
+    // 사람에게 물어보는 것이 편집을 지키는 유일하게 확실한 방법이다.
+    // 새로고침 배너는 flushDevelopmentRecords 와 awaitPendingPushes 를 먼저 기다리므로
+    // 그 경로에서는 대기 중인 저장이 없어 이 창이 뜨지 않는다. 그 순서를 바꾸지 말 것.
+    const saveState = useAppStore.getState().recordsSaveState
+    if (recordsSaveTimer || saveState === "pending" || saveState === "saving") event.preventDefault()
+  })
+  // bfcache 와 모바일 사파리에서는 beforeunload 가 안 뜬다. pagehide 가 그 자리를 메운다.
+  window.addEventListener("pagehide", () => { void flushDevelopmentRecords() })
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") void flushDevelopmentRecords() })
 }
 

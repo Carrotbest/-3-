@@ -119,11 +119,20 @@ export interface GdWeight {
   levels: { L1: GdWeightGroup[]; L2: GdWeightGroup[]; L3: GdWeightGroup[]; L4: GdWeightGroup[] }
 }
 
+/** 같은 파일을 탭 옮길 때마다 다시 받지 않는다(R517). weight.json 이 2.2MB다. */
+const JSON_TTL_MS = 5 * 60 * 1000
+const jsonCache = new Map<string, { at: number; value: unknown }>()
+
 async function readJson<T>(name: string): Promise<T | null> {
+  const hit = jsonCache.get(name)
+  if (hit && Date.now() - hit.at < JSON_TTL_MS) return hit.value as T
   try {
     const res = await fetch(`${import.meta.env.BASE_URL}data/gd-agg/${name}`, { cache: "no-cache" })
     if (!res.ok) return null
-    return (await res.json()) as T
+    const value = (await res.json()) as T
+    // 실패(null)는 담지 않는다. 오프라인이 5분 동안 굳는다.
+    jsonCache.set(name, { at: Date.now(), value })
+    return value
   } catch {
     return null
   }

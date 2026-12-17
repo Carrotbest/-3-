@@ -302,6 +302,14 @@ const PINNED_COLUMNS: MasterColumn[] = [
 const MIN_FREEZE_COLS = PINNED_COLUMNS.length
 
 /** COST 칸의 단가 표기. 반올림해 소수점 둘째 자리까지만 보인다(2026-10-21 박향근 지시). */
+/** 잘못 저장된 시각이 렌더 중 RangeError 로 DD 를 통째로 죽이지 않게 막는다(R517). */
+const costDateText = (at: number | null | undefined): string => {
+  // `!at` 가 undefined, null, 0, NaN 을 함께 막는다. 0 은 예전 코드도 빈칸이었다.
+  if (!at || !Number.isFinite(at)) return ""
+  const date = new Date(at)
+  return Number.isNaN(date.getTime()) ? "" : date.toISOString().slice(0, 10)
+}
+
 const costMoney = (value: number | undefined | null): string =>
   typeof value === "number" && Number.isFinite(value)
     ? value.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -435,10 +443,10 @@ const GROUPS: MasterGroup[] = [
       // netPerKg 는 2026-10-21에 costRef 에 더한 값이다. 그 전에 저장된 행은 비어 있다.
       // 짐작으로 채우지 않는다. 그 행의 계산서를 다시 저장하면 값이 들어온다.
       { id: "costUsdPerKg", label: "$/kg", width: 84, align: "right", number: true, value: (row) => row.tech?.costRef?.netPerKg ?? null, render: (row) => <span>{costMoney(row.tech?.costRef?.netPerKg)}</span> },
-      { id: "costAt", label: "UPDATED", width: 92, value: (row) => row.tech?.costRef?.at ? new Date(row.tech.costRef.at).toISOString().slice(0, 10) : "", render: (row) => {
+      { id: "costAt", label: "UPDATED", width: 92, value: (row) => costDateText(row.tech?.costRef?.at), render: (row) => {
         const at = row.tech?.costRef?.at
         const stale = at ? Date.now() - at > COST_STALE_DAYS * 86400000 : false
-        return <span className={stale ? "text-[var(--warning)]" : ""}>{at ? new Date(at).toISOString().slice(0, 10) : ""}</span>
+        return <span className={stale ? "text-[var(--warning)]" : ""}>{costDateText(at)}</span>
       } },
     ],
   },

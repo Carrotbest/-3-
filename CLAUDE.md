@@ -91,6 +91,18 @@
   - **`manualChunks` 를 객체 형식으로 되돌리지 말 것.** `recharts: ["recharts"]` 가 **React 와 react-dom 까지 그 청크로 끌고 갔다.** 엔트리가 React 를 쓰려고 그 청크를 정적 import 하니 부팅 필수가 됐다. 함수 형식으로 바꿔 React 를 제 청크로 뗐다.
   - **작은 공용 유틸을 `react` 청크에 고정한 줄을 빼지 말 것.** React 를 뗀 뒤에도 recharts 가 남았는데, 범인이 **`clsx` 였다.** 300바이트짜리라 Rollup 이 옆 청크에 합쳤고 그것이 하필 recharts 였다. `cn` 이 앱 전체에서 쓰이니 443KB 가 통째로 부팅에 묶였다. `clsx`, `tailwind-merge`, `class-variance-authority` 를 `react` 청크에 못박아 풀었다. **확인은 `dist/index.html` 의 `modulepreload` 줄과 엔트리 청크의 정적 import 목록 둘 다 본다.** 한쪽만 보면 놓친다.
   - 남은 것은 손대지 않았다. 저장 한 번에 배열 전체(2.4MB)를 올리고 내리는 `pushMergedNow`, `gd-agg` 와 `trend` 의 큰 JSON 을 탭 열 때마다 다시 읽는 것, `normalized()` 가 `undefined` 를 받으면 창고와 DD 가 통째로 죽는 것(가드 한 줄이면 막힌다), 탭을 닫을 때 마지막 500ms 편집이 날아갈 수 있는 것이다.
+- **원장이 빈 값에 죽던 자리를 셋 막았다**(R517, 2026-12-17). 셋 다 `src/data/fabric-ledger.ts` 다. 하나만 고치면 다음 것이 터진다. **229행 `normalized()` 하나로 끝났다고 보지 마라.** 실제로 그렇게 고쳤다가 778행 `localeCompare` 에서 다시 죽었다.
+  - 229행 `normalized()` 는 `value ?? ""` 로 받는다. 778행은 `left.updatedAt || left.completedAt || left.requestDate` 가 셋 다 비면 `undefined` 라 끝에 `|| ""` 를 붙였다. 782행 `styleNo` 는 양쪽을 `?? ""` 로 받는다.
+  - **확인은 빈 값이 섞인 레코드로 실제 장부를 만들어 본다.** 타입은 `string` 이라 `tsc` 가 안 잡는다. Firestore 와 엑셀에서 온 값이라 런타임에는 빈다. 실데이터 5,190건에는 빈 키가 0건이라 지금까지 안 터졌을 뿐이다.
+  - **뒤 둘은 표시 경로에서만 터진다.** R516 의 `omitPresentation` 이 정렬을 건너뛰므로 저장 직전 검사 경로는 원래 안전했다.
+- **DD 의 `UPDATED` 열이 렌더 중에 DD 를 통째로 죽일 수 있었다**(R517). `new Date(at).toISOString()` 인데 빈 값만 막고 NaN 과 범위 밖 수를 안 막았다. `costDateText` 로 묶었다. **`typeof at !== "number"` 로 막지 마라.** 0 이 유한한 수라 `1970-01-01` 이 찍힌다. 예전 코드는 `at ?` 라 0 이 빈칸이었고 같은 열의 `stale` 계산도 0 을 거짓으로 본다. `!at` 로 받아야 둘이 맞는다.
+- **큰 JSON 로더에 5분 TTL 캐시를 걸었다**(R517, `trend.ts` 와 `gd-agg.ts` 의 `readJson`). `feed.json` 2.8MB, `weight.json` 2.2MB 를 탭 옮길 때마다 다시 받아 다시 파싱하고 있었다. **영구 캐시로 바꾸지 마라.** 수집기가 매일 갱신하고 `HomeTrendSection` 이 탭을 다시 볼 때 새로 읽는다. 하루 종일 열어 둔 사람이 갱신을 영영 못 본다. **실패(`null`)를 캐시에 담지 마라.** 오프라인이 5분 굳는다. 두 파일은 각자 제 캐시를 가진다. 공용 모듈로 묶지 마라.
+- **탭을 닫을 때 저장이 안 끝났으면 브라우저 확인창으로 막는다**(R517). `flushDevelopmentRecords()` 를 불러도 IndexedDB 쓰기와 Firestore 전송이 비동기라 탭이 바로 닫히면 못 끝낸다. **저장을 동기로 바꾸려 하지 마라. 동기 API 가 없다. `localStorage` 에 records 를 통째로 넣는 식도 안 된다.** 2.4MB 를 닫는 순간 직렬화하는 일이고 용량 상한에도 걸린다. 사람에게 묻는 것이 유일하게 확실한 길이다. `event.returnValue` 에 문자열을 넣지 마라. 요즘 브라우저는 무시한다. **`UpdateBanner` 가 `flushDevelopmentRecords` 와 `awaitPendingPushes` 를 먼저 기다린 뒤 `reload()` 하는 순서를 바꾸지 마라.** 그 순서라서 배포 새로고침 때는 이 창이 안 뜬다. `pagehide` 도 함께 단다. bfcache 와 모바일 사파리에서는 `beforeunload` 가 안 뜬다.
+- **`Roboto Serif` 를 안 쓰면서 받고 있었다**(R517). `index.html` 폰트 주소에서 뺐다. `font-serif` 를 쓰는 컴포넌트가 하나도 없다. **`src/index.css` 의 `--font-serif` 변수는 남겼다. 지우지 마라.** 나중에 쓸 때 시스템 serif 로 떨어진다.
+- **다음 둘은 검토했고 안 하기로 했다**(R517). 다시 꺼내지 마라.
+  - **`firestore-sync.ts` 의 `pushMergedNow` 트랜잭션 구조.** 저장마다 전 청크를 읽고 쓰는 것은 맞지만 그 읽기가 3자 병합의 입력이다. 팀원 변경을 합치고 `NEVER_EMPTY_KEYS` 로 빈 저장을 막는 자리다. 바꾸면 데이터 유실 경로가 열린다.
+  - **전체 배열 `JSON.stringify` 비교.** 2.3MB 배열 두 번에 22.7ms 로 쟀다. 네트워크 왕복이 끝난 뒤라 입력 지연 경로가 아니다. 더 싼 비교가 "같다" 를 잘못 내면 팀원 변경이 화면에 안 뜬다.
+  - `DataProtectionPanel` 의 스토어 전체 구독도 그대로 둔다. `CACHE_KEYS` 25개를 다 쓰는 화면이고 SETTING 에서만 마운트된다.
 - 열 머리 ▼ 메뉴(`ColumnFilterMenu`)는 엑셀식 값 필터와 정렬이다. 머리 클릭 정렬은 그대로며 필터는 저장하지 않는다. Portal 안 이벤트가 `th`로 버블링되므로 `stopPropagation`을 빼지 말 것.
 - 드롭다운=정규목록 ∪ 실데이터. Season `SS'26`.
 - 주간 보고 버튼(`src/data/weekly-report.ts`): 보고 양식 `1. Total Sample Status Summary` 문장을 만들어 팝업에 띄운다. 손질해서 복사만 한다. 엑셀로 내보내지 않는다.

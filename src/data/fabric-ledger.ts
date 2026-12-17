@@ -226,7 +226,8 @@ export const FABRIC_STATUS_META: Record<FabricLedgerStatus, { label: string; des
   REMOVED: { label: "삭제됨", description: "창고 목록에서 숨긴 원단", tone: "bg-slate-400" },
 }
 
-const normalized = (value: string): string => value.normalize("NFKC").replace(/\s+/g, "").toUpperCase()
+const normalized = (value: string | null | undefined): string =>
+  (value ?? "").normalize("NFKC").replace(/\s+/g, "").toUpperCase()
 
 const validYds = (value: number | undefined): number | null =>
   typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null
@@ -773,13 +774,14 @@ export function buildFabricLedger(
       const sourceOrderComparison = left.sourceOrder - right.sourceOrder
       if (sourceOrderComparison) return sourceOrderComparison
     } else {
-      const leftDate = left.updatedAt || left.completedAt || left.requestDate
-      const rightDate = right.updatedAt || right.completedAt || right.requestDate
+      // 세 날짜가 모두 비어 있을 수 있다. 빈 문자열로 떨어뜨리지 않으면 정렬이 죽는다(R517).
+      const leftDate = left.updatedAt || left.completedAt || left.requestDate || ""
+      const rightDate = right.updatedAt || right.completedAt || right.requestDate || ""
       const dateComparison = leftDate.localeCompare(rightDate)
       if (dateComparison) return dateComparison
     }
 
-    return left.styleNo.localeCompare(right.styleNo, "ko-KR", { numeric: true })
+    return (left.styleNo ?? "").localeCompare(right.styleNo ?? "", "ko-KR", { numeric: true })
   })
 }
 
