@@ -2322,12 +2322,12 @@ export function Warehouse() {
         <DialogHeader className="shrink-0 border-b border-[var(--border)] px-4 py-3"><DialogTitle>폐기 라운드</DialogTitle></DialogHeader>
         <div className="flex min-h-0 flex-1 flex-col p-3">
           {/* 폐기 라운드는 3팀 번호(1~7999) 순환을 전제로 범위를 자른다. 1팀 행을 넣으면 순서가 깨진다. R223에서 팀 분리한다. */}
-          <DisposalRoundPanel ledger={team3Ledger} sequenceStart={sequenceStart} rounds={disposalRounds} actor={{ email: authUser?.email ?? "", name: authUser?.displayName || authUser?.email?.split("@")[0] || "" }} canWrite={canWriteDisposalRounds} defaultDivision={defaultDivision} isOwner={isOwner} onSave={saveDisposalRounds} onCompleteDisposal={async (entries, reason) => {
+          <DisposalRoundPanel ledger={team3Ledger} sequenceStart={sequenceStart} rounds={disposalRounds} actor={{ email: authUser?.email ?? "", name: authUser?.displayName || authUser?.email?.split("@")[0] || "" }} canWrite={canWriteDisposalRounds} defaultDivision={defaultDivision} isOwner={isOwner} onSave={saveDisposalRounds} onCompleteDisposal={async (entries, reason, options) => {
             const moved = await applyDisposalRoundCompletion(entries, { reason, actor: authUser?.displayName || authUser?.email || "관리자" })
             setChecked(new Set())
             setTab("HISTORY")
-            markJustMoved(entries.map((entry) => entry.key), "폐기 라운드 최종 확정")
-            setDisposalView(false)
+            markJustMoved(entries.map((entry) => entry.key), options?.keepOpen ? "폐기 확정" : "폐기 라운드 최종 확정")
+            if (!options?.keepOpen) setDisposalView(false)
             return moved
           }} />
         </div>

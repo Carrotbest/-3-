@@ -24,8 +24,8 @@ interface Props {
   defaultDivision: string
   isOwner: boolean
   onSave: (rounds: DisposalRound[]) => void
-  /** 최종 확정에서 이력으로 옮긴다. 옮긴 건수를 돌려준다. */
-  onCompleteDisposal: (entries: ReadonlyArray<DisposalCompletionEntry>, reason: string) => Promise<number>
+  /** 이력으로 옮긴다. 옮긴 건수를 돌려준다. keepOpen 이면 라운드 팝업을 닫지 않는다. */
+  onCompleteDisposal: (entries: ReadonlyArray<DisposalCompletionEntry>, reason: string, options?: { keepOpen?: boolean }) => Promise<number>
 }
 
 type Filter = "전체" | "보관" | "폐기" | "컷팅" | "제외"
@@ -60,6 +60,10 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
   const [completeReason, setCompleteReason] = useState<DisposalReason>("용량 초과")
   const [completeError, setCompleteError] = useState("")
   const [completing, setCompleting] = useState(false)
+  const [disposeOpen, setDisposeOpen] = useState(false)
+  const [disposeReason, setDisposeReason] = useState<DisposalReason>("용량 초과")
+  const [disposeError, setDisposeError] = useState("")
+  const [disposing, setDisposing] = useState(false)
   // 표에서 사람이 고른 행. 폐기 요청 대상과 행 빼기가 쓴다.
   const [checkedKeys, setCheckedKeys] = useState<Set<string>>(new Set())
   const ledgerByKey = useMemo(() => new Map(ledger.map((item) => [item.key, item])), [ledger])
@@ -160,6 +164,11 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
     })
     return { move, skipped }
   }, [ledgerByKey, selected])
+  // 「폐기 확정」이 이력으로 넘길 행. 고른 행 중 아직 창고보관이고 이 라운드에서 아직 안 넘긴 것이다.
+  const disposeTargets = useMemo(() => (selected?.items ?? []).filter((item) =>
+    checkedKeys.has(item.fabricKey)
+    && !item.disposedAt
+    && ledgerByKey.get(item.fabricKey)?.status === "WAREHOUSE"), [checkedKeys, ledgerByKey, selected])
   const visibleItems = useMemo(() => selected?.items.filter((item) => {
     const active = isActiveItem(item)
     const verdict = itemVerdict(item)
@@ -187,7 +196,7 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
     setInvalidNumbers((current) => { const next = new Set(current); next.delete(item.fabricKey); return next })
   }
   const handleKeys = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!verdictEditable || createOpen || addOpen || sendOpen || requestOpen || completeOpen || (event.target as HTMLElement).matches("input, textarea, select, button")) return
+    if (!verdictEditable || createOpen || addOpen || sendOpen || requestOpen || completeOpen || disposeOpen || (event.target as HTMLElement).matches("input, textarea, select, button")) return
     if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setSelectedRow((current) => Math.max(0, Math.min(visibleItems.length - 1, current + (event.key === "ArrowDown" ? 1 : -1)))); return }
     const item = visibleItems[selectedRow]
     if (!item || !isActiveItem(item)) return
@@ -219,6 +228,32 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
       setCompleteError(error instanceof Error ? error.message : "이력으로 옮기지 못했습니다.")
     } finally {
       setCompleting(false)
+    }
+  }
+  /** 고른 행만 이력으로 넘긴다. 라운드는 열린 채로 둔다. 「최종 확정」과 달리 상태를 바꾸지 않는다. */
+  const runDispose = async () => {
+    if (!selected || disposing || !disposeTargets.length) return
+    setDisposing(true)
+    setDisposeError("")
+    try {
+      const now = new Date().toISOString()
+      const moving = new Set(disposeTargets.map((item) => item.fabricKey))
+      const moved = await onCompleteDisposal(disposeTargets.map((item) => ({
+        key: item.fabricKey,
+        storageNo: item.storageNo,
+        fromStatus: "WAREHOUSE" as const,
+        note: `폐기 라운드 ${selected.title}${isCut(item) ? " (1yd 컷팅 후 폐기)" : ""}`,
+      })), disposeReason, { keepOpen: true })
+      const items = selected.items.map((item) => moving.has(item.fabricKey)
+        ? { ...item, disposedAt: now, disposedBy: actor.email, ...(isCut(item) ? { cutDoneAt: now, cutDoneBy: actor.email } : {}) }
+        : item)
+      replaceRound({ ...selected, items, history: [...selected.history, disposalEvent(actor, "dispose", { target: "선택 폐기 확정", to: `이력 이동 ${moved}건` }, now)] })
+      setCheckedKeys(new Set())
+      setDisposeOpen(false)
+    } catch (error) {
+      setDisposeError(error instanceof Error ? error.message : "이력으로 옮기지 못했습니다.")
+    } finally {
+      setDisposing(false)
     }
   }
   const exportWorkbook = async (kind: "rdda" | "final") => {
@@ -264,6 +299,7 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
           {canWrite && selected.status !== "완료" ? <Button size="sm" variant="outline" disabled={!requestItems.length} className="border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:bg-rose-500/20" title={!requestItems.length ? "보낼 창고보관 원단이 없습니다. 행을 골라 주세요."
             : checkedKeys.size ? `고른 행 중 창고보관인 ${requestItems.length}건의 폐기 요청 메일을 만듭니다`
             : `판정이 최종 폐기인 ${requestItems.length}건의 폐기 요청 메일을 만듭니다`} onClick={() => setRequestOpen(true)}><Mail className="size-4" />폐기 요청{requestItems.length ? ` ${requestItems.length}` : ""}</Button> : null}
+          {canWrite && selected.status !== "완료" ? <Button size="sm" variant="outline" disabled={!disposeTargets.length} className="border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:bg-rose-500/20" title={disposeTargets.length ? `고른 ${disposeTargets.length}건을 이력으로 옮깁니다. 창고팀이 실물 폐기를 마친 뒤 누르세요.` : "이력으로 옮길 행을 먼저 고르세요. 이미 옮겼거나 창고에 없는 행은 빠집니다."} onClick={() => { setDisposeReason("용량 초과"); setDisposeError(""); setDisposeOpen(true) }}><Trash2 className="size-4" />폐기 확정{disposeTargets.length ? ` ${disposeTargets.length}` : ""}</Button> : null}
           {canWrite && selected.status !== "완료" ? <Button size="sm" onClick={() => setSendOpen(true)}><Send className="size-4" />창고 전달</Button> : null}
           {canWrite && selected.status === "창고 전달" ? <Button size="sm" className="bg-rose-600 text-white hover:bg-rose-700" onClick={() => { setCompleteReason("용량 초과"); setCompleteError(""); setCompleteOpen(true) }}><PackageOpen className="size-4" />최종 확정 · 이력 이동</Button> : null}
           {isOwner && selected.status !== "완료" ? <Button size="sm" variant="destructive" onClick={() => { if (window.confirm("이 라운드를 삭제할까요?")) { onSave(rounds.filter((round) => round.roundId !== selected.roundId)); setSelectedId("") } }}><Trash2 className="size-4" />라운드 삭제</Button> : null}
@@ -278,11 +314,11 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
       </tr></thead><tbody>{visibleItems.map((item, index) => {
         const active = isActiveItem(item); const kept = isKept(item); const live = ledgerByKey.get(item.fabricKey); const fill = kept ? { background: "color-mix(in srgb, #059669 12%, transparent)", transition: "background-color 300ms ease-out" } : undefined
         const requester = item.requester ?? live?.planner ?? ""; const developer = item.developer ?? live?.owner ?? ""; const yarnDetail = item.yarnDetail ?? live?.fields.yarnDetail ?? ""; const construction = item.construction ?? live?.construction ?? ""
-        return <tr key={item.fabricKey} onClick={() => setSelectedRow(index)} className={`${index === selectedRow ? "disposal-row-selected" : ""} ${active ? (kept ? "disposal-row-keep" : "disposal-row-dispose") : "opacity-50"}`}>
+        return <tr key={item.fabricKey} onClick={() => setSelectedRow(index)} className={`${index === selectedRow ? "disposal-row-selected" : ""} ${active ? (kept ? "disposal-row-keep" : "disposal-row-dispose") : "opacity-50"} ${item.disposedAt ? "opacity-60" : ""}`}>
           <td style={fill} className="px-2 py-1 text-center" onClick={(event) => event.stopPropagation()}>
             <input type="checkbox" aria-label={`${numberOf(item)} 선택`} checked={checkedKeys.has(item.fabricKey)} onChange={() => setCheckedKeys((current) => { const next = new Set(current); if (next.has(item.fabricKey)) next.delete(item.fabricKey); else next.add(item.fabricKey); return next })} className="size-3.5 cursor-pointer align-middle accent-[var(--primary)]" />
           </td>
-          <td style={fill} className="px-2 py-1 font-mono">{numberOf(item)}</td><td style={fill} className="px-2 py-1">{item.rackNo}</td><td style={fill} className="px-2 py-1 font-mono"><span className="inline-flex items-center gap-1.5">{item.flNo}<PerfBadge perf={lookupPerformance(perfIndex, item.flNo)} compact /></span></td><td style={fill} className="px-2 py-1">{requester}</td><td style={fill} className="px-2 py-1">{developer}</td><td style={fill} className="max-w-[220px] truncate px-2 py-1" title={yarnDetail}>{yarnDetail}</td><td style={fill} className="px-2 py-1">{construction}</td>
+          <td style={fill} className="px-2 py-1 font-mono">{numberOf(item)}{item.disposedAt ? <Badge variant="secondary" className="ml-1.5 align-middle">이력</Badge> : null}</td><td style={fill} className="px-2 py-1">{item.rackNo}</td><td style={fill} className="px-2 py-1 font-mono"><span className="inline-flex items-center gap-1.5">{item.flNo}<PerfBadge perf={lookupPerformance(perfIndex, item.flNo)} compact /></span></td><td style={fill} className="px-2 py-1">{requester}</td><td style={fill} className="px-2 py-1">{developer}</td><td style={fill} className="max-w-[220px] truncate px-2 py-1" title={yarnDetail}>{yarnDetail}</td><td style={fill} className="px-2 py-1">{construction}</td>
           {!active ? <td style={fill} colSpan={4} className="px-2 py-1"><Badge variant="secondary">{item.excluded}</Badge>{editable ? <Button className="ml-2 h-6" size="sm" variant="outline" onClick={() => patchItem(item.fabricKey, { included: true })}>포함</Button> : null}</td> : <>
             <td style={fill} className="px-2 py-1 text-center"><div className="inline-flex whitespace-nowrap rounded-lg bg-[color-mix(in_srgb,var(--muted)_85%,transparent)] p-0.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)]">
               <button type="button" disabled={!verdictEditable} aria-pressed={kept} title="보관" onClick={() => patchItem(item.fabricKey, { keep: true })} className={`relative inline-flex items-center gap-1 overflow-hidden rounded-md px-2.5 py-1 text-[11px] font-semibold transition-[color,box-shadow,background-color] duration-200 active:translate-y-px disabled:cursor-default ${kept ? "disposal-pop bg-gradient-to-b from-emerald-400 to-emerald-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_2px_6px_rgba(16,185,129,0.45)]" : "text-[var(--muted-foreground)] enabled:hover:text-emerald-600"}`}>
@@ -323,6 +359,17 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
         {addResult?.unmatched.length ? <p className="text-xs text-[var(--warning)]">창고보관에서 못 찾은 값 {addResult.unmatched.length}개: {addResult.unmatched.slice(0, 20).join(", ")}{addResult.unmatched.length > 20 ? " …" : ""}</p> : null}
       </DialogBody>
       <DialogFooter><Button variant="outline" onClick={() => setAddOpen(false)}>취소</Button><Button disabled={!addNew.length} onClick={addRows}>추가</Button></DialogFooter>
+    </DialogContent></Dialog>
+    <Dialog open={disposeOpen} onOpenChange={(open) => { if (!disposing) setDisposeOpen(open) }}><DialogContent className="max-w-md">
+      <DialogHeader><DialogTitle>고른 {disposeTargets.length}건을 폐기 확정</DialogTitle><DialogDescription>창고보관에서 이력으로 옮깁니다. 라운드는 열린 채로 남고 상태도 그대로입니다. 되돌리려면 이력 탭에서 복구합니다.</DialogDescription></DialogHeader>
+      <DialogBody className="space-y-3">
+        <div className="space-y-1"><label className="text-xs text-[var(--muted-foreground)]" htmlFor="disposal-selected-reason">폐기 사유</label><select id="disposal-selected-reason" className="h-9 w-full rounded-md border bg-[var(--background)] px-2 text-sm" value={disposeReason} onChange={(event) => setDisposeReason(event.target.value as DisposalReason)}>{DISPOSAL_REASONS.map((reason) => <option key={reason}>{reason}</option>)}</select></div>
+        {disposeError ? <p className="text-xs text-[var(--destructive)]">{disposeError}</p> : null}
+      </DialogBody>
+      <DialogFooter>
+        <Button variant="outline" disabled={disposing} onClick={() => setDisposeOpen(false)}>취소</Button>
+        <Button className="bg-rose-600 text-white hover:bg-rose-700" disabled={disposing || !disposeTargets.length} onClick={() => void runDispose()}>{disposing ? <Loader2 className="size-4 animate-spin" /> : null}폐기 확정</Button>
+      </DialogFooter>
     </DialogContent></Dialog>
     <DisposalSendMailDialog open={sendOpen} onOpenChange={setSendOpen} round={selected ?? null} defaultRequester={actor.name || actor.email} onSent={() => {
       if (!selected || selected.status !== "검토") return
