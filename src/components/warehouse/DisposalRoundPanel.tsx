@@ -3,7 +3,7 @@ import { Download, Loader2, Mail, PackageOpen, Plus, Scissors, Send, Sparkles, T
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { PerfBadge, usePerformanceIndex } from "@/components/fabric/PerfBadge"
 import { DisposalSendMailDialog } from "@/components/warehouse/DisposalSendMailDialog"
@@ -46,6 +46,8 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
   const editable = !!selected && selected.status === "검토" && canWrite
   const verdictEditable = !!selected && (selected.status === "검토" || selected.status === "창고 전달") && canWrite
   const [createOpen, setCreateOpen] = useState(false)
+  const [addOpen, setAddOpen] = useState(false)
+  const [addPicks, setAddPicks] = useState("")
   const [sendOpen, setSendOpen] = useState(false)
   const [requestOpen, setRequestOpen] = useState(false)
   const [draft, setDraft] = useState({ title: defaultDisposalTitle(), requestedAt: disposalToday(), from: "", to: "", note: "", mode: "range" as "range" | "list", picks: "" })
@@ -58,19 +60,35 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
   const [completeReason, setCompleteReason] = useState<DisposalReason>("용량 초과")
   const [completeError, setCompleteError] = useState("")
   const [completing, setCompleting] = useState(false)
+  // 표에서 사람이 고른 행. 폐기 요청 대상과 행 빼기가 쓴다.
+  const [checkedKeys, setCheckedKeys] = useState<Set<string>>(new Set())
   const ledgerByKey = useMemo(() => new Map(ledger.map((item) => [item.key, item])), [ledger])
-  // 폐기 요청 메일에 담을 원단. 보관으로 판정한 건과 이미 창고를 떠난 건은 뺀다.
-  const requestItems = useMemo(() => (selected?.items ?? [])
-    .filter(isFinalDispose)
+  // 폐기 요청 메일에 담을 원단. 고른 행이 있으면 그것이고, 없으면 판정이 최종 폐기인 행이다.
+  // 어느 쪽이든 이미 창고를 떠난 건은 뺀다.
+  const requestSource = useMemo(() => {
+    const items = selected?.items ?? []
+    const picked = items.filter((item) => checkedKeys.has(item.fabricKey))
+    return picked.length ? picked : items.filter(isFinalDispose)
+  }, [checkedKeys, selected])
+  const requestItems = useMemo(() => requestSource
     .map((item) => ledgerByKey.get(item.fabricKey))
-    .filter((item): item is FabricLedgerItem => !!item && item.status === "WAREHOUSE"), [ledgerByKey, selected])
+    .filter((item): item is FabricLedgerItem => !!item && item.status === "WAREHOUSE"), [ledgerByKey, requestSource])
   const perfIndex = usePerformanceIndex()
 
+  useEffect(() => { setCheckedKeys(new Set()) }, [selectedId])
   useEffect(() => {
     if (!selectedId && rounds[0]) setSelectedId(rounds[0].roundId)
   }, [rounds, selectedId])
 
   const pickTokens = useMemo(() => draft.mode === "list" ? parseDisposalPicks(draft.picks) : [], [draft.mode, draft.picks])
+  const addTokens = useMemo(() => parseDisposalPicks(addPicks), [addPicks])
+  const addResult = useMemo(() => addTokens.length ? buildDisposalItemsFromList(ledger, addTokens, sequenceStart, perfIndex) : null, [addTokens, ledger, perfIndex, sequenceStart])
+  // 이미 라운드에 있는 건은 더하지 않는다. 같은 원단이 두 줄이 되면 판정이 갈린다.
+  const addNew = useMemo(() => {
+    const have = new Set(selected?.items.map((item) => item.fabricKey) ?? [])
+    return (addResult?.items ?? []).filter((item) => !have.has(item.fabricKey))
+  }, [addResult, selected])
+  const addDuplicates = (addResult?.items.length ?? 0) - addNew.length
   const listResult = useMemo(
     () => draft.mode === "list" && pickTokens.length ? buildDisposalItemsFromList(ledger, pickTokens, sequenceStart, perfIndex) : null,
     [draft.mode, ledger, perfIndex, pickTokens, sequenceStart],
@@ -109,6 +127,27 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
     onSave([...rounds, next]); setSelectedId(next.roundId); setCreateOpen(false)
     setDraft({ title: defaultDisposalTitle(), requestedAt: disposalToday(), from: "", to: "", note: "", mode: "range", picks: "" })
   }
+  /** 고른 행을 라운드에서 뺀다. 원단은 창고에 그대로 있고 라운드 목록에서만 사라진다. */
+  const removeCheckedRows = () => {
+    if (!selected || !editable || !checkedKeys.size) return
+    const dropping = selected.items.filter((item) => checkedKeys.has(item.fabricKey))
+    if (!dropping.length) return
+    if (!window.confirm(`고른 ${dropping.length}건을 이 라운드에서 뺍니다. 원단은 창고에 그대로 남습니다.`)) return
+    const items = selected.items.filter((item) => !checkedKeys.has(item.fabricKey))
+    replaceRound({ ...selected, items, history: [...selected.history, disposalEvent(actor, "update", { target: "행 빼기", from: `${selected.items.length}건`, to: `${items.length}건` })] })
+    setCheckedKeys(new Set())
+    setSelectedRow(0)
+  }
+  const addRows = () => {
+    if (!selected || !editable || !addNew.length) return
+    const items = [...selected.items, ...addNew].sort((left, right) => numberOf(left) - numberOf(right))
+    replaceRound({
+      ...selected, items,
+      pickList: [...(selected.pickList ?? []), ...addTokens],
+      history: [...selected.history, disposalEvent(actor, "update", { target: "행 추가", from: `${selected.items.length}건`, to: `${items.length}건` })],
+    })
+    setAddOpen(false); setAddPicks(""); setCheckedKeys(new Set())
+  }
 
   const summary = selected ? disposalSummary(selected) : null
   // 라운드를 만든 뒤 개별 폐기나 소진으로 이미 창고를 떠난 건이 있을 수 있다. 그런 건은 건너뛰고 건수만 알린다.
@@ -129,6 +168,14 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
     const live = ledgerByKey.get(item.fabricKey)
     return filterOk && (!needle || [item.storageNo, item.flNo, item.requester ?? live?.planner, item.developer ?? live?.owner, item.yarnDetail ?? live?.fields.yarnDetail, item.construction ?? live?.construction].some((value) => (value ?? "").toLowerCase().includes(needle)))
   }) ?? [], [filter, ledgerByKey, search, selected])
+  const visibleKeys = useMemo(() => visibleItems.map((item) => item.fabricKey), [visibleItems])
+  const allVisibleChecked = visibleKeys.length > 0 && visibleKeys.every((key) => checkedKeys.has(key))
+  const toggleAllVisible = () => setCheckedKeys((current) => {
+    const next = new Set(current)
+    if (allVisibleChecked) visibleKeys.forEach((key) => next.delete(key))
+    else visibleKeys.forEach((key) => next.add(key))
+    return next
+  })
 
   const commitNumber = (item: DisposalItem) => {
     const raw = localNumbers[item.fabricKey]
@@ -140,7 +187,7 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
     setInvalidNumbers((current) => { const next = new Set(current); next.delete(item.fabricKey); return next })
   }
   const handleKeys = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!verdictEditable || createOpen || sendOpen || requestOpen || completeOpen || (event.target as HTMLElement).matches("input, textarea, select, button")) return
+    if (!verdictEditable || createOpen || addOpen || sendOpen || requestOpen || completeOpen || (event.target as HTMLElement).matches("input, textarea, select, button")) return
     if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setSelectedRow((current) => Math.max(0, Math.min(visibleItems.length - 1, current + (event.key === "ArrowDown" ? 1 : -1)))); return }
     const item = visibleItems[selectedRow]
     if (!item || !isActiveItem(item)) return
@@ -212,17 +259,29 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
         <div className="mt-3 flex flex-wrap gap-2">{[["전달받은", summary.received], ["제외", summary.excluded], ["보관", summary.keeping], ["컷팅", summary.cut], ["최종 폐기", summary.finalDispose]].map(([label, value]) => <Badge key={label} variant="secondary">{label} {value}</Badge>)}</div>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button size="sm" variant="outline" onClick={() => void exportWorkbook("final")}><Download className="size-4" />리스트 다운로드</Button>
-          {canWrite && selected.status !== "완료" ? <Button size="sm" variant="outline" disabled={!requestItems.length} className="border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:bg-rose-500/20" title={requestItems.length ? "이 라운드에서 폐기로 판정한 원단의 폐기 요청 메일을 만듭니다" : "폐기로 판정한 창고보관 원단이 없습니다."} onClick={() => setRequestOpen(true)}><Mail className="size-4" />폐기 요청</Button> : null}
+          {editable ? <Button size="sm" variant="outline" onClick={() => { setAddPicks(""); setAddOpen(true) }}><Plus className="size-4" />행 추가</Button> : null}
+          {editable ? <Button size="sm" variant="outline" disabled={!checkedKeys.size} title={checkedKeys.size ? `고른 ${checkedKeys.size}건을 이 라운드에서 뺍니다. 원단 자체는 창고에 그대로 남습니다.` : "뺄 행을 먼저 고르세요."} onClick={removeCheckedRows}><Scissors className="size-4" />선택 행 빼기</Button> : null}
+          {canWrite && selected.status !== "완료" ? <Button size="sm" variant="outline" disabled={!requestItems.length} className="border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:bg-rose-500/20" title={!requestItems.length ? "보낼 창고보관 원단이 없습니다. 행을 골라 주세요."
+            : checkedKeys.size ? `고른 행 중 창고보관인 ${requestItems.length}건의 폐기 요청 메일을 만듭니다`
+            : `판정이 최종 폐기인 ${requestItems.length}건의 폐기 요청 메일을 만듭니다`} onClick={() => setRequestOpen(true)}><Mail className="size-4" />폐기 요청{requestItems.length ? ` ${requestItems.length}` : ""}</Button> : null}
           {canWrite && selected.status !== "완료" ? <Button size="sm" onClick={() => setSendOpen(true)}><Send className="size-4" />창고 전달</Button> : null}
           {canWrite && selected.status === "창고 전달" ? <Button size="sm" className="bg-rose-600 text-white hover:bg-rose-700" onClick={() => { setCompleteReason("용량 초과"); setCompleteError(""); setCompleteOpen(true) }}><PackageOpen className="size-4" />최종 확정 · 이력 이동</Button> : null}
           {isOwner && selected.status !== "완료" ? <Button size="sm" variant="destructive" onClick={() => { if (window.confirm("이 라운드를 삭제할까요?")) { onSave(rounds.filter((round) => round.roundId !== selected.roundId)); setSelectedId("") } }}><Trash2 className="size-4" />라운드 삭제</Button> : null}
         </div>
         <div className="mt-3 flex flex-wrap gap-2">{filters.map((value) => <Button key={value} size="sm" variant={filter === value ? "default" : "outline"} onClick={() => setFilter(value)}>{value}</Button>)}<Input className="h-8 min-w-52 flex-1" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="R&D No., FL#, Requester, Developer, Yarn Detail, Cons. 검색" /></div>
       </div>
-      <div className="min-h-0 flex-1 overflow-auto"><table className="disposal-grid w-full min-w-[1320px] text-[11px]"><thead className="sticky top-0 z-10"><tr>{["R&D No.", "Rack No.", "FL#", "Requester", "Developer", "Yarn Detail", "Cons.", "판정", "M/P", "Cutting", "메모"].map((head) => <th key={head} className="px-2 py-2">{head}</th>)}</tr></thead><tbody>{visibleItems.map((item, index) => {
+      <div className="min-h-0 flex-1 overflow-auto"><table className="disposal-grid w-full min-w-[1320px] text-[11px]"><thead className="sticky top-0 z-10"><tr>
+        <th className="w-9 px-2 py-2">
+          <input type="checkbox" aria-label="보이는 행 전체 선택" title={allVisibleChecked ? "보이는 행 전체 선택 해제" : "보이는 행 전체 선택"} checked={allVisibleChecked} disabled={!visibleKeys.length} onChange={toggleAllVisible} className="size-3.5 cursor-pointer align-middle accent-[var(--primary)]" />
+        </th>
+        {["R&D No.", "Rack No.", "FL#", "Requester", "Developer", "Yarn Detail", "Cons.", "판정", "M/P", "Cutting", "메모"].map((head) => <th key={head} className="px-2 py-2">{head}</th>)}
+      </tr></thead><tbody>{visibleItems.map((item, index) => {
         const active = isActiveItem(item); const kept = isKept(item); const live = ledgerByKey.get(item.fabricKey); const fill = kept ? { background: "color-mix(in srgb, #059669 12%, transparent)", transition: "background-color 300ms ease-out" } : undefined
         const requester = item.requester ?? live?.planner ?? ""; const developer = item.developer ?? live?.owner ?? ""; const yarnDetail = item.yarnDetail ?? live?.fields.yarnDetail ?? ""; const construction = item.construction ?? live?.construction ?? ""
         return <tr key={item.fabricKey} onClick={() => setSelectedRow(index)} className={`${index === selectedRow ? "disposal-row-selected" : ""} ${active ? (kept ? "disposal-row-keep" : "disposal-row-dispose") : "opacity-50"}`}>
+          <td style={fill} className="px-2 py-1 text-center" onClick={(event) => event.stopPropagation()}>
+            <input type="checkbox" aria-label={`${numberOf(item)} 선택`} checked={checkedKeys.has(item.fabricKey)} onChange={() => setCheckedKeys((current) => { const next = new Set(current); if (next.has(item.fabricKey)) next.delete(item.fabricKey); else next.add(item.fabricKey); return next })} className="size-3.5 cursor-pointer align-middle accent-[var(--primary)]" />
+          </td>
           <td style={fill} className="px-2 py-1 font-mono">{numberOf(item)}</td><td style={fill} className="px-2 py-1">{item.rackNo}</td><td style={fill} className="px-2 py-1 font-mono"><span className="inline-flex items-center gap-1.5">{item.flNo}<PerfBadge perf={lookupPerformance(perfIndex, item.flNo)} compact /></span></td><td style={fill} className="px-2 py-1">{requester}</td><td style={fill} className="px-2 py-1">{developer}</td><td style={fill} className="max-w-[220px] truncate px-2 py-1" title={yarnDetail}>{yarnDetail}</td><td style={fill} className="px-2 py-1">{construction}</td>
           {!active ? <td style={fill} colSpan={4} className="px-2 py-1"><Badge variant="secondary">{item.excluded}</Badge>{editable ? <Button className="ml-2 h-6" size="sm" variant="outline" onClick={() => patchItem(item.fabricKey, { included: true })}>포함</Button> : null}</td> : <>
             <td style={fill} className="px-2 py-1 text-center"><div className="inline-flex whitespace-nowrap rounded-lg bg-[color-mix(in_srgb,var(--muted)_85%,transparent)] p-0.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)]">
@@ -256,6 +315,15 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
       {draft.mode === "list" && listResult?.unmatched.length ? <p className="text-xs text-[var(--warning)]">창고보관에서 못 찾은 값 {listResult.unmatched.length}개: {listResult.unmatched.slice(0, 20).join(", ")}{listResult.unmatched.length > 20 ? " …" : ""}</p> : null}
     </DialogBody><DialogFooter><Button variant="outline" onClick={() => setCreateOpen(false)}>취소</Button><Button disabled={!preview.length || !draft.title.trim() || !draft.requestedAt} onClick={createRound}>만들기</Button></DialogFooter></DialogContent></Dialog>
     <DisposalRequestMailDialog open={requestOpen} onOpenChange={setRequestOpen} items={requestItems} defaultRequester={actor.name || actor.email} defaultDivision={defaultDivision} />
+    <Dialog open={addOpen} onOpenChange={setAddOpen}><DialogContent className="max-w-lg">
+      <DialogHeader><DialogTitle>라운드에 행 추가</DialogTitle><DialogDescription>창고보관 원단의 R&D No. 나 FL No. 를 넣습니다. 줄바꿈, 쉼표, 빈칸으로 나눕니다.</DialogDescription></DialogHeader>
+      <DialogBody className="space-y-3">
+        <textarea value={addPicks} onChange={(event) => setAddPicks(event.target.value)} rows={6} placeholder={"1050\n1053\nFL26120001"} className="w-full rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 font-mono text-xs" />
+        <p className="text-xs text-[var(--muted-foreground)]">넣을 값 {addTokens.length}개, 더할 행 {addNew.length}건{addDuplicates > 0 ? `, 이미 들어 있어 건너뛴 행 ${addDuplicates}건` : ""}</p>
+        {addResult?.unmatched.length ? <p className="text-xs text-[var(--warning)]">창고보관에서 못 찾은 값 {addResult.unmatched.length}개: {addResult.unmatched.slice(0, 20).join(", ")}{addResult.unmatched.length > 20 ? " …" : ""}</p> : null}
+      </DialogBody>
+      <DialogFooter><Button variant="outline" onClick={() => setAddOpen(false)}>취소</Button><Button disabled={!addNew.length} onClick={addRows}>추가</Button></DialogFooter>
+    </DialogContent></Dialog>
     <DisposalSendMailDialog open={sendOpen} onOpenChange={setSendOpen} round={selected ?? null} defaultRequester={actor.name || actor.email} onSent={() => {
       if (!selected || selected.status !== "검토") return
       const summaryNow = disposalSummary(selected)
