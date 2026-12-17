@@ -159,8 +159,8 @@ export const itemVerdict = (item: DisposalItem): DisposalVerdict => isKept(item)
 /** 최종 확정에서 창고를 떠나는 건. 보관만 창고에 남고 폐기·컷팅은 이력으로 간다. */
 export const isFinalDispose = (item: DisposalItem): boolean => isActiveItem(item) && !isKept(item)
 
-/** 폐기 사유. 창고 개별 폐기와 라운드 최종 확정이 같은 목록을 쓴다. */
-export const DISPOSAL_REASONS = ["용량 초과", "품질 불량", "개발 중단"] as const
+/** 폐기 사유. 늘리기만 한다. 저장된 이벤트와 라운드에 이 글자가 그대로 들어 있어 이름을 바꾸면 옛 기록과 어긋난다. */
+export const DISPOSAL_REASONS = ["용량 초과", "품질 불량", "개발 중단", "노후 재고 정리"] as const
 export type DisposalReason = (typeof DISPOSAL_REASONS)[number]
 
 /** 최종 확정에서 이력으로 옮길 한 건. 창고 저장 함수에 그대로 넘긴다. */

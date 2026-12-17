@@ -21,11 +21,16 @@ export function warehouseDenial(actor: WarehouseActor, rule: WarehouseRule, item
       return settlement ? null : "입고 확인과 확인 취소는 창고팀만 할 수 있습니다."
     case "outbound":
       return settlement ? null : "출고 등록은 창고팀만 할 수 있습니다. 출고 요청 메일을 보내 주세요."
+    // 폐기와 소진은 창고팀도 한다(R524, 2026-12-18 박향근 지시).
+    // 실물을 쥔 쪽이 창고팀인데 폐기를 마치고도 이력으로 넘기지 못해 그때마다 3팀에 넘겨 달라고
+    // 요청하고 있었다. `restore` 가 R380 에서 같은 이유로 창고팀에 열린 것과 같은 판단이다.
+    // **이 규칙은 이제 3팀(1팀 원단은 1팀)과 창고팀 둘이다. 3팀 전용으로 되돌리지 말 것.**
     case "lifecycle":
+      if (settlement) return null
       if (actor.department === (fabric1 ? "fabric1" : "fabric3")) return null
       return fabric1
-        ? "1팀 원단의 폐기와 소진은 1팀만 할 수 있습니다."
-        : "폐기와 소진은 원단 R&D팀(3팀)만 할 수 있습니다."
+        ? "1팀 원단의 폐기와 소진은 1팀과 창고팀만 할 수 있습니다."
+        : "폐기와 소진은 원단 R&D팀(3팀)과 창고팀만 할 수 있습니다."
     // 되돌리는 동작은 3팀과 창고팀이 함께 한다(R379, R380, R381, 2026-11-02 박향근 지시).
     // 이력에서의 복구, 목록 숨김 해제, 입고 취소, 출고 취소가 모두 여기에 든다. 실물을 쥔 쪽과
     // 개발을 쥔 쪽 어느 쪽이든 잘못 들어간 건을 그 자리에서 되돌릴 수 있어야 한다는 요구다.
