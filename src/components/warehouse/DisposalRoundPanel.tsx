@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react"
-import { Download, Loader2, PackageOpen, Plus, Scissors, Send, Sparkles, Trash2 } from "lucide-react"
+import { Download, Loader2, Mail, PackageOpen, Plus, Scissors, Send, Sparkles, Trash2 } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -7,8 +7,9 @@ import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTi
 import { Input } from "@/components/ui/input"
 import { PerfBadge, usePerformanceIndex } from "@/components/fabric/PerfBadge"
 import { DisposalSendMailDialog } from "@/components/warehouse/DisposalSendMailDialog"
+import { DisposalRequestMailDialog } from "@/components/warehouse/DisposalRequestMailDialog"
 import { lookupPerformance } from "@/data/fabric-performance"
-import { buildDisposalItems, buildDisposalItemsFromList, buildDisposalWorkbook, DISPOSAL_REASONS, disposalEvent, disposalSummary, disposalWorkbookFileName, formatMeetingPickup, isActiveItem, isCut, isFinalDispose, isKept, itemVerdict, parseDisposalPicks, parseMeetingPickup, type DisposalActor, type DisposalCompletionEntry, type DisposalReason } from "@/data/disposal-round"
+import { buildDisposalItems, buildDisposalItemsFromList, buildDisposalWorkbook, defaultDisposalTitle, DISPOSAL_REASONS, disposalEvent, disposalSummary, disposalToday, disposalWorkbookFileName, formatMeetingPickup, isActiveItem, isCut, isFinalDispose, isKept, itemVerdict, parseDisposalPicks, parseMeetingPickup, type DisposalActor, type DisposalCompletionEntry, type DisposalReason } from "@/data/disposal-round"
 import { type FabricLedgerItem } from "@/data/fabric-ledger"
 import type { DisposalItem, DisposalRound } from "@/data/schema"
 import { downloadBlob } from "@/data/dd-export"
@@ -19,6 +20,8 @@ interface Props {
   rounds: DisposalRound[]
   actor: DisposalActor
   canWrite: boolean
+  /** 폐기 요청 메일 부서 칸 기본값. 창고 화면의 defaultDivision 을 그대로 받는다 */
+  defaultDivision: string
   isOwner: boolean
   onSave: (rounds: DisposalRound[]) => void
   /** 최종 확정에서 이력으로 옮긴다. 옮긴 건수를 돌려준다. */
@@ -27,11 +30,13 @@ interface Props {
 
 type Filter = "전체" | "보관" | "폐기" | "컷팅" | "제외"
 const filters: Filter[] = ["전체", "보관", "폐기", "컷팅", "제외"]
-const today = () => new Date().toISOString().slice(0, 10)
-const defaultTitle = () => `${today().slice(2, 4)}.${today().slice(5, 7)} 폐기`
 const numberOf = (item: DisposalItem) => Number(item.storageNo.trim().match(/^\d{1,4}(?!\d)/)?.[0] ?? 0)
 
-export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWrite, isOwner, onSave, onCompleteDisposal }: Props) {
+export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWrite, defaultDivision, isOwner, onSave, onCompleteDisposal }: Props) {
+  const roundScope = (round: DisposalRound): string =>
+    round.source === "list" ? `직접 입력 ${round.items.length}건`
+    : round.source === "selection" ? `선택 ${round.items.length}건`
+    : `${round.rangeFrom}~${round.rangeTo}`
   const ordered = useMemo(() => [...rounds].sort((a, b) => Number(a.status === "완료") - Number(b.status === "완료") || b.createdAt.localeCompare(a.createdAt)), [rounds])
   const [selectedId, setSelectedId] = useState(rounds.find((round) => round.status !== "완료")?.roundId ?? rounds[0]?.roundId ?? "")
   const selected = rounds.find((round) => round.roundId === selectedId)
@@ -42,7 +47,8 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
   const verdictEditable = !!selected && (selected.status === "검토" || selected.status === "창고 전달") && canWrite
   const [createOpen, setCreateOpen] = useState(false)
   const [sendOpen, setSendOpen] = useState(false)
-  const [draft, setDraft] = useState({ title: defaultTitle(), requestedAt: today(), from: "", to: "", note: "", mode: "range" as "range" | "list", picks: "" })
+  const [requestOpen, setRequestOpen] = useState(false)
+  const [draft, setDraft] = useState({ title: defaultDisposalTitle(), requestedAt: disposalToday(), from: "", to: "", note: "", mode: "range" as "range" | "list", picks: "" })
   const [filter, setFilter] = useState<Filter>("전체")
   const [search, setSearch] = useState("")
   const [selectedRow, setSelectedRow] = useState(0)
@@ -53,6 +59,11 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
   const [completeError, setCompleteError] = useState("")
   const [completing, setCompleting] = useState(false)
   const ledgerByKey = useMemo(() => new Map(ledger.map((item) => [item.key, item])), [ledger])
+  // 폐기 요청 메일에 담을 원단. 보관으로 판정한 건과 이미 창고를 떠난 건은 뺀다.
+  const requestItems = useMemo(() => (selected?.items ?? [])
+    .filter(isFinalDispose)
+    .map((item) => ledgerByKey.get(item.fabricKey))
+    .filter((item): item is FabricLedgerItem => !!item && item.status === "WAREHOUSE"), [ledgerByKey, selected])
   const perfIndex = usePerformanceIndex()
 
   useEffect(() => {
@@ -96,7 +107,7 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
       items: preview, history: [disposalEvent(actor, "create", { to: list ? `직접 입력 ${pickTokens.length}개, 후보 ${preview.length}건` : `범위 ${draft.from}~${draft.to}, 후보 ${preview.length}건` }, now)],
     }
     onSave([...rounds, next]); setSelectedId(next.roundId); setCreateOpen(false)
-    setDraft({ title: defaultTitle(), requestedAt: today(), from: "", to: "", note: "", mode: "range", picks: "" })
+    setDraft({ title: defaultDisposalTitle(), requestedAt: disposalToday(), from: "", to: "", note: "", mode: "range", picks: "" })
   }
 
   const summary = selected ? disposalSummary(selected) : null
@@ -129,7 +140,7 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
     setInvalidNumbers((current) => { const next = new Set(current); next.delete(item.fabricKey); return next })
   }
   const handleKeys = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!verdictEditable || createOpen || sendOpen || completeOpen || (event.target as HTMLElement).matches("input, textarea, select, button")) return
+    if (!verdictEditable || createOpen || sendOpen || requestOpen || completeOpen || (event.target as HTMLElement).matches("input, textarea, select, button")) return
     if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setSelectedRow((current) => Math.max(0, Math.min(visibleItems.length - 1, current + (event.key === "ArrowDown" ? 1 : -1)))); return }
     const item = visibleItems[selectedRow]
     if (!item || !isActiveItem(item)) return
@@ -190,17 +201,18 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
       {canWrite ? <Button className="mb-3 w-full" size="sm" onClick={() => setCreateOpen(true)}><Plus className="size-4" />새 라운드</Button> : null}
       <div className="space-y-2">{ordered.map((round) => { const value = disposalSummary(round); return <button key={round.roundId} type="button" onClick={() => setSelectedId(round.roundId)} className={`w-full rounded-md border p-2 text-left text-xs ${round.roundId === selectedId ? "border-[var(--primary)] bg-[var(--accent)]" : "border-[var(--border)]"}`}>
         <div className="flex items-center justify-between gap-2"><strong className="truncate text-sm">{round.title}</strong><StatusBadge status={round.status} /></div>
-        <div className="mt-1 text-[var(--muted-foreground)]">{round.source === "list" ? `직접 입력 ${round.items.length}건` : `${round.rangeFrom}~${round.rangeTo}`}　{Number(round.requestedAt.slice(5, 7))}/{Number(round.requestedAt.slice(8, 10))}</div>
+        <div className="mt-1 text-[var(--muted-foreground)]">{roundScope(round)}　{Number(round.requestedAt.slice(5, 7))}/{Number(round.requestedAt.slice(8, 10))}</div>
         <div className="mt-1">최종 폐기 {value.finalDispose} / 보관 {value.keeping} / 컷팅 {value.cut}</div>
       </button> })}</div>
     </aside>
     {!selected || !summary ? <div className="grid flex-1 place-items-center p-8 text-sm text-[var(--muted-foreground)]">라운드를 선택하거나 새로 만들어 주세요.</div> : <section className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="shrink-0 border-b p-3">
-        <div className="flex flex-wrap items-center gap-2"><h2 className="text-lg font-semibold" onDoubleClick={() => { if (!editable) return; const title = window.prompt("새 제목", selected.title)?.trim(); if (title && title !== selected.title) replaceRound({ ...selected, title, history: [...selected.history, disposalEvent(actor, "update", { target: "제목", from: selected.title, to: title })] }) }}>{selected.title}</h2><StatusBadge status={selected.status} /><span className="text-xs text-[var(--muted-foreground)]">{selected.source === "list" ? `직접 입력 ${selected.items.length}건` : `범위 ${selected.rangeFrom}~${selected.rangeTo}`} / 요청일 {selected.requestedAt} / 만든 사람 {selected.createdByName}{selected.sentAt ? ` / 창고 전달 ${uploadTime(selected.sentAt)}` : ""}{selected.completedAt ? ` / 완료 ${uploadTime(selected.completedAt)}` : ""}</span></div>
+        <div className="flex flex-wrap items-center gap-2"><h2 className="text-lg font-semibold" onDoubleClick={() => { if (!editable) return; const title = window.prompt("새 제목", selected.title)?.trim(); if (title && title !== selected.title) replaceRound({ ...selected, title, history: [...selected.history, disposalEvent(actor, "update", { target: "제목", from: selected.title, to: title })] }) }}>{selected.title}</h2><StatusBadge status={selected.status} /><span className="text-xs text-[var(--muted-foreground)]">{selected.source === "list" || selected.source === "selection" ? roundScope(selected) : `범위 ${roundScope(selected)}`} / 요청일 {selected.requestedAt} / 만든 사람 {selected.createdByName}{selected.sentAt ? ` / 창고 전달 ${uploadTime(selected.sentAt)}` : ""}{selected.completedAt ? ` / 완료 ${uploadTime(selected.completedAt)}` : ""}</span></div>
         {selected.note ? <p className="mt-1 text-xs text-[var(--muted-foreground)]">{selected.note}</p> : null}
         <div className="mt-3 flex flex-wrap gap-2">{[["전달받은", summary.received], ["제외", summary.excluded], ["보관", summary.keeping], ["컷팅", summary.cut], ["최종 폐기", summary.finalDispose]].map(([label, value]) => <Badge key={label} variant="secondary">{label} {value}</Badge>)}</div>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button size="sm" variant="outline" onClick={() => void exportWorkbook("final")}><Download className="size-4" />리스트 다운로드</Button>
+          {canWrite && selected.status !== "완료" ? <Button size="sm" variant="outline" disabled={!requestItems.length} className="border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:bg-rose-500/20" title={requestItems.length ? "이 라운드에서 폐기로 판정한 원단의 폐기 요청 메일을 만듭니다" : "폐기로 판정한 창고보관 원단이 없습니다."} onClick={() => setRequestOpen(true)}><Mail className="size-4" />폐기 요청</Button> : null}
           {canWrite && selected.status !== "완료" ? <Button size="sm" onClick={() => setSendOpen(true)}><Send className="size-4" />창고 전달</Button> : null}
           {canWrite && selected.status === "창고 전달" ? <Button size="sm" className="bg-rose-600 text-white hover:bg-rose-700" onClick={() => { setCompleteReason("용량 초과"); setCompleteError(""); setCompleteOpen(true) }}><PackageOpen className="size-4" />최종 확정 · 이력 이동</Button> : null}
           {isOwner && selected.status !== "완료" ? <Button size="sm" variant="destructive" onClick={() => { if (window.confirm("이 라운드를 삭제할까요?")) { onSave(rounds.filter((round) => round.roundId !== selected.roundId)); setSelectedId("") } }}><Trash2 className="size-4" />라운드 삭제</Button> : null}
@@ -243,6 +255,7 @@ export function DisposalRoundPanel({ ledger, sequenceStart, rounds, actor, canWr
       <p className="text-xs text-[var(--muted-foreground)]">후보 {preview.length}건, 자동 제외 {previewExcluded.length}건(FL 미기입 {previewExcluded.filter((item) => item.excluded === "FL 미기입").length}, FL 중복 {previewExcluded.filter((item) => item.excluded === "FL 중복").length}, 오더·베스트 원단 {previewExcluded.filter((item) => item.excluded === "오더 원단" || item.excluded === "베스트 원단").length}){perfIndex ? "" : ". RDDA 데이터가 없어 성과 제외는 적용되지 않았습니다"}</p>
       {draft.mode === "list" && listResult?.unmatched.length ? <p className="text-xs text-[var(--warning)]">창고보관에서 못 찾은 값 {listResult.unmatched.length}개: {listResult.unmatched.slice(0, 20).join(", ")}{listResult.unmatched.length > 20 ? " …" : ""}</p> : null}
     </DialogBody><DialogFooter><Button variant="outline" onClick={() => setCreateOpen(false)}>취소</Button><Button disabled={!preview.length || !draft.title.trim() || !draft.requestedAt} onClick={createRound}>만들기</Button></DialogFooter></DialogContent></Dialog>
+    <DisposalRequestMailDialog open={requestOpen} onOpenChange={setRequestOpen} items={requestItems} defaultRequester={actor.name || actor.email} defaultDivision={defaultDivision} />
     <DisposalSendMailDialog open={sendOpen} onOpenChange={setSendOpen} round={selected ?? null} defaultRequester={actor.name || actor.email} onSent={() => {
       if (!selected || selected.status !== "검토") return
       const summaryNow = disposalSummary(selected)

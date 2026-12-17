@@ -42,13 +42,13 @@ import { currentUserCanEditKey, useAuthStore, useScreenAccess } from "@/data/aut
 import { departmentMailLabel } from "@/data/departments"
 import { loadViewGroups, saveViewPref } from "@/data/view-prefs"
 import { downloadBlob } from "@/data/dd-export"
-import { DISPOSAL_REASONS, type DisposalReason } from "@/data/disposal-round"
+import { buildDisposalItemsFromSelection, defaultDisposalTitle, DISPOSAL_REASONS, disposalEvent, disposalToday, type DisposalReason } from "@/data/disposal-round"
 import { combineRangeTsv, formatStatNumber, MULTI_RANGE_COPY_BLOCKED, tsvCell, type IndexRect } from "@/data/range-tsv"
 import { buildWarehouseWorkbook, collectWarehouseExport, warehouseExportFileName } from "@/data/warehouse-export"
 import { FabricDetailBody } from "@/routes/FabricDetail"
 import { fmtDateFull, fmtDateMd } from "@/data/format"
 import { rddaProductionType } from "@/data/derive"
-import type { FabricLedgerStatus } from "@/data/schema"
+import type { DisposalRound, FabricLedgerStatus } from "@/data/schema"
 import { FABRIC1_INTAKE_SHEET, WEB_INTAKE_SHEET } from "@/data/schema"
 import { checkWarehouseFlEntry, needsFlConfirm, type WarehouseFlCheck } from "@/data/warehouse-fl-check"
 import { buildInboundCard, buildOutboundCancelCard, buildOutboundConfirmCard, notifyTeams } from "@/data/teams-notify"
@@ -539,6 +539,7 @@ export function Warehouse() {
   const scopeAccess = teamScope === "team1" ? access.warehouseFabric1 : access.warehouse
   /** 지금 보고 있는 스코프를 고칠 수 있는가. 버튼과 표 편집은 모두 이 값을 본다. */
   const canEditScope = isOwner || scopeAccess === "edit"
+  const canWriteDisposalRounds = currentUserCanEditKey("disposalRounds")
   /** 출고 요청 메일은 데이터를 저장하지 않는 기능이라 편집과 별도로 본다. */
   const canRequestOutbound = isOwner || access.warehouseOutbound !== "none"
   const canBackup = useAuthStore((state) => state.isOwner || state.screenPermissions.excelBackup)
@@ -713,6 +714,14 @@ export function Warehouse() {
   // Ctrl+클릭으로 더한 영역. cellRange는 마지막에 잡은 활성 영역이다.
   const [extraCellRanges, setExtraCellRanges] = useState<{ ar: number; ac: number; fr: number; fc: number }[]>([])
   const [selectionNotice, setSelectionNotice] = useState<string | null>(null)
+  // 창고보관에서 이력으로 막 넘어간 건(1회성 표시). 이력 탭을 떠나면 비운다.
+  const [justMoved, setJustMoved] = useState<Set<string>>(new Set())
+  const [justMovedOnly, setJustMovedOnly] = useState(false)
+  const markJustMoved = (keys: readonly string[], label: string) => {
+    setJustMoved(new Set(keys))
+    setJustMovedOnly(false)
+    if (keys.length) setSelectionNotice(`${label} ${keys.length}건을 이력으로 옮겼습니다.`)
+  }
   const [flashMessage, setFlashMessage] = useState<string | null>(null)
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const flashNotify = (message: string) => {
@@ -778,6 +787,7 @@ export function Warehouse() {
     const base = hiddenOnly ? hiddenLedger : scopedLedger.filter((item) => TAB_STATUSES[tab].includes(item.status))
     return base
       .filter((item) => !(unconfirmedOnly && tab === "WAREHOUSE" && !hiddenOnly) || !item.confirmedAt)
+      .filter((item) => !(justMovedOnly && tab === "HISTORY") || justMoved.has(item.key))
       .filter((item) => !query || [
       item.storageNo, item.styleNo, developmentNoOf(item.record), arrangeNoOf(item.record), item.flNo, item.season, item.category, item.buyer, item.owner,
       item.fields.millRef,
@@ -788,7 +798,7 @@ export function Warehouse() {
       cellValue(item, "costSheet"),
       ...item.outbound.flatMap((outbound) => [outbound.to, outbound.division]),
     ].some((value) => String(value ?? "").toLocaleLowerCase("ko-KR").includes(query)))
-  }, [hiddenLedger, hiddenOnly, scopedLedger, search, tab, unconfirmedOnly])
+  }, [hiddenLedger, hiddenOnly, scopedLedger, search, tab, unconfirmedOnly, justMoved, justMovedOnly])
 
   // 원단별로 이력(소진·폐기)에 들어간 마지막 시각. 기록 시각(recordedAt)을 먼저 본다. 출고일(occurredAt)은 사람이 고른 날짜다.
   const historyEnteredAt = useMemo(() => {
@@ -932,6 +942,7 @@ export function Warehouse() {
   }, [])
 
   const changeTab = (next: WarehouseTab) => {
+    if (tab === "HISTORY" && next !== "HISTORY") { setJustMoved(new Set()); setJustMovedOnly(false) }
     setRackView(false)
     setDisposalView(false)
     setHiddenOnly(false)
@@ -1045,6 +1056,27 @@ export function Warehouse() {
     setOutboundQtys({})
     setOutboundDate(localDateValue())
     setDisposalReason("")
+  }
+
+  /** 고른 창고보관 원단으로 폐기 라운드를 바로 만든다. 만든 뒤 라운드 창을 연다. */
+  const createRoundFromSelection = () => {
+    const items = buildDisposalItemsFromSelection(selectedRows, sequenceStart, perfIndex)
+    if (!items.length) { setSelectionNotice("라운드에 넣을 창고보관 원단이 없습니다."); return }
+    if (!window.confirm(`고른 ${items.length}건으로 새 폐기 라운드를 만듭니다.`)) return
+    const now = new Date().toISOString()
+    const actor = { email: authUser?.email ?? "", name: authUser?.displayName || authUser?.email?.split("@")[0] || "" }
+    const next: DisposalRound = {
+      roundId: crypto.randomUUID(), title: defaultDisposalTitle(), status: "검토",
+      rangeFrom: 0, rangeTo: 0, source: "selection",
+      pickList: items.map((item) => item.storageNo),
+      requestedAt: disposalToday(), note: "", createdAt: now,
+      createdBy: actor.email, createdByName: actor.name, updatedAt: now,
+      items,
+      history: [disposalEvent(actor, "create", { to: `창고보관 선택 ${items.length}건` }, now)],
+    }
+    saveDisposalRounds([...disposalRounds, next])
+    setChecked(new Set())
+    setDisposalView(true)
   }
 
   const changeTeamScope = (next: "team3" | "team1") => {
@@ -1172,9 +1204,11 @@ export function Warehouse() {
         setChecked(new Set())
       } else if (actionDialog.kind === "DISPOSE") {
         if (!disposalReason) throw new Error("폐기 사유를 선택하세요.")
-        rememberUndo(await applyFabricActions(actionItems.filter((item) => item.status === "READY" || item.status === "WAREHOUSE").map((item) => ({ fabricKey: item.key, action: "DISPOSE" as const, fromStatus: item.status, toStatus: "DISPOSED" as const, storageNo: item.storageNo, reason: disposalReason, note: `폐기: ${disposalReason}` }))))
+        const inputs = actionItems.filter((item) => item.status === "READY" || item.status === "WAREHOUSE").map((item) => ({ fabricKey: item.key, action: "DISPOSE" as const, fromStatus: item.status, toStatus: "DISPOSED" as const, storageNo: item.storageNo, reason: disposalReason, note: `폐기: ${disposalReason}` }))
+        rememberUndo(await applyFabricActions(inputs))
         setChecked(new Set())
         setTab("HISTORY")
+        markJustMoved(inputs.map((input) => input.fabricKey), "폐기 확정")
       } else if (actionDialog.kind === "STOCK") {
         const item = actionItems[0]
         const yds = Number(stockYds)
@@ -1225,9 +1259,11 @@ export function Warehouse() {
         }
         setChecked(new Set())
       } else if (actionDialog.kind === "EXHAUST") {
-        rememberUndo(await applyFabricActions(actionItems.filter((item) => item.status === "WAREHOUSE").map((item) => ({ fabricKey: item.key, action: "EXHAUST" as const, fromStatus: item.status, toStatus: "EXHAUSTED" as const, storageNo: item.storageNo, note: "수동 소진 완료" }))))
+        const inputs = actionItems.filter((item) => item.status === "WAREHOUSE").map((item) => ({ fabricKey: item.key, action: "EXHAUST" as const, fromStatus: item.status, toStatus: "EXHAUSTED" as const, storageNo: item.storageNo, note: "수동 소진 완료" }))
+        rememberUndo(await applyFabricActions(inputs))
         setChecked(new Set())
         setTab("HISTORY")
+        markJustMoved(inputs.map((input) => input.fabricKey), "소진")
       } else {
         // 어디로 되돌릴지는 사용자가 버튼으로 고른다. 고르지 않았으면 폐기 직전 상태를 따른다.
         let restoreStatus: "READY" | "WAREHOUSE" = actionDialog.restoreTo ?? "WAREHOUSE"
@@ -1997,7 +2033,9 @@ export function Warehouse() {
                 const selected = checked.has(item.key)
                 return <TableRow
                   key={item.key}
-                  className={`h-8 cursor-pointer border-l-2 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--grid-selection)] ${GRADE_ROW_CLASS[perfOf(item)?.grade ?? "normal"] ?? ""} ${selected ? `${accent.rowBar} bg-[color-mix(in_srgb,var(--primary)_6%,transparent)]` : "border-l-transparent"}`}
+                  className={`h-8 cursor-pointer border-l-2 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--grid-selection)] ${GRADE_ROW_CLASS[perfOf(item)?.grade ?? "normal"] ?? ""} ${selected ? `${accent.rowBar} bg-[color-mix(in_srgb,var(--primary)_6%,transparent)]`
+                    : tab === "HISTORY" && justMoved.has(item.key) ? "border-l-[var(--warning)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)]"
+                    : "border-l-transparent"}`}
                   tabIndex={0}
                   aria-selected={selected}
                   aria-label={`${item.styleNo || item.flNo || "원단"} 상세 보기`}
@@ -2035,7 +2073,7 @@ export function Warehouse() {
                     const storageEditable = canEditScope && column.id === "storageNo" && item.status === "WAREHOUSE"
                     const editable = rackEditable || storageEditable || fabric1Editable || (Boolean(manualId) && MANUAL_EDITABLE.has(column.id))
                     const editing = editable && editCell?.row === item.key && editCell.col === column.id
-                    return <TableCell key={column.id} className={`${teamScope === "team1" ? "text-center [&_.flex]:justify-center" : ""} h-8 min-w-0 cursor-cell border-b border-r border-[var(--border)] px-1.5 py-0 ${confirmed ? "bg-[var(--muted)]" : ""} ${fixed ? "sticky z-10" : ""} ${inRange && cellActive ? "bg-[color-mix(in_srgb,var(--grid-selection)_16%,transparent)]" : inRange ? "bg-[color-mix(in_srgb,var(--grid-selection)_8%,transparent)]" : ""} ${cellActive && !inRange ? "outline outline-2 -outline-offset-2 outline-[var(--grid-selection)]" : ""}`} style={{ ...(fixed ? { left: fixedLeft(column.id) } : null), ...(fixed ? { background: inRange ? (cellActive ? "color-mix(in srgb, var(--grid-selection) 16%, var(--card))" : "color-mix(in srgb, var(--grid-selection) 8%, var(--card))") : selected ? "color-mix(in srgb, var(--primary) 6%, var(--card))" : "var(--card)" } : null), ...(edges ? { boxShadow: edges } : null) }} data-row-index={index} data-col-index={colIndex} data-no-range={column.id === "stock" ? "" : undefined} onMouseDown={(event) => { if (event.button !== 0 || editing) return; blockNativeDrag(event); cellDragRef.current = true; lastExtendRef.current = `${index}:${colIndex}`; startDragAutoScroll(event.clientX, event.clientY); if (event.ctrlKey || event.metaKey) { if (cellRange) setExtraCellRanges((current) => [...current, cellRange]) } else setExtraCellRanges([]); setCellRange({ ar: index, ac: colIndex, fr: index, fc: colIndex }); setSelectedCell({ row: item.key, col: column.id }); setCellMenu(null) }} onMouseEnter={() => { if (cellDragRef.current) { lastExtendRef.current = `${index}:${colIndex}`; setCellRange((current) => current ? { ...current, fr: index, fc: colIndex } : current) } }} onContextMenu={(event) => { event.preventDefault(); if (!inRange) { setExtraCellRanges([]); setCellRange({ ar: index, ac: colIndex, fr: index, fc: colIndex }); setSelectedCell({ row: item.key, col: column.id }) } setCellMenu({ x: event.clientX, y: event.clientY, key: item.key }) }} onClick={(event) => { if (column.id === "stock") event.stopPropagation(); setSelectedCell({ row: item.key, col: column.id }) }} onDoubleClick={() => { const cellRule: WarehouseRule | null = !canEditScope || tab === "HISTORY" || item.status !== "WAREHOUSE" ? null : column.id === "storageNo" ? "storageNo" : column.id === "rackNo" ? "rack" : column.id === "stock" ? "yds" : null; const cellDenial = cellRule ? denialFor(cellRule, [item]) : null; if (cellDenial) { setSelectionNotice(cellDenial); return } if (canEditScope && column.id === "stock" && tab !== "HISTORY") { setOutboundHistoryKey(null); openAction("STOCK", [item]) } else if (editable) setEditCell({ row: item.key, col: column.id }); else if (teamScope !== "team1") openDetail(item.key) }}>{editing
+                    return <TableCell key={column.id} className={`${teamScope === "team1" ? "text-center [&_.flex]:justify-center" : ""} h-8 min-w-0 cursor-cell border-b border-r border-[var(--border)] px-1.5 py-0 ${confirmed ? "bg-[var(--muted)]" : ""} ${fixed ? "sticky z-10" : ""} ${inRange && cellActive ? "bg-[color-mix(in_srgb,var(--grid-selection)_16%,transparent)]" : inRange ? "bg-[color-mix(in_srgb,var(--grid-selection)_8%,transparent)]" : ""} ${cellActive && !inRange ? "outline outline-2 -outline-offset-2 outline-[var(--grid-selection)]" : ""}`} style={{ ...(fixed ? { left: fixedLeft(column.id) } : null), ...(fixed ? { background: inRange ? (cellActive ? "color-mix(in srgb, var(--grid-selection) 16%, var(--card))" : "color-mix(in srgb, var(--grid-selection) 8%, var(--card))") : selected ? "color-mix(in srgb, var(--primary) 6%, var(--card))" : tab === "HISTORY" && justMoved.has(item.key) ? "color-mix(in srgb, var(--warning) 10%, var(--card))" : "var(--card)" } : null), ...(edges ? { boxShadow: edges } : null) }} data-row-index={index} data-col-index={colIndex} data-no-range={column.id === "stock" ? "" : undefined} onMouseDown={(event) => { if (event.button !== 0 || editing) return; blockNativeDrag(event); cellDragRef.current = true; lastExtendRef.current = `${index}:${colIndex}`; startDragAutoScroll(event.clientX, event.clientY); if (event.ctrlKey || event.metaKey) { if (cellRange) setExtraCellRanges((current) => [...current, cellRange]) } else setExtraCellRanges([]); setCellRange({ ar: index, ac: colIndex, fr: index, fc: colIndex }); setSelectedCell({ row: item.key, col: column.id }); setCellMenu(null) }} onMouseEnter={() => { if (cellDragRef.current) { lastExtendRef.current = `${index}:${colIndex}`; setCellRange((current) => current ? { ...current, fr: index, fc: colIndex } : current) } }} onContextMenu={(event) => { event.preventDefault(); if (!inRange) { setExtraCellRanges([]); setCellRange({ ar: index, ac: colIndex, fr: index, fc: colIndex }); setSelectedCell({ row: item.key, col: column.id }) } setCellMenu({ x: event.clientX, y: event.clientY, key: item.key }) }} onClick={(event) => { if (column.id === "stock") event.stopPropagation(); setSelectedCell({ row: item.key, col: column.id }) }} onDoubleClick={() => { const cellRule: WarehouseRule | null = !canEditScope || tab === "HISTORY" || item.status !== "WAREHOUSE" ? null : column.id === "storageNo" ? "storageNo" : column.id === "rackNo" ? "rack" : column.id === "stock" ? "yds" : null; const cellDenial = cellRule ? denialFor(cellRule, [item]) : null; if (cellDenial) { setSelectionNotice(cellDenial); return } if (canEditScope && column.id === "stock" && tab !== "HISTORY") { setOutboundHistoryKey(null); openAction("STOCK", [item]) } else if (editable) setEditCell({ row: item.key, col: column.id }); else if (teamScope !== "team1") openDetail(item.key) }}>{editing
                       ? <input
                           autoFocus
                           type={fabric1Editable && column.id === "requestDate" ? "date" : "text"}
@@ -2096,6 +2134,9 @@ export function Warehouse() {
           </table>
         </div>    )
   }
+
+  // 도구줄 버튼 묶음. 묶음 안은 gap-1, 묶음 사이는 부모의 gap-3 이다.
+  const TOOL_GROUP = "flex shrink-0 items-center gap-1 rounded-md border border-[var(--border)] bg-[color-mix(in_srgb,var(--muted)_50%,transparent)] px-1.5 py-1"
 
   return <section className="flex h-[calc(100dvh-7rem)] min-h-0 min-w-0 flex-col gap-2 overflow-hidden" style={{ "--grid-selection": "#217346" } as CSSProperties}>
     <CenterFlash message={flashMessage} />
@@ -2178,40 +2219,47 @@ export function Warehouse() {
     </div>
 
     {rackView ? <RackMap items={storedItems} onOpenSlot={openRackSlot} /> : <div className={`flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--radius)] border border-t-4 border-[var(--border)] bg-[var(--card)] transition-colors duration-200 motion-reduce:transition-none ${accent.borderTop}`}>
-      <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-[var(--border)] p-2">
+      <div className="flex shrink-0 items-center gap-3 overflow-x-auto border-b border-[var(--border)] p-2">
         {teamScope === "team1" && tab === "WAREHOUSE" && canEditScope ? <ShinyActionButton tone="amber" size="sm" icon={<Plus />} onClick={() => setFabric1IntakeOpen(true)}>신규 입고</ShinyActionButton> : null}
         {teamScope === "team1" && tab === "WAREHOUSE" && canEditScope && rackDashTargets.convert.length > 0 ? <Button type="button" size="sm" variant="outline" title="V74 형태의 Rack No.에 대시를 넣어 V-7-4로 바꿉니다" onClick={() => void organizeFabric1RackNos()}>Rack No. 정리 {rackDashTargets.convert.length}</Button> : null}
         <label className="relative block min-w-52 flex-1"><span className="sr-only">창고 검색</span><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--muted-foreground)]" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="R&D No., Style, FL, Buyer 검색" className="pl-9" /></label>
         <span className="shrink-0 text-xs text-[var(--muted-foreground)]">{TAB_META[tab].label} <strong className="text-[var(--foreground)]">{rows.length.toLocaleString("ko-KR")}</strong>건 · 선택 {selectedRows.length}건</span>
-        {tab === "READY" && !hiddenOnly && canEditScope ? <Button type="button" size="sm" disabled={!selectedRows.length} onClick={() => openAction("RECEIVE", selectedRows)}><PackageCheck />선택 입고</Button> : null}
-        {tab === "READY" && !hiddenOnly && canEditScope ? <Button type="button" size="sm" variant="outline" onClick={async () => { await addManualIntake(); setTab("READY"); setUnconfirmedOnly(false); setSearch("") }}><Pencil />직접 추가</Button> : null}
-        {tab === "READY" && !hiddenOnly && canEditScope ? <Button type="button" size="sm" variant="outline" disabled={!selectedRows.length} onClick={() => openAction("REMOVE", selectedRows)}><ListX />선택 삭제</Button> : null}
-        {tab === "WAREHOUSE" && canEditScope ? <div className="flex shrink-0 items-center gap-2">
+        {tab === "READY" && !hiddenOnly && canEditScope ? <div className={TOOL_GROUP}>
+          <Button type="button" size="sm" disabled={!selectedRows.length} onClick={() => openAction("RECEIVE", selectedRows)}><PackageCheck />선택 입고</Button>
+          <Button type="button" size="sm" variant="outline" onClick={async () => { await addManualIntake(); setTab("READY"); setUnconfirmedOnly(false); setSearch("") }}><Pencil />직접 추가</Button>
+          <Button type="button" size="sm" variant="outline" disabled={!selectedRows.length} onClick={() => openAction("REMOVE", selectedRows)}><ListX />선택 삭제</Button>
+        </div> : null}
+        {tab === "WAREHOUSE" && canEditScope ? <div className={TOOL_GROUP}>
           <Button type="button" size="sm" disabled={!selectedRows.length} onClick={() => guardedAction("confirm", selectedRows, () => openAction("CONFIRM", selectedRows))} className="bg-emerald-600 text-white hover:bg-emerald-700 disabled:bg-emerald-600/40 dark:bg-emerald-500 dark:hover:bg-emerald-600"><PackageCheck />입고 확인</Button>
           <Button type="button" size="sm" variant="outline" disabled={!selectedRows.some((item) => item.confirmedAt)} title={selectedRows.some((item) => item.confirmedAt) ? "선택한 원단의 실물 확인 표시를 지웁니다" : "확인된 원단을 먼저 선택하세요."} onClick={() => guardedAction("confirm", selectedRows, () => openAction("UNCONFIRM", selectedRows))}><PackageX />입고 확인 취소</Button>
         </div> : null}
-        {tab === "WAREHOUSE" && canEditScope ? <span aria-hidden="true" className="h-5 w-px shrink-0 bg-[var(--border)]" /> : null}
-        {tab === "WAREHOUSE" && canRequestOutbound ? <div className="flex shrink-0 items-center gap-2">
-          <Button type="button" size="sm" disabled={!selectedRows.length} className="bg-sky-600 text-white hover:bg-sky-700 disabled:bg-sky-600/40 dark:bg-sky-500 dark:hover:bg-sky-600" title={selectedRows.length ? "선택한 원단의 출고를 창고팀에 요청합니다" : "요청할 원단을 먼저 선택하세요."} onClick={() => setOutboundMailOpen(true)}><Mail />출고 요청</Button>
+        {tab === "WAREHOUSE" && (canRequestOutbound || canEditScope) ? <div className={TOOL_GROUP}>
+          {canRequestOutbound ? <Button type="button" size="sm" disabled={!selectedRows.length} className="bg-sky-600 text-white hover:bg-sky-700 disabled:bg-sky-600/40 dark:bg-sky-500 dark:hover:bg-sky-600" title={selectedRows.length ? "선택한 원단의 출고를 창고팀에 요청합니다" : "요청할 원단을 먼저 선택하세요."} onClick={() => setOutboundMailOpen(true)}><Mail />출고 요청</Button> : null}
+          {canEditScope ? <>
+            <Button type="button" size="sm" variant="outline" disabled={!selectedRows.length} className="border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:bg-amber-500/20" title={selectedRows.length ? "창고팀에서 커팅을 마친 후 누르세요" : "출고할 원단을 먼저 선택하세요."} onClick={() => guardedAction("outbound", selectedRows, () => openAction("OUTBOUND", selectedRows))}><Send />출고 확정</Button>
+            <Button type="button" size="sm" variant="outline" disabled={!hasSelectedActiveOutbound} title={hasSelectedActiveOutbound ? "선택한 원단의 최근 출고를 취소합니다" : "취소할 출고가 있는 원단을 선택하세요."} onClick={() => guardedAction("restore", selectedRows, () => openAction("UNOUTBOUND", selectedRows))}><PackageX />출고 취소</Button>
+          </> : null}
         </div> : null}
-        {tab === "WAREHOUSE" && canEditScope && canRequestOutbound ? <span aria-hidden="true" className="h-5 w-px shrink-0 bg-[var(--border)]" /> : null}
-        {tab === "WAREHOUSE" && canEditScope ? <div className="flex shrink-0 items-center gap-2">
-          <Button type="button" size="sm" variant="outline" disabled={!selectedRows.length} className="border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:bg-amber-500/20" title={selectedRows.length ? "창고팀에서 커팅을 마친 후 누르세요" : "출고할 원단을 먼저 선택하세요."} onClick={() => guardedAction("outbound", selectedRows, () => openAction("OUTBOUND", selectedRows))}><Send />출고 확정</Button>
-          <Button type="button" size="sm" variant="outline" disabled={!hasSelectedActiveOutbound} title={hasSelectedActiveOutbound ? "선택한 원단의 최근 출고를 취소합니다" : "취소할 출고가 있는 원단을 선택하세요."} onClick={() => guardedAction("restore", selectedRows, () => openAction("UNOUTBOUND", selectedRows))}><PackageX />출고 취소</Button>
-        </div> : null}
-        {tab === "WAREHOUSE" && canEditScope ? <span aria-hidden="true" className="h-5 w-px shrink-0 bg-[var(--border)]" /> : null}
-        {(tab === "READY" || tab === "WAREHOUSE") && canEditScope ? <div className="flex shrink-0 items-center gap-2">
+        {(tab === "READY" || tab === "WAREHOUSE") && canEditScope ? <div className={TOOL_GROUP}>
           {tab === "WAREHOUSE" ? <Button type="button" size="sm" variant="outline" disabled={!selectedRows.length} onClick={() => guardedAction("lifecycle", selectedRows, () => openAction("EXHAUST", selectedRows))}><PackageOpen />소진</Button> : null}
           {tab === "WAREHOUSE" ? <Button type="button" size="sm" variant="outline" className="border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:bg-rose-500/20" disabled={!selectedRows.length} title={selectedRows.length ? "선택한 원단의 폐기를 창고팀에 메일로 요청합니다" : "요청할 원단을 먼저 선택하세요."} onClick={() => setDisposalMailOpen(true)}><Mail />폐기 요청</Button> : null}
           <Button type="button" size="sm" variant="outline" disabled={!selectedRows.length} title={tab === "WAREHOUSE" ? "창고팀이 실물 폐기를 마친 뒤 누르세요. 이력으로 옮깁니다." : undefined} onClick={() => guardedAction("lifecycle", selectedRows, () => openAction("DISPOSE", selectedRows))}><Trash2 />{tab === "WAREHOUSE" ? "폐기 확정" : "폐기"}</Button>
-          {tab === "WAREHOUSE" && teamScope !== "team1" ? <Button type="button" size="sm" variant="outline" disabled={!selectedRows.length} onClick={() => guardedAction("restore", selectedRows, () => openAction("UNRECEIVE", selectedRows))}><PackageOpen />입고 대기로</Button> : null}
+          {tab === "WAREHOUSE" && teamScope === "team3" && canWriteDisposalRounds ? <Button type="button" size="sm" variant="outline" disabled={!selectedRows.length} title={selectedRows.length ? "고른 원단으로 새 폐기 라운드를 만들고 라운드 창을 엽니다" : "라운드에 넣을 원단을 먼저 선택하세요."} onClick={createRoundFromSelection}><ClipboardList />폐기 라운드 생성</Button> : null}
         </div> : null}
-        {tab === "HISTORY" && canEditScope ? <Button type="button" size="sm" disabled={!selectedRows.length} onClick={() => guardedAction("restore", selectedRows, () => openAction("RESTORE", selectedRows, "WAREHOUSE"))}><PackageCheck />창고 보관으로</Button> : null}
-        {tab === "HISTORY" && canEditScope && teamScope !== "team1" ? <Button type="button" size="sm" variant="outline" disabled={!selectedRows.length} onClick={() => guardedAction("restore", selectedRows, () => openAction("RESTORE", selectedRows, "READY"))}><PackageOpen />입고 대기로</Button> : null}
-        {tab === "HISTORY" && canEditScope ? <Button type="button" size="sm" variant="outline" disabled={!hasSelectedActiveOutbound} title={hasSelectedActiveOutbound ? "선택한 원단의 최근 출고를 취소합니다" : "취소할 출고가 있는 원단을 선택하세요."} onClick={() => guardedAction("restore", selectedRows, () => openAction("UNOUTBOUND", selectedRows))}><PackageX />출고 취소</Button> : null}
-        {tab === "WAREHOUSE" && teamScope !== "team1" ? <Button type="button" size="sm" variant={unconfirmedOnly ? "default" : "outline"} aria-pressed={unconfirmedOnly} onClick={() => setUnconfirmedOnly((current) => !current)}>미확인 {unconfirmedCount}건</Button> : null}
-        {hiddenCount > 0 ? <Button type="button" size="sm" variant={hiddenOnly ? "default" : "outline"} aria-pressed={hiddenOnly} title="선택 삭제로 목록에서 감춘 행입니다" onClick={() => setHiddenOnly((current) => !current)}>숨긴 행 {hiddenCount}건</Button> : null}
-        {hiddenOnly && canEditScope ? <Button type="button" size="sm" disabled={!selectedRows.length} onClick={() => void restoreHiddenRows()}><PackageCheck />되살리기</Button> : null}
+        {tab === "WAREHOUSE" && canEditScope && teamScope !== "team1" ? <div className={TOOL_GROUP}>
+          <Button type="button" size="sm" variant="outline" disabled={!selectedRows.length} onClick={() => guardedAction("restore", selectedRows, () => openAction("UNRECEIVE", selectedRows))}><PackageOpen />입고 대기로</Button>
+        </div> : null}
+        {tab === "HISTORY" && canEditScope ? <div className={TOOL_GROUP}>
+          <Button type="button" size="sm" disabled={!selectedRows.length} onClick={() => guardedAction("restore", selectedRows, () => openAction("RESTORE", selectedRows, "WAREHOUSE"))}><PackageCheck />창고 보관으로</Button>
+          {teamScope !== "team1" ? <Button type="button" size="sm" variant="outline" disabled={!selectedRows.length} onClick={() => guardedAction("restore", selectedRows, () => openAction("RESTORE", selectedRows, "READY"))}><PackageOpen />입고 대기로</Button> : null}
+          <Button type="button" size="sm" variant="outline" disabled={!hasSelectedActiveOutbound} title={hasSelectedActiveOutbound ? "선택한 원단의 최근 출고를 취소합니다" : "취소할 출고가 있는 원단을 선택하세요."} onClick={() => guardedAction("restore", selectedRows, () => openAction("UNOUTBOUND", selectedRows))}><PackageX />출고 취소</Button>
+        </div> : null}
+        {(tab === "WAREHOUSE" && teamScope !== "team1") || hiddenCount > 0 || (tab === "HISTORY" && justMoved.size > 0) ? <div className={TOOL_GROUP}>
+          {tab === "HISTORY" && justMoved.size > 0 ? <Button type="button" size="sm" variant={justMovedOnly ? "default" : "outline"} aria-pressed={justMovedOnly} className={justMovedOnly ? "" : "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:bg-amber-500/20"} title="방금 창고보관에서 넘어온 건만 봅니다. 이 탭을 떠나면 표시가 사라집니다." onClick={() => setJustMovedOnly((current) => !current)}>신규 {justMoved.size}건</Button> : null}
+          {tab === "WAREHOUSE" && teamScope !== "team1" ? <Button type="button" size="sm" variant={unconfirmedOnly ? "default" : "outline"} aria-pressed={unconfirmedOnly} onClick={() => setUnconfirmedOnly((current) => !current)}>미확인 {unconfirmedCount}건</Button> : null}
+          {hiddenCount > 0 ? <Button type="button" size="sm" variant={hiddenOnly ? "default" : "outline"} aria-pressed={hiddenOnly} title="선택 삭제로 목록에서 감춘 행입니다" onClick={() => setHiddenOnly((current) => !current)}>숨긴 행 {hiddenCount}건</Button> : null}
+          {hiddenOnly && canEditScope ? <Button type="button" size="sm" disabled={!selectedRows.length} onClick={() => void restoreHiddenRows()}><PackageCheck />되살리기</Button> : null}
+        </div> : null}
       </div>
 
       {renderGrid(tab, visibleRows, hiddenOnly ? "숨긴 행이 없습니다." : `${TAB_META[tab].label} 항목이 없습니다.`)}
@@ -2274,10 +2322,11 @@ export function Warehouse() {
         <DialogHeader className="shrink-0 border-b border-[var(--border)] px-4 py-3"><DialogTitle>폐기 라운드</DialogTitle></DialogHeader>
         <div className="flex min-h-0 flex-1 flex-col p-3">
           {/* 폐기 라운드는 3팀 번호(1~7999) 순환을 전제로 범위를 자른다. 1팀 행을 넣으면 순서가 깨진다. R223에서 팀 분리한다. */}
-          <DisposalRoundPanel ledger={team3Ledger} sequenceStart={sequenceStart} rounds={disposalRounds} actor={{ email: authUser?.email ?? "", name: authUser?.displayName || authUser?.email?.split("@")[0] || "" }} canWrite={currentUserCanEditKey("disposalRounds")} isOwner={isOwner} onSave={saveDisposalRounds} onCompleteDisposal={async (entries, reason) => {
+          <DisposalRoundPanel ledger={team3Ledger} sequenceStart={sequenceStart} rounds={disposalRounds} actor={{ email: authUser?.email ?? "", name: authUser?.displayName || authUser?.email?.split("@")[0] || "" }} canWrite={canWriteDisposalRounds} defaultDivision={defaultDivision} isOwner={isOwner} onSave={saveDisposalRounds} onCompleteDisposal={async (entries, reason) => {
             const moved = await applyDisposalRoundCompletion(entries, { reason, actor: authUser?.displayName || authUser?.email || "관리자" })
             setChecked(new Set())
             setTab("HISTORY")
+            markJustMoved(entries.map((entry) => entry.key), "폐기 라운드 최종 확정")
             setDisposalView(false)
             return moved
           }} />

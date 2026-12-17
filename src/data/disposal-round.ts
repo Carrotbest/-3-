@@ -101,6 +101,29 @@ export function buildDisposalItemsFromList(
   return { items: decorateDisposalItems(candidates, perfIndex), unmatched }
 }
 
+/** 창고보관 탭에서 고른 원단으로 바로 라운드를 만들 때 쓴다. 창고보관 상태가 아닌 건은 버린다. */
+export function buildDisposalItemsFromSelection(
+  items: readonly FabricLedgerItem[],
+  sequenceStart: number,
+  perfIndex: Map<string, FabricPerformance> | null = null,
+): DisposalItem[] {
+  const candidates = items
+    .filter((item) => item.status === "WAREHOUSE")
+    .sort((left, right) => warehouseOrderKey(left, sequenceStart) - warehouseOrderKey(right, sequenceStart))
+  return decorateDisposalItems(candidates, perfIndex)
+}
+
+/** 오늘(yyyy-mm-dd). toISOString 은 UTC 라 한국 시간 오전 9시 전에 어제가 나온다. */
+export const disposalToday = (): string => {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`
+}
+/** 라운드 제목 기본값. 예: 26.12 폐기 */
+export const defaultDisposalTitle = (): string => {
+  const day = disposalToday()
+  return `${day.slice(2, 4)}.${day.slice(5, 7)} 폐기`
+}
+
 /** RDDA 성과로 폐기 후보에서 뺄 사유. 없으면 undefined. */
 export function performanceExclusion(perf: FabricPerformance | null): DisposalExclusion | undefined {
   if (!perf || !KEEP_GRADES.includes(perf.grade)) return undefined
