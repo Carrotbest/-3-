@@ -4520,7 +4520,12 @@ export function DevelopmentMasterSheet({ categoryScope = null }: { categoryScope
             </span>
           </> : null}
         </span>
-        {saveState === "idle" ? null : <span role="status" className={`mr-0.5 whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-medium ${saveState === "error" ? "bg-[var(--destructive)] text-white" : "bg-[var(--muted)] text-[var(--muted-foreground)]"}`}>{saveState === "error" ? "저장 실패" : saveState === "saved" ? "저장됨" : "저장 중"}</span>}
+        {/* 저장 표시는 늘 자리를 지킨다(R525). idle 에서 null 을 돌려주면 그 폭만큼 뒤가 당겨지고,
+            이 줄이 flex-wrap 이라 접히는 자리까지 바뀌어 도구줄 전체가 흔들린다. 셀을 고칠 때마다
+            idle→pending→saving→saved→idle 을 돌므로 붙여넣기 한 번에 두 번 흔들렸다. R511 이
+            「읽기 전용」 칩과 행 수 글자에서 잡은 것과 같은 함정이다. 글자 셋의 길이가 서로 달라
+            폭도 w-20 으로 못박는다. 가장 긴 「저장 실패」가 80px 안에 든다. 폭을 떼지 말 것. */}
+        <span role="status" className={`mr-0.5 inline-flex w-20 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-medium ${saveState === "idle" ? "invisible" : saveState === "error" ? "bg-[var(--destructive)] text-white" : "bg-[var(--muted)] text-[var(--muted-foreground)]"}`}>{saveState === "error" ? "저장 실패" : saveState === "saved" ? "저장됨" : "저장 중"}</span>
         <label className="relative block w-[33rem] shrink-0"><span className="sr-only">DD 전체 열 검색</span><Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-[var(--muted-foreground)]" /><Input ref={searchRef} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="전체 열 검색" className="h-8 pl-8 text-[11px]" /></label>
         {sortBy ? <Button type="button" size="sm" variant="ghost" className="text-[var(--muted-foreground)]" onClick={() => setSortBy(null)}><X className="size-4" />정렬 해제</Button> : null}
         {Object.keys(columnFilters).length ? <Button type="button" size="sm" variant="ghost" className="text-[var(--muted-foreground)]" onClick={() => setColumnFilters({})}><FilterX className="size-4" />필터 해제 ({Object.keys(columnFilters).length})</Button> : null}
