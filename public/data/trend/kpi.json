@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-17T01:40:00+00:00",
+"generated_at": "2026-12-18T00:01:41+00:00",
 "cards": [
 {
 "metric": "buyer_revenue_anf",
@@ -3883,7 +3883,7 @@
 "period_end": null,
 "prev": 0.0,
 "yoy": -3.4,
-"stale": false
+"stale": true
 },
 {
 "metric": "crude_brent",
@@ -4083,6 +4083,20 @@
 "news": {
 "costco": [
 {
+"d": "2026-12-17",
+"t": "Costco 방금 수익을 보고했습니다. 지금이 주식을 매수하기 좋은 시기인가?",
+"o": "Costco Just Reported Earnings. Is Now a Good Time to Buy the Stock?",
+"u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNbVNFWl9sY212ckZMdF96NV9Ob2JIUVB3RG9lb0dqUVFHQV9LSkthc1VXZFhkcTdNM3hCelk5ODdxMUtmRGdEbTF6NnluUV96OGJ4S2w3OTRzWWJpVF9CZ1UyWlpVTXZiNDluTkI1aVJuMUt1WEJNZDgtUnd2aHpreVIzNTIyY1hEQUxTWjRpc24wTnlLYnhMLU44Nk5TLWQzVDdDbDNiTGtRRmtt?oc=5",
+"m": "바이어 · Costco"
+},
+{
+"d": "2026-12-17",
+"t": "Costco의 수익은 26% 증가했습니다. 주식은 2027년 이전에 매수할 수 있나요?",
+"o": "Costco's Earnings Jumped 26%. Is the Stock a Buy Before 2027?",
+"u": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxQN1BfWE45SE5vU1VEMlR1TkRBOUxZQkxiWUpqT05COHJ2LTJPZ0ZoNVZQV2FNdm9ZUld3b2l0SmNHSXZJSWFJaS1ZQ1F2enBIc1YtT0tlY3VKdEIxT3h1OVdSQXBXUUFTTjZQaVZjNjl4NGhtcHFYcUVkYXZPeFZTTzR5M3FyNnVDeTlJZnlId3RnRERQYzhzS3RTUDBQS1hZZG1HSHpRSFlxWWZBd0FPUEZlTExYakxVNmMtam1kZkQta3cwYmdjLUpkV1RwY2otcEJWUWxTX0ozZw?oc=5",
+"m": "바이어 · Costco"
+},
+{
 "d": "2026-12-16",
 "t": "Costco의 디지털 판매 급증 19.6%: AI가 추진력을 유지할 수 있습니까?",
 "o": "Costco's Digital Sales Surge 19.6%: Can AI Sustain the Momentum?",
@@ -4122,20 +4136,6 @@
 "t": "Costco 도매(COST) 수익 날짜: 다음 보고서...",
 "o": "Costco Wholesale (COST) earnings date: next report...",
 "u": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFA1VFp2MGEzVmh2N1dHZEtGeDR1VzN3TkVCSm9tWEU2XzlNZ3pWUmZxd09iX3NUaUFQalptTTA3UlBZbWNTUXZNYUF4NE1BNlkyd1E?oc=5",
-"m": "바이어 · Costco"
-},
-{
-"d": "2026-12-11",
-"t": "Costco Wholesale Corporation 2027 Q1 - 결과 - 실적 발표(COST) 2026-12-10",
-"o": "Costco Wholesale Corporation 2027 Q1 - Results - Earnings Call Presentation (COST) 2026-12-10",
-"u": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPRWdpRzNpOHNIb21ncUp3R2ViRXRMQmlPZmU0ZzdWTFJ0eW5qVndjU21KbUw1Tk9CQzljMEVkWEJURkg5LUJMNnJWUmVZS2NETUF4WmtYRU5MWXFJWVczT2h3WGQ2d1BjWjA2anpteGhyY2RTQ0lCaV9Wd1BObDhxdnZRa1VCZ0Q0aWk2UzNRa1Zib05QX0czWlpWRGRMaTh5WENyTlo2VDZjZDc3elBSTUJR?oc=5",
-"m": "바이어 · Costco"
-},
-{
-"d": "2026-12-11",
-"t": "미국 주식 혼합; Costco 수익 상위 조회수",
-"o": "US Stocks Mixed; Costco Earnings Top Views",
-"u": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQWXk0Q1dpV0RkSWQ3YWRNSm9mYVVGZVFKQ2NoQnV1WWtmaGZHNkRHM29DWnFBblpGOV9tdlg5YTgyd0dITVFuT0dBbE5LenozZ3hvZ0xjLXZENnlVUnFydF9KUzRxWU1CVlN3QWMzdTMtaU11VEx6TGtGanBSR2MtRTBTaDNfazIzR09WY2RaRFNkYTlucmtjY0VYZlVmQ0xzbmNVMUZxdw?oc=5",
 "m": "바이어 · Costco"
 }
 ],
@@ -4315,6 +4315,13 @@
 ],
 "anf": [
 {
+"d": "2026-12-17",
+"t": "Abercrombie 주식에 대한 황소 사례가 수익 추정 업그레이드에 따라 변경될 수 있는 이유를 알아보십시오.",
+"o": "Learn Why The Bull Case For Abercrombie Stock Could Change Following Earnings Estimate Upgrades",
+"u": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNeUk3Vk9tSnEyOEkwQm1VdmhYb3NSN01ERXBfcGdkUm5lb2hxckpkOXlZUjZFLXdrSGo2S002LTY2UmJYc3Z5cC1HOVZUNVlKeVpRdGwxclZVeXRLckxIMFhzOEFjUU5vd3J5dERKRFJTSWw5M1BvdDRtLUFJeU9oWXNWSUZ0THJ5SklIVDlRZDBBOGxYNUxOMWpBSnI?oc=5",
+"m": "바이어 · Abercrombie & Fitch"
+},
+{
 "d": "2026-12-10",
 "t": "Abercrombie&Fitch, 3분기 역대 최대 매출 기록…",
 "o": "Abercrombie & Fitch posted record Q3 sales and ...",
@@ -4362,70 +4369,63 @@
 "o": "Abercrombie & Fitch Co. 2026 Q3 - Results - Earnings Call Presentation (NYSE:ANF) 2026-11-26",
 "u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOcmFhdlNoYUdpcUJ6UlV0cUpzTzdlcnFYNW96alVDbHlxLTM2NGJEcWlfRjV0MXF5N29SYTBFSUJ4ZzlGRnN4bWZWUWppejlzUF9wb2ljRkgxVDFuU3o0S25hTTFwQUlDcmczNkFKRXFITTNQcm4wOW5YdHpMeU92Q1ZZMmFRXzJZekRCLWYzOXpqbXZNV01iUm1PVzl1b0JYMjNSTDktUlVJRXV2?oc=5",
 "m": "바이어 · Abercrombie & Fitch"
-},
-{
-"d": "2026-11-26",
-"t": "Abercrombie & Fitch Co. 2026 Q3 - 결과 - 실적 발표(ANF) 2026-11-26",
-"o": "Abercrombie & Fitch Co. 2026 Q3 - Results - Earnings Call Presentation (ANF) 2026-11-26",
-"u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOcmFhdlNoYUdpcUJ6UlV0cUpzTzdlcnFYNW96alVDbHlxLTM2NGJEcWlfRjV0MXF5N29SYTBFSUJ4ZzlGRnN4bWZWUWppejlzUF9wb2ljRkgxVDFuU3o0S25hTTFwQUlDcmczNkFKRXFITTNQcm4wOW5YdHpMeU92Q1ZZMmFRXzJZekRCLWYzOXpqbXZNV01iUm1PVzl1b0JYMjNSTDktUlVJRXV2?oc=5",
-"m": "바이어 · Abercrombie & Fitch"
 }
 ],
 "nike": [
 {
-"d": "2026-12-16",
-"t": "버지니아 공대, Nike와 10년간 1억 1,145만 달러 규모의 '기념비적인' 의류 계약 체결",
-"o": "Virginia Tech signs ‘monumental’ 10-year, $111.45-million apparel deal with Nike",
-"u": "https://news.google.com/rss/articles/CBMitwFBVV95cUxObWFvcFhrTEN6ZWpYNUtCVWZudklxMFJwam14T3FCTTJWVTV3b0ZBUmdTNFlDbDZrajhZOXFybEdCRDZNcmd6cUhFVDJmcUMyamlnYnlrSHRVR2gxaFdISW1TdEEzSW1TLXM2ei1oYVYxeEpqcER1WW55T25raF9xdlFLV2VNcDg1UEJSaDFzZ3RvUEhNaWdYVlp0aFl4SzZXeUZ6Xy0wYVYyZUVMcUVPek5vSVdROTQ?oc=5",
+"d": "2026-12-17",
+"t": "Nike Inc. 2027년 2분기 실적: $NKE 실적 발표 실시간 업데이트, 주식 예측",
+"o": "Nike Inc. Q2 2027 Earnings: Live Updates of $NKE Earnings Call, Stock Forecast",
+"u": "https://news.google.com/rss/articles/CBMif0FVX3lxTE12OVE5VmYyTTdxd0FEeWFIZXp4MHhVSTk4emVfblJqVjZQNWdKOVk1ZmViTkhfelF6b09vWXVnVnh6UllEeS0xS3ZFV2lhcWNOX1Vza3dKMFoyZEtpdkxnOUxaQ2pzY2ZIVm41Rl9MRndEc1psd0ljcnE1dGZYQms?oc=5",
 "m": "바이어 · Nike"
 },
 {
-"d": "2026-12-16",
-"t": "JPMorgan Matt Boss: Nike 수익은 좋아지기 전에 악화됩니다",
-"o": "JPMorgan Matt Boss: Nike earnings get worse before they get better",
-"u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxObmpaYlNicTZWcDA3X1RwSzNXYWpQekhTMFRhZEYyczJmMGJRQ2pYeVhPVVZyVHBsdkhfM1A4SGd2bWdLZ2FSM1FscFEta0FCTC1SaGNObG12UEMzSVc3ZFg3b2F1SFd1ZUpxbXA2OE52X0hBZ1AwRlhyR1Y1cFdXWDJES1AyXzA0X0VQc2V6aUdXc2x0OC1fNDhiWjVSQ0kxQXRnZmZ3ZEQ5ZE9X?oc=5",
+"d": "2026-12-17",
+"t": "Nike 2027년 2분기 실적 발표가 진행 중입니다",
+"o": "Nike Q2 2027 Earnings Call Is Live",
+"u": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQNllLZDRBLUR6NE03ZVJtbmhsbDJtaHZocUh6M0pLX3FuY1pIUWZQSGU5U3pxUVp0bVphaWdjOVRBdXprYWltRkU0VF9CTEExWGNiREVSRk9ycEplbEpwM095Y190Z3FnZkNwY0YtM0hGTG50dFYyb0QwVDBGRHR5QTBGOUxaZTZ2aGFBWlM2S2hwSEhsTHhHWHVpcEgwWTlBbUFOY2p3?oc=5",
 "m": "바이어 · Nike"
 },
 {
-"d": "2026-12-16",
-"t": "Micron, Accenture, Nike 등이 목요일에 실적을 보고할 예정",
-"o": "Micron, Accenture, Nike, and more set to report earnings Thursday",
-"u": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPNklkbDh0dFdxdlhxRWRmQkZOTzFYbEZqcFlWSXhFNHVKbXVyMUdSR0NQb1dsT0toMDlqdWtjRUxsYW1KdWZaWHVTUzAzQXVBb2xES0M0eGZvTVdNWjJzSVBaYXNiX2FxSFd1NGZIR05VTVZmWUpUVkhNSUNsRXFfbWNDWmhLOEtla3lBaU1xdmxScm5oTnA2MFZILUw2eW91SHpUVzJfX0lIT0c0SlJnRVpybExDOTAtOTBBYzhLc21HQQ?oc=5",
+"d": "2026-12-17",
+"t": "추정치와 비교한 Nike(NKE) Q2 수익: 주요 지표 살펴보기",
+"o": "Compared to Estimates, Nike (NKE) Q2 Earnings: A Look at Key Metrics",
+"u": "https://news.google.com/rss/articles/CBMihgFBVV95cUxORmdQbm1RRS1iVWdqS2lKN2xoMU83bHBwOEpIdlQwUC05MnZSb1E1bElkSmNSU0hiblBkQWVRaWhPakJOeGV2RTZtaXdrZjFCcnRqNWxqU2tPUlNjX0xMUHB0WFhtQnoyWFRtN3l0WUF4ZGFfQUNLVGFIdFdJNWQ1aWZMMkxEdw?oc=5",
 "m": "바이어 · Nike"
 },
 {
-"d": "2026-12-16",
-"t": "Nike 투자자들은 주요 수익에 앞서 냉정한 미리보기를 얻습니다.",
-"o": "Nike investors get a sobering preview ahead of key earnings",
-"u": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNbm5MUkJZMHVzc2FmOTdKcDUyMk1maHRJNTFWa0prS21NeVFzWUxvakpjdG1LVGFOel9RRTdEdVAwdjVhWmdJY2xhZ3o2eWQ1WTh1RU1aWGxfb0tFZlBJZGFqTXk3Z2c0a3BVd21zVVV4UnN3TDNZcDVFZnVuZE9sLXdGdFJtN1loVkNieGJnQ1VHVnVTVHk3cVBWeXEyMURSeDFIc3V4azk1MkFJdThadQ?oc=5",
+"d": "2026-12-17",
+"t": "버지니아공대, Nike와 함께 수익성 높은 10년 의류 연장 계약 체결",
+"o": "Virginia Tech signs lucrative 10-year apparel extension with Nike",
+"u": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOX1JWbjd3LVlrUVFmcWJvMDJodlVhY2VrbkVnbG5UdGFQWW5vbW5US3lvVlZiVHlYeGZheDg5ZEVaNExBWk1sdHNJRzlqdHd2ZkJ2X0MwMHMwdXJfMW5YaFZqYkhYVDNyTXdGSGZveVY2N1otc2FudV9rcEgyazJqajBUQkRUeERZLUt3UjRLWmJGcTRuVlJhUm56U0QyRl9xLUlrc1c4a0JQZWNudXdTcnlUSjdaZVNMOXhBUkIyOHpXQQ?oc=5",
 "m": "바이어 · Nike"
 },
 {
-"d": "2026-12-16",
-"t": "버지니아 공대, Nike와 함께 수익성 있는 의류 확장에 동의",
-"o": "Virginia Tech agrees to lucrative apparel extension with Nike",
-"u": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNaXl3a3Z0TEpYUVFsb25EbkoyemZIU0Zya0lGSHRoODU1T2hQMHI0aGk2SmhaTXVhYzU3clNMLUJQaXp5RWZPRl9KeURBam5wRERoUldaLVo3Z3VlRm8xdTdUSm1aclhkaGRGTkhnTzN2Y1dQM1Y4ZS14azdpRVZtenZWTzBVdmhxRGMwWUllaTB2dGN6Wno3YlpaTlFlQ1hRTHFCVkN0b0JUaDNSbGo4TVZDeDc?oc=5",
+"d": "2026-12-17",
+"t": "Nike: 회계연도 2분기 수익 스냅샷",
+"o": "Nike: Fiscal Q2 Earnings Snapshot",
+"u": "https://news.google.com/rss/articles/CBMizAFBVV95cUxNMXRlbzhXOVlGSWcyaTMtaW54Q1pFekNKa005MEJjUWhhV2hBV2h6UHU2cTNGZWg2MUpBZjF0RVFZNnIxOFJnTWkxN0ZOTTR0NzJLZWJqZjJGbzlTS1RYTWdxRDZKV0doUy1HNzd3TGt4eW9zeUZaMlZWd01WeWFkUmE2MjhESVVDWEhqbUp4aXdsYmZYczBfSDktQmdaV3VLYmloODRpZEJWTlVJbDUwRGVOVk5FcWViVG5zc3dhYi1JZDdRaDYwYkg5V2s?oc=5",
 "m": "바이어 · Nike"
 },
 {
-"d": "2026-12-16",
-"t": "Nike 주식 수익 전망은 앞으로 더 많은 하락세를 시사합니다",
-"o": "Nike Stock Earnings Outlook Signals More Downside Ahead",
-"u": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOT0hKeHN3d3dCNFRYd3kxNGRiNkMwWl9SUW92Qjk3NF95NTgzSjNMUV85dkZDbmk3VElETC1WdksyX2MyQS1SNGtJYXhuczZDUHNTRllHLU11WFpsLUVZM3dQNnRfbzgxNEc5S3hMcHZqckE5eGhsNkpTZmpVWFVaZDgyYnNvVndwcU5TU0hFa0tDUVh1Unc?oc=5",
+"d": "2026-12-17",
+"t": "NIKE, Inc., 2027 회계연도 2분기 실적 보고 :: NIKE, Inc. (NKE)",
+"o": "NIKE, Inc. Reports Fiscal 2027 Second Quarter Results :: NIKE, Inc. (NKE)",
+"u": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPX0hDanlpN0d4OGRWSGZfQ3k2V1JxWTBHLThzNk5xSmZEcGppSHhINVV0YThITEo5X2V4ZWprWHoyRXZJLUxGcTJpMTFTRWduNjFtVzZPWlhRemFSRjlXTlE0SEJKSGJsazhseF9jR3ZHWTg4dXJlNjZtNDR0NldlT0NGU3c3bFM2ZThoeXM0WGhFQjFZVzc0T20yNTVwZEo4TENzZS1JVlRDdW5PVjlPRHppSGowWEU?oc=5",
 "m": "바이어 · Nike"
 },
 {
-"d": "2026-12-15",
-"t": "Kalshi는 Nike가 목요일 실적 발표에서 Alphafly를 말하는지 여부에 대해 거래자들이 베팅하도록 합니다.",
-"o": "Kalshi lets traders bet on whether Nike says Alphafly on Thursday's earnings call",
-"u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxObE1kbUZOUjBvTF9zanU1U2d5M3dRREhBdUxYY1dmc1duS2ItQnhHX1M5VTBuZnI5RnR3U00yUWw1Z2lPNzEzMmpTY1p1anRaeVl0NmRtdHAtd1dkdTRTMWRlNXFsbXRRTlZjX3NsVW9fN1djZnR2MVJ2d1REcXZRRVM0OVRBUnRzMURDWGUxd0VqMHVla1BEaXhzQTl1d3JSTGpUM0NJNXdTUWk5?oc=5",
+"d": "2026-12-17",
+"t": "Nike는 턴어라운드 추진이 지연되면서 분기별 매출이 부진하다고 보고",
+"o": "Nike reports weak quarterly sales as turnaround push drags on",
+"u": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOcDlMR3h6ZmdPOFFCcHBrZktBRXhuY0txR25GRVJNSGdGWEdYM3pGN3kwYzZkTVhTdVBUb1ZHeGtPZzh0UldEYWU1bFlxcTMzbXRoOW0yTzZaV0wzQzNNYWRjZ1M2Nmp0alJrMmVycEw4eVpyaGp0cW41c05hTlZvY0t6UmlRVlZIQmdoOWZZQk1RQ3NnWVoyUXZNMUx6dWVQZVNyREdCVXHSAbwBQVVfeXFMTUpHMDJNZFVrZ3IwUEtLN3NYVVlEOXlLMkpfVzBBcEdwLWYwelpfNkxoQUtEb2VmRTBtZDZxaHJvTVM3Vmx6WVIyTnc5VmJmcmxJc1MwZzBFSXpQTGdEdVhHS2xpWHVsblpGZ0ZHU3MxVkRKbXV0UjBBLVlvYXlaakdqTHR0RkVvSUFFN0pLWXk2cm5BQ0tJcS1OOE0zaW94SGhIdEFYalNkN3lwYWdVNHVNX1Ewd3laMVhVWjI?oc=5",
 "m": "바이어 · Nike"
 },
 {
-"d": "2026-12-15",
-"t": "2분기 실적이 접근함에 따라 General Mills 또는 Nike 주식이 반등할 수 있습니까?",
-"o": "Can General Mills or Nike Stock Rebound as Q2 Earnings Approach?",
-"u": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQVzZBbU1peUpWWmlvSlZYV0o4eXd3XzNQTS0tZVF3UG5Na05lOU1mVkFhdGttVlFJby13aU5PNllfRjNiQTVsSFJOTHZCTmtLSUs1U0lqLXhEanR2c0tXRnB1cGt5eUJzRkJFR3NZNDg0ZXp5MkN0ajFaUmFRM0c1dWU0U1dFNlRuOG5hRVJhT1RMRUdkUlBZ?oc=5",
+"d": "2026-12-17",
+"t": "목요일 수익이 Nike 주식을 바꿀 수 있을까요?",
+"o": "Can Thursday’s Earnings Turn Nike Stock Around?",
+"u": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNYlB0N1h5TEgwWWFCb2Z0VWwxOVVjcTdEbWhabjBqM1ltTlRWOHM2SUlMWmZLbmRQWWU5d2J6M09PQVptRFk5ZnN2NUtzNXVHUHpnSVVFQm03OEZ1aHJJUkZNbDk4ZFlQY0VTaEZaT3RRd1I2WWNZQ2k4NGs4RkVpemI5QWx0cU45VVByOVdKR3laWVU?oc=5",
 "m": "바이어 · Nike"
 }
 ],
